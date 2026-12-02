@@ -12,7 +12,10 @@
       <div class="content-subtitle">Batch List</div>
     </div>
 
-    <a class="btn btn-blue-action" href="{% url 'deliverpp_new' %}">+ Assign Delivery PP</a>
+    <div class="pp-head-actions">
+      <button type="submit" form="pp-print-form" id="pp-print-selected" class="btn pp-print-button" disabled>Print Selected (0)</button>
+      <a class="btn btn-blue-action" href="{% url 'deliverpp_new' %}">+ Assign Delivery PP</a>
+    </div>
   </div>
 
   <div class="card filter-card">
@@ -58,6 +61,7 @@
     </form>
   </div>
 
+  <form id="pp-print-form" method="get" action="{% url 'deliverpp_bulk_print' %}" target="_blank" rel="noopener">
   <div class="card table-card">
     <div class="table-wrap">
       <table class="ds-table province-like">
@@ -74,6 +78,7 @@
             <th>SHIPMENT</th>
             <th>TOTAL</th>
             <th>ACTION</th>
+            <th><input type="checkbox" id="pp-select-all" aria-label="Select all displayed delivery batches"></th>
           </tr>
         </thead>
         <tbody>
@@ -101,20 +106,59 @@
               <td>
                 <a href="{% url 'deliverpp_detail' batch.id %}" class="action-link">Open</a>
               </td>
+              <td><input type="checkbox" class="pp-batch-checkbox" name="batch_ids" value="{{ batch.id }}" aria-label="Select {{ batch.code }}"></td>
             </tr>
           {% empty %}
             <tr>
-              <td colspan="11" class="empty-row">Fill filters and click Search.</td>
+              <td colspan="12" class="empty-row">Fill filters and click Search.</td>
             </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
   </div>
+  </form>
 
 </div>
 
+<script>
+(function () {
+  const form = document.getElementById("pp-print-form");
+  const selectAll = document.getElementById("pp-select-all");
+  const button = document.getElementById("pp-print-selected");
+  const boxes = Array.from(form.querySelectorAll(".pp-batch-checkbox"));
+
+  function updateSelection() {
+    const count = boxes.filter(box => box.checked).length;
+    selectAll.checked = boxes.length > 0 && count === boxes.length;
+    selectAll.indeterminate = count > 0 && count < boxes.length;
+    selectAll.disabled = boxes.length === 0;
+    button.disabled = count === 0;
+    button.textContent = "Print Selected (" + count + ")";
+  }
+
+  selectAll.addEventListener("change", function () {
+    boxes.forEach(box => { box.checked = selectAll.checked; });
+    updateSelection();
+  });
+  boxes.forEach(box => box.addEventListener("change", updateSelection));
+  form.addEventListener("submit", function (event) {
+    if (!boxes.some(box => box.checked)) event.preventDefault();
+  });
+  window.addEventListener("pageshow", updateSelection);
+  updateSelection();
+})();
+</script>
+
 <style>
+  .pp-head-actions{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .pp-print-button{
+    background:#087a48; color:#fff; border:0; border-radius:12px;
+    padding:12px 18px; min-height:44px; font-weight:900; cursor:pointer;
+  }
+  .pp-print-button:disabled{ opacity:.45; cursor:not-allowed; }
+  #pp-select-all,.pp-batch-checkbox{ width:18px; height:18px; accent-color:#087a48; cursor:pointer; vertical-align:middle; }
+
   .page-wrap{
     width:100%;
   }

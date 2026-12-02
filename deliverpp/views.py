@@ -10,6 +10,7 @@ from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import Count, F, IntegerField, Q, Value
 from django.db.models.functions import Coalesce
+from django.http import Http404, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -1725,9 +1726,7 @@ def pp_delivery_detail(request, batch_id: int):
         "reassign_batches": reassign_batches,
     })
 
-@login_required
-def pp_delivery_print(request, batch_id: int):
-    batch = get_object_or_404(PPDeliveryBatch, id=batch_id)
+def _pp_print_context(batch):
 
     items = (
         batch.items.select_related("order", "order__seller")
@@ -1779,11 +1778,39 @@ def pp_delivery_print(request, batch_id: int):
         except Exception:
             pass
 
-    return render(request, "deliverpp/print_list.html", {
+    return {
         "batch": batch,
         "items": items,
         "return_blocks": return_blocks,
         "cashier_helper_cod": cashier_helper_cod.quantize(Decimal("0.00")),
         "cashier_helper_count": cashier_helper_count,
         "inbound_scan_count": inbound_scan_count,
+    }
+
+@login_required
+def pp_delivery_print(request, batch_id: int):
+    batch = get_object_or_404(PPDeliveryBatch.objects.select_related("shipper"), id=batch_id)
+    page = _pp_print_context(batch)
+    return render(request, "deliverpp/print_list.html", {**page, "pages": [page]})
+
+
+@login_required
+def pp_delivery_bulk_print(request):
+    # Preserve the order of the selected rows, without printing duplicate IDs.
+    raw_ids = request.GET.getlist("batch_ids")
+    if not raw_ids:
+        return HttpResponseBadRequest("Select at least one delivery batch.")
+    if any(not re.fullmatch(r"[0-9]{1,19}", value) for value in raw_ids):
+        return HttpResponseBadRequest("Invalid delivery batch ID.")
+    batch_ids = list(dict.fromkeys(int(value) for value in raw_ids))
+    if any(not 0 < value <= 9223372036854775807 for value in batch_ids):
+        return HttpResponseBadRequest("Invalid delivery batch ID.")
+
+    batches = PPDeliveryBatch.objects.select_related("shipper").in_bulk(batch_ids)
+    if len(batches) != len(batch_ids):
+        raise Http404("One or more selected delivery batches no longer exist.")
+
+    return render(request, "deliverpp/print_list.html", {
+        "pages": [_pp_print_context(batches[batch_id]) for batch_id in batch_ids],
+        "bulk_print": True,
     })

@@ -1,6 +1,28 @@
 {% extends "base.html" %}
 {% block content %}
 <style>
+  /* Searchable shop selection; original select remains the submitted field. */
+  .edit-shop-section{ overflow:visible; }
+  .edit-shop-section .section-head{ border-radius:13px 13px 0 0; }
+  .shop-picker{ position:relative; min-width:0; }
+  .shop-picker [hidden]{ display:none !important; }
+  .edit-shop-dropdown{
+    position:absolute; top:100%; left:0; right:0; z-index:50;
+    margin-top:4px; max-height:280px; overflow-y:auto;
+    border:1px solid #cbd5e1; border-radius:10px;
+    background:#fff; box-shadow:0 8px 24px rgba(15,23,42,.14);
+  }
+  .edit-shop-option{
+    display:block; width:100%; padding:9px 12px; text-align:left; cursor:pointer;
+    border:0; border-bottom:1px solid #edf2f7; background:#fff; color:#0f172a;
+    line-height:1.35; font-size:13px;
+  }
+  .edit-shop-option:hover,.edit-shop-option.is-active{ background:#ecfdf5; }
+  .edit-shop-option[aria-selected="true"]{ font-weight:800; }
+  .edit-shop-option small{ display:block; color:#64748b; margin-top:2px; font-size:12px; }
+  .edit-shop-option mark{ background:#fef08a; color:#713f12; font-weight:800; border-radius:2px; padding:0; }
+  .edit-shop-empty{ padding:12px; color:#64748b; font-size:13px; }
+
   .wrap{
     width:100%;
     padding:18px 22px;
@@ -387,7 +409,7 @@
       <input type="hidden" name="override_password" id="override_password_hidden">
       <input type="hidden" name="stock_items_json" id="stockItemsJson">
 
-      <div class="section">
+      <div class="section edit-shop-section">
         <div class="section-head">Basic Information</div>
         <div class="section-body">
           <div class="grid2">
@@ -401,16 +423,21 @@
               >
             </div>
 
-            <div class="field">
-              <label>Shop</label>
-              <select name="seller" id="seller_id">
+            <div class="field shop-picker" id="editShopPicker">
+              <label id="editShopLabel" for="seller_id">Shop</label>
+              <input type="text" id="seller_search" placeholder="Search shop name / code / phone"
+                     autocomplete="off" role="combobox" aria-autocomplete="list"
+                     aria-controls="seller_dropdown" aria-expanded="false" hidden>
+              <select name="seller" id="seller_id" data-current-label="{{ order.seller.name }}{% if order.seller.code %} ({{ order.seller.code }}){% endif %}">
                 <option value="">Select shop</option>
                 {% for s in sellers %}
-                  <option value="{{ s.id }}" {% if order.seller_id == s.id %}selected{% endif %}>
+                  <option value="{{ s.id }}" {% if order.seller_id == s.id %}selected{% endif %}
+                          data-name="{{ s.name }}" data-code="{{ s.code }}" data-phone="{{ s.phone }}">
                     {{ s.name }}{% if s.code %} ({{ s.code }}){% endif %}
                   </option>
                 {% endfor %}
               </select>
+              <div class="edit-shop-dropdown" id="seller_dropdown" role="listbox" aria-labelledby="editShopLabel" hidden></div>
             </div>
 
             <div class="field">
@@ -610,6 +637,171 @@
 </div>
 
 <script>
+/* Enhance the existing select rather than replacing its submitted seller ID. */
+(function(){
+  const picker = document.getElementById("editShopPicker");
+  const select = document.getElementById("seller_id");
+  const input = document.getElementById("seller_search");
+  const list = document.getElementById("seller_dropdown");
+  const label = document.getElementById("editShopLabel");
+  if (!picker || !select || !input || !list || !label) return;
+
+  const options = Array.from(select.options).filter(option => option.value);
+  let visible = [];
+  let activeIndex = -1;
+
+  function selectedLabel() {
+    return select.value
+      ? select.options[select.selectedIndex].textContent.trim()
+      : (select.dataset.currentLabel || "");
+  }
+
+  function normalize(value) {
+    return String(value || "").toLowerCase().trim();
+  }
+
+  function termsFor(query) {
+    return [...new Set(normalize(query).split(/\s+/).filter(Boolean))];
+  }
+
+  function addHighlighted(element, text, terms) {
+    text = String(text || "");
+    // Use text nodes, not HTML, so a shop name or search cannot inject markup.
+    const lower = text.toLowerCase();
+    let cursor = 0;
+    while (cursor < text.length) {
+      let at = -1, length = 0;
+      for (const term of terms) {
+        const index = lower.indexOf(term, cursor);
+        if (index !== -1 && (at === -1 || index < at || (index === at && term.length > length))) {
+          at = index;
+          length = term.length;
+        }
+      }
+      if (at === -1) break;
+      element.appendChild(document.createTextNode(text.slice(cursor, at)));
+      const mark = document.createElement("mark");
+      mark.textContent = text.slice(at, at + length);
+      element.appendChild(mark);
+      cursor = at + length;
+    }
+    element.appendChild(document.createTextNode(text.slice(cursor)));
+  }
+
+  function close() {
+    list.hidden = true;
+    input.setAttribute("aria-expanded", "false");
+    input.removeAttribute("aria-activedescendant");
+    activeIndex = -1;
+  }
+
+  function setActive(index) {
+    activeIndex = index;
+    list.querySelectorAll(".edit-shop-option").forEach((row, i) => {
+      row.classList.toggle("is-active", i === index);
+      if (i === index) {
+        input.setAttribute("aria-activedescendant", row.id);
+        row.scrollIntoView({block:"nearest"});
+      }
+    });
+    if (index < 0) input.removeAttribute("aria-activedescendant");
+  }
+
+  function choose(option) {
+    select.value = option.value;
+    input.value = selectedLabel();
+    input.setCustomValidity("");
+    close();
+    select.dispatchEvent(new Event("change", {bubbles:true}));
+  }
+
+  function render(query) {
+    const terms = termsFor(query);
+    visible = options.filter(option => {
+      const d = option.dataset;
+      const searchable = normalize([d.name, d.code, d.phone].join(" "));
+      return terms.every(term => searchable.includes(term));
+    });
+    list.replaceChildren();
+    activeIndex = -1;
+    input.removeAttribute("aria-activedescendant");
+    visible.forEach((option, index) => {
+      const d = option.dataset;
+      const row = document.createElement("button");
+      row.type = "button";
+      row.className = "edit-shop-option";
+      row.id = "edit-shop-result-" + index;
+      row.tabIndex = -1;
+      row.setAttribute("role", "option");
+      row.setAttribute("aria-selected", String(select.value === option.value));
+
+      const title = document.createElement("span");
+      addHighlighted(title, d.name, terms);
+      if (d.code || d.phone) {
+        const meta = document.createElement("small");
+        addHighlighted(meta, [d.code, d.phone].filter(Boolean).join(" · "), terms);
+        row.append(title, meta);
+      } else {
+        row.append(title);
+      }
+      row.addEventListener("mousedown", e => e.preventDefault());
+      row.addEventListener("click", () => choose(option));
+      list.appendChild(row);
+    });
+    if (!visible.length) {
+      const empty = document.createElement("div");
+      empty.className = "edit-shop-empty";
+      empty.setAttribute("role", "status");
+      empty.textContent = "No matching shops.";
+      list.appendChild(empty);
+    }
+    list.hidden = false;
+    input.setAttribute("aria-expanded", "true");
+  }
+
+  input.value = selectedLabel();
+  input.hidden = false;
+  select.hidden = true;
+  label.htmlFor = input.id;
+
+  input.addEventListener("focus", () => {
+    input.select();
+    render(input.value === selectedLabel() ? "" : input.value);
+  });
+  input.addEventListener("click", () => {
+    if (list.hidden) render(input.value === selectedLabel() ? "" : input.value);
+  });
+  input.addEventListener("input", () => {
+    input.setCustomValidity(input.value === selectedLabel() ? "" : "Please select a shop from the search results.");
+    render(input.value);
+  });
+  input.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      input.value = selectedLabel();
+      input.setCustomValidity("");
+      close();
+    } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      if (list.hidden) render(input.value === selectedLabel() ? "" : input.value);
+      if (!visible.length) return;
+      const next = event.key === "ArrowDown"
+        ? (activeIndex + 1) % visible.length
+        : (activeIndex <= 0 ? visible.length - 1 : activeIndex - 1);
+      setActive(next);
+    } else if (event.key === "Enter" && !list.hidden) {
+      event.preventDefault();
+      if (activeIndex >= 0) choose(visible[activeIndex]);
+      else if (visible.length === 1) choose(visible[0]);
+    } else if (event.key === "Tab") {
+      close();
+    }
+  });
+  document.addEventListener("click", event => {
+    if (!picker.contains(event.target)) close();
+  });
+})();
+
 document.addEventListener("DOMContentLoaded", function () {
   const form = document.getElementById("editOrderForm");
   const saveBtn = document.getElementById("saveBtn");

@@ -6,6 +6,7 @@ from . import clearpp_views
 urlpatterns = [
     # DeliverPP
     path("", views.deliverpp_list, name="deliverpp_list"),
+    path("bulk-print/", views.pp_delivery_bulk_print, name="deliverpp_bulk_print"),
     path("new/", views.pp_delivery_create, name="deliverpp_new"),
     path("<int:batch_id>/", views.pp_delivery_detail, name="deliverpp_detail"),
     path("<int:batch_id>/print/", views.pp_delivery_print, name="deliverpp_print"),

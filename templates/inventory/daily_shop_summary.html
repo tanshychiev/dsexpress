@@ -2,6 +2,27 @@
 {% block title %}Daily Shop {{ mode|title }} - DS Express{% endblock %}
 {% block inventory_content %}
 <style>
+  .daily-filter .inv-filter{grid-template-columns:minmax(235px,1.35fr) minmax(170px,1fr) minmax(170px,1fr) minmax(115px,.65fr)}
+  .shop-picker{position:relative;min-width:0}
+  .shop-picker [hidden]{display:none!important}
+  .shop-picker-field{position:relative}
+  .shop-picker-field .ds-input{padding-left:36px;padding-right:39px;text-overflow:ellipsis}
+  .shop-picker-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#64748b;pointer-events:none}
+  .shop-picker-action{position:absolute;right:5px;top:50%;transform:translateY(-50%);height:32px;width:32px;border:0;border-radius:8px;background:transparent;color:#64748b;display:grid;place-items:center;cursor:pointer}
+  .shop-picker-action:hover{background:#e8f5ec;color:#087c39}
+  .shop-picker-popup{position:absolute;top:calc(100% + 7px);left:0;right:0;z-index:80;background:white;border:1px solid #d3e5da;border-radius:13px;box-shadow:0 12px 35px rgba(15,23,42,.16);overflow:hidden}
+  .shop-picker-meta{padding:9px 12px;border-bottom:1px solid #edf2ef;font-size:11px;color:#64748b;font-weight:700}
+  .shop-picker-list{max-height:292px;overflow-y:auto;overscroll-behavior:contain;padding:4px;margin:0;list-style:none}
+  .shop-picker-option{display:flex;align-items:center;gap:9px;padding:10px 9px;border-radius:8px;cursor:pointer;min-height:47px;box-sizing:border-box;color:#111827}
+  .shop-picker-option.is-active,.shop-picker-option:hover{background:#e7f5ec;color:#075c2c}
+  .shop-picker-option[aria-selected=true]{background:#eff8f1}
+  .shop-picker-option.is-active[aria-selected=true]{background:#d8efdf}
+  .shop-picker-avatar{flex:0 0 30px;height:30px;display:grid;place-items:center;border-radius:9px;background:#e4f2e9;color:#087c39;font-weight:800;font-size:12px}
+  .shop-picker-label{flex:1;min-width:0;overflow-wrap:anywhere;font-size:13px;font-weight:750}
+  .shop-picker-code{display:block;color:#64748b;font-size:11px;font-weight:500;margin-top:3px}
+  .shop-picker-empty{padding:18px 12px;color:#64748b;font-size:13px;text-align:center}
+  @media(max-width:1100px){.daily-filter .inv-filter{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:600px){.daily-filter .inv-filter{grid-template-columns:minmax(0,1fr)}}
   .daily-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:14px}
   .daily-stat{background:#fff;border:1px solid #dbe6df;border-radius:16px;padding:16px}
   .daily-stat strong{display:block;font-size:28px;color:#087c39;margin-top:6px}
@@ -14,7 +35,20 @@
 <div class="inv-head"><div><h1 class="inv-title">Daily Shop {{ mode|title }}</h1><div class="inv-sub">{% if mode == 'detail' %}Full order list for one shop and selected date/time range.{% else %}Order count, preparation and stock received for the selected period.{% endif %}</div></div>{% if seller and not range_error %}<a class="btn-green daily-print" href="{% if mode == 'detail' %}{% url 'inventory:daily_detail_download' %}{% else %}{% url 'inventory:daily_summary_download' %}{% endif %}?{{ report_query }}">Download {{ mode|title }} (Excel)</a>{% endif %}</div>
 <div class="inv-card daily-filter">
   <form method="get" class="inv-filter">
-    <div class="form-row"><label for="summary-seller">Shop name</label><select class="ds-input" name="seller_id" id="summary-seller" required><option value="">Choose shop</option>{% for shop in sellers %}<option value="{{ shop.pk }}" {% if seller.pk == shop.pk %}selected{% endif %}>{{ shop.name }} — {{ shop.code }}{% if not shop.is_active %} (Inactive){% endif %}</option>{% endfor %}</select></div>
+    <div class="form-row shop-picker" id="daily-shop-picker">
+      <label for="summary-seller" id="summary-seller-label">Shop name</label>
+      <select class="ds-input" name="seller_id" id="summary-seller" required><option value="">Choose shop</option>{% for shop in sellers %}<option value="{{ shop.pk }}" data-shop-name="{{ shop.name }}" data-shop-code="{{ shop.code }}" data-inactive="{% if not shop.is_active %}1{% else %}0{% endif %}" {% if seller.pk == shop.pk %}selected{% endif %}>{{ shop.name }} — {{ shop.code }}{% if not shop.is_active %} (Inactive){% endif %}</option>{% endfor %}</select>
+      <div class="shop-picker-field" id="daily-shop-field" hidden>
+        <svg class="shop-picker-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
+        <input class="ds-input" id="daily-shop-search" type="text" placeholder="Search shop name or code…" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="daily-shop-options" spellcheck="false">
+        <button class="shop-picker-action" id="daily-shop-action" type="button" aria-label="Show shops" title="Show shops"><span aria-hidden="true">⌄</span></button>
+      </div>
+      <div class="shop-picker-popup" id="daily-shop-popup" hidden>
+        <div class="shop-picker-meta" id="daily-shop-count" role="status" aria-live="polite"></div>
+        <ul class="shop-picker-list" id="daily-shop-options" role="listbox" aria-label="Matching shops"></ul>
+        <div class="shop-picker-empty" id="daily-shop-empty" hidden>No matching shops. Try a different name or code.</div>
+      </div>
+    </div>
     <div class="form-row"><label for="summary-start">From date &amp; time</label><input class="ds-input" type="datetime-local" id="summary-start" name="start" value="{{ start_input }}" required></div>
     <div class="form-row"><label for="summary-end">To date &amp; time</label><input class="ds-input" type="datetime-local" id="summary-end" name="end" value="{{ end_input }}" required></div>
     <button class="btn-green" type="submit">View {{ mode }}</button>
@@ -49,4 +83,115 @@
 </div>
 {% endif %}
 {% else %}<div class="inv-card muted">Choose a shop and valid date/time range to view the report.</div>{% endif %}
+<script>
+(function () {
+  const root = document.getElementById('daily-shop-picker');
+  if (!root) return;
+  const select = root.querySelector('#summary-seller');
+  const input = root.querySelector('#daily-shop-search');
+  const field = root.querySelector('#daily-shop-field');
+  const action = root.querySelector('#daily-shop-action');
+  const popup = root.querySelector('#daily-shop-popup');
+  const list = root.querySelector('#daily-shop-options');
+  const count = root.querySelector('#daily-shop-count');
+  const empty = root.querySelector('#daily-shop-empty');
+  const shops = Array.from(select.options).filter(o => o.value).map(o => ({
+    value: o.value, name: o.dataset.shopName, code: o.dataset.shopCode,
+    inactive: o.dataset.inactive === '1', label: o.textContent.trim()
+  }));
+  const normalize = text => String(text || '').normalize('NFKC').toLocaleLowerCase().trim();
+  let matches = [], active = -1;
+  function selected() { return shops.find(shop => shop.value === select.value); }
+  function syncAction() {
+    const hasText = input.value.length > 0;
+    action.setAttribute('aria-label', hasText ? 'Clear shop' : 'Show shops');
+    action.title = hasText ? 'Clear shop' : 'Show shops';
+    action.firstElementChild.textContent = hasText ? '×' : '⌄';
+    input.setCustomValidity(select.value || !hasText ? '' : 'Select a shop from the search results.');
+  }
+  function highlight(index, scroll) {
+    active = index;
+    Array.from(list.children).forEach((el, i) => el.classList.toggle('is-active', i === active));
+    if (active >= 0 && list.children[active]) {
+      input.setAttribute('aria-activedescendant', list.children[active].id);
+      if (scroll) list.children[active].scrollIntoView({block: 'nearest'});
+    } else input.removeAttribute('aria-activedescendant');
+  }
+  function render(query) {
+    const terms = normalize(query).split(/\s+/).filter(Boolean);
+    matches = shops.filter(shop => terms.every(term => normalize(shop.name + ' ' + shop.code).includes(term)));
+    const fragment = document.createDocumentFragment();
+    matches.forEach((shop, index) => {
+      const item = document.createElement('li');
+      item.id = 'daily-shop-option-' + index;
+      item.setAttribute('role', 'option');
+      item.setAttribute('aria-selected', String(shop.value === select.value));
+      item.className = 'shop-picker-option';
+      const avatar = document.createElement('span');
+      avatar.className = 'shop-picker-avatar';
+      avatar.setAttribute('aria-hidden', 'true');
+      avatar.textContent = Array.from(shop.name.trim())[0]?.toUpperCase() || 'S';
+      const label = document.createElement('span');
+      label.className = 'shop-picker-label';
+      label.textContent = shop.name;
+      const code = document.createElement('span');
+      code.className = 'shop-picker-code';
+      code.textContent = shop.code + (shop.inactive ? ' · Inactive' : '');
+      label.appendChild(code);
+      item.append(avatar, label);
+      item.addEventListener('mousedown', event => event.preventDefault());
+      item.addEventListener('click', () => choose(shop));
+      fragment.appendChild(item);
+    });
+    list.replaceChildren(fragment);
+    list.scrollTop = 0;
+    count.textContent = matches.length + (matches.length === 1 ? ' shop found' : ' shops found');
+    empty.hidden = matches.length !== 0;
+    list.hidden = matches.length === 0;
+    highlight(-1, false);
+  }
+  function open(query) {
+    popup.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
+    render(query);
+  }
+  function close() {
+    popup.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
+    highlight(-1, false);
+  }
+  function choose(shop) {
+    select.value = shop.value;
+    input.value = shop.label;
+    syncAction();
+    close();
+    select.dispatchEvent(new Event('change', {bubbles: true}));
+  }
+  input.value = selected()?.label || '';
+  input.required = true;
+  syncAction();
+  input.addEventListener('focus', () => { open(selected() ? '' : input.value); if (selected()) input.select(); });
+  input.addEventListener('click', () => { if (popup.hidden) open(selected() ? '' : input.value); });
+  input.addEventListener('input', () => { select.value = ''; syncAction(); open(input.value); });
+  input.addEventListener('keydown', event => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      if (popup.hidden) open(selected() ? '' : input.value);
+      if (matches.length) highlight(active < 0 ? (event.key === 'ArrowDown' ? 0 : matches.length - 1) : Math.max(0, Math.min(matches.length - 1, active + (event.key === 'ArrowDown' ? 1 : -1))), true);
+    } else if (event.key === 'Enter' && !popup.hidden && (active >= 0 || (!selected() && matches.length === 1))) {
+      event.preventDefault(); choose(matches[active >= 0 ? active : 0]);
+    } else if (event.key === 'Escape') { event.preventDefault(); close(); }
+    else if (event.key === 'Tab') close();
+  });
+  action.addEventListener('mousedown', event => event.preventDefault());
+  action.addEventListener('click', () => { select.value = ''; input.value = ''; syncAction(); input.focus(); open(''); });
+  document.addEventListener('click', event => { if (!root.contains(event.target)) close(); });
+  root.addEventListener('focusout', event => { if (!root.contains(event.relatedTarget)) close(); });
+  select.addEventListener('change', () => { input.value = selected()?.label || ''; syncAction(); });
+  select.required = false;
+  select.hidden = true;
+  field.hidden = false;
+  root.querySelector('#summary-seller-label').htmlFor = input.id;
+})();
+</script>
 {% endblock %}

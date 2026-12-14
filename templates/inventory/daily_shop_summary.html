@@ -1,4 +1,5 @@
 {% extends report_base %}
+{% load l10n %}
 {% block title %}Daily Shop Report - DS Express{% endblock %}
 {% block inventory_content %}
 <style>
@@ -28,12 +29,20 @@
   .daily-stat strong{display:block;font-size:28px;color:#087c39;margin-top:6px}
   .daily-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
   .daily-totals .inv-table{min-width:0}.daily-totals h2,.daily-orders h2{font-size:17px;margin:0 0 12px}
+  .daily-tracking-link{color:#087c39;font-weight:800;text-decoration:underline;text-underline-offset:2px;white-space:nowrap}
+  .daily-tracking-link:hover{color:#075c2c}
+  .daily-tracking-link:focus-visible{outline:2px solid #087c39;outline-offset:3px;border-radius:2px}
   .daily-qty{text-align:right!important;font-variant-numeric:tabular-nums;font-weight:800}
   .daily-goods{min-width:180px}.daily-address{min-width:160px;max-width:300px;overflow-wrap:anywhere}
   .report-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
   .report-section-head h2{font-size:18px;margin:0;color:#153e2a}
   .report-actions{display:flex;gap:8px;flex-wrap:wrap}
-  .report-actions a{white-space:nowrap}
+  .report-actions a,.report-actions button{white-space:nowrap}
+  .message-preview{margin-top:12px}
+  .message-preview textarea{display:block;width:100%;box-sizing:border-box;min-height:155px;resize:vertical;padding:12px;border:1px solid #dbe6df;border-radius:10px;background:#f8fbf9;color:#153e2a;font:inherit;line-height:1.65;margin:8px 0}
+  .message-preview summary{cursor:pointer;color:#087c39;font-weight:700}
+  #daily-copy-status{font-size:12px;color:#087c39;min-height:1em}
+  @media print{.message-preview,#daily-copy-message{display:none!important}}
   .report-meta h2{margin:0 0 6px;font-size:21px}
   .report-brand{color:#087c39;font-size:12px;letter-spacing:1px;font-weight:900;margin-bottom:5px}
   @media print{.inv-tabs,.daily-filter,.daily-print{display:none!important}.inv-table-wrap{overflow:visible}.inv-table{min-width:0}.inv-card{box-shadow:none}.daily-orders tr{break-inside:avoid}}
@@ -68,7 +77,7 @@
 {% if seller and not range_error %}
 <div class="inv-card report-meta"><div class="report-brand">DS EXPRESS{% if pdf_mode %} / DAILY SHOP {{ pdf_mode|upper }}{% endif %}</div><h2>{{ seller.name }} <span class="muted">{{ seller.code }}</span></h2><div class="inv-sub">Date: {{ day|date:'d M Y' }}</div><div class="inv-sub">{{ start|date:'d M Y, H:i' }} → {{ end|date:'d M Y, H:i' }} (Cambodia time; end excluded)</div></div>
 {% if pdf_mode != 'detail' %}
-<div class="report-section-head"><h2>Summary</h2>{% if not pdf_mode %}<div class="report-actions"><a class="btn-green" href="{% url 'inventory:daily_summary_download' %}?{{ report_query }}&amp;format=pdf">Download Summary (PDF)</a></div>{% endif %}</div>
+<div class="report-section-head"><h2>Summary</h2>{% if not pdf_mode %}<div class="report-actions"><button type="button" class="btn-soft" id="daily-copy-message">Copy Message</button><a class="btn-green" href="{% url 'inventory:daily_summary_download' %}?{{ report_query }}&amp;format=pdf">Download Summary (PDF)</a></div>{% endif %}</div>
 <div class="daily-cards">
   <div class="daily-stat"><span class="muted">Total order</span><strong>{{ total_orders }}</strong></div>
   <div class="daily-stat"><span class="muted">Total prepare (pieces)</span><strong>{{ total_prepare }}</strong></div>
@@ -78,11 +87,26 @@
   <div class="inv-card"><h2>Total prepare — {{ total_prepare }} pieces</h2>{% if unlinked_count %}<p class="muted">{{ unlinked_count }} order(s) contain unlinked product descriptions. These are shown separately, not treated as verified stock SKUs.</p>{% endif %}<div class="inv-table-wrap"><table class="inv-table"><thead><tr><th>Product</th><th class="daily-qty">Qty</th></tr></thead><tbody>{% for item in prepare_rows %}<tr><td>{{ item.name }}<div class="muted">{% if item.linked %}{{ item.sku }}{% else %}Unlinked / shop prepare{% endif %}</div></td><td class="daily-qty">{{ item.qty }}</td></tr>{% empty %}<tr><td colspan="2">No products to prepare.</td></tr>{% endfor %}</tbody></table></div></div>
   <div class="inv-card"><h2>Stock in — {{ total_in }} pieces</h2><div class="inv-table-wrap"><table class="inv-table"><thead><tr><th>Product</th><th class="daily-qty">Qty</th></tr></thead><tbody>{% for item in incoming %}<tr><td>{{ item.product__name|default:'Deleted product' }}<div class="muted">{{ item.product__sku|default:'' }}</div></td><td class="daily-qty">{{ item.qty }}</td></tr>{% empty %}<tr><td colspan="2">No stock received.</td></tr>{% endfor %}</tbody></table></div></div>
 </div>
+{% if not pdf_mode %}
+<div class="inv-card message-preview">
+  <details id="daily-message-preview"><summary>Message preview</summary>
+    <textarea id="daily-message-text" readonly aria-label="Daily shop message">សួស្តីបង ❤️🙏 ថ្ងៃនេះ សរុប {{ total_orders|unlocalize }} កញ្ចប់
+  ក្នុងនោះមាន
+{% for item in prepare_rows %}- {{ item.name }} {{ item.qty|unlocalize }}
+{% empty %}- 0
+{% endfor %}
+stock in
+{% for item in incoming %}- {{ item.product__name|default:'Deleted product' }} {{ item.qty|unlocalize }}{% if not forloop.last %}
+{% endif %}{% empty %}- 0{% endfor %}</textarea>
+  </details>
+  <div id="daily-copy-status" role="status" aria-live="polite"></div>
+</div>
+{% endif %}
 {% endif %}
 {% if pdf_mode != 'summary' %}
 <div class="inv-card daily-orders"><div class="report-section-head"><h2>Order list ({{ total_orders }})</h2>{% if not pdf_mode %}<div class="report-actions"><a class="btn-green" href="{% url 'inventory:daily_detail_download' %}?{{ report_query }}&amp;format=pdf">Download Detail (PDF)</a></div>{% endif %}</div>
 <div class="inv-table-wrap"><table class="inv-table"><thead><tr><th>#</th><th>Tracking</th><th>Receiver name</th><th>Location</th><th>Phone</th><th>Price</th><th>Status</th><th>Shipper</th><th>Products / Qty</th></tr></thead><tbody>
-{% for row in rows %}<tr><td>{{ forloop.counter }}</td><td><strong>{{ row.order.tracking_no }}</strong><div class="muted">{{ row.order.created_at|date:'d M H:i' }}</div></td><td>{{ row.order.receiver_name|default:'—' }}</td><td class="daily-address">{{ row.order.receiver_address|default:'—' }}</td><td>{{ row.order.receiver_phone|default:'—' }}</td><td>{{ row.order.price|floatformat:2 }}</td><td><span class="badge {% if not row.countable %}badge-gray{% elif row.order.status == 'DELIVERED' %}badge-green{% else %}badge-blue{% endif %}">{{ row.order.get_status_display }}</span></td><td>{{ row.order.delivery_shipper.name|default:'—' }}</td><td class="daily-goods">{% for name, qty, sku, linked in row.goods %}<div>{{ name }} × <strong>{{ qty }}</strong>{% if not linked %} <span class="muted">(unlinked)</span>{% endif %}</div>{% endfor %}</td></tr>
+{% for row in rows %}<tr><td>{{ forloop.counter }}</td><td>{% if pdf_mode %}<strong>{{ row.order.tracking_no }}</strong>{% else %}<a class="daily-tracking-link" href="{% url 'order_created' row.order.pk %}" target="_blank" rel="noopener" title="Open order detail (new tab)">{{ row.order.tracking_no }}</a>{% endif %}<div class="muted">{{ row.order.created_at|date:'d M H:i' }}</div></td><td>{{ row.order.receiver_name|default:'—' }}</td><td class="daily-address">{{ row.order.receiver_address|default:'—' }}</td><td>{{ row.order.receiver_phone|default:'—' }}</td><td>{{ row.order.price|floatformat:2 }}</td><td><span class="badge {% if not row.countable %}badge-gray{% elif row.order.status == 'DELIVERED' %}badge-green{% else %}badge-blue{% endif %}">{{ row.order.get_status_display }}</span></td><td>{{ row.order.delivery_shipper.name|default:'—' }}</td><td class="daily-goods">{% for name, qty, sku, linked in row.goods %}<div>{{ name }} × <strong>{{ qty }}</strong>{% if not linked %} <span class="muted">(unlinked)</span>{% endif %}</div>{% endfor %}</td></tr>
 {% empty %}<tr><td colspan="9" class="muted">No orders for this shop and period.</td></tr>{% endfor %}
 </tbody></table></div></div>
 {% endif %}
@@ -91,6 +115,34 @@
 {% if not pdf_mode %}
 <script>
 (function () {
+  const copyButton = document.getElementById('daily-copy-message');
+  const message = document.getElementById('daily-message-text');
+  const preview = document.getElementById('daily-message-preview');
+  const copyStatus = document.getElementById('daily-copy-status');
+  if (copyButton && message && preview && copyStatus) {
+    // Match the customer's Khmer order-count format; leave product quantities numeric.
+    message.value = message.value.replace(/^([^\n]*សរុប )([0-9]+)( កញ្ចប់)/, (_, before, count, after) =>
+      before + count.replace(/[0-9]/g, digit => '០១២៣៤៥៦៧៨៩'[Number(digit)]) + after);
+    copyButton.addEventListener('click', async () => {
+      let copied = false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(message.value);
+          copied = true;
+        }
+      } catch (_) { /* Fall back to selectable plain text. */ }
+      if (!copied) {
+        preview.open = true;
+        message.focus();
+        message.select();
+        try { copied = document.execCommand('copy'); } catch (_) { /* Manual copy remains available. */ }
+      }
+      copyStatus.textContent = copied ? 'Message copied. Ready to paste.' : 'Select the message and press Ctrl+C (or use Copy on your phone).';
+      copyButton.textContent = copied ? 'Copied!' : 'Copy Message';
+      if (copied) copyButton.focus();
+      setTimeout(() => { copyButton.textContent = 'Copy Message'; }, 2000);
+    });
+  }
   const root = document.getElementById('daily-shop-picker');
   if (!root) return;
   const select = root.querySelector('#summary-seller');

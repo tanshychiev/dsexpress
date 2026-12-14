@@ -1275,6 +1275,7 @@ def _daily_shop_report(request, mode, download=False):
                     for (name, sku, linked), qty in sorted(prepared.items())]
     context = {
         "mode": mode,
+        "report_base": "inventory/base_inventory.html",
         "sellers": sellers, "seller": seller, "day": day, "start": start, "end": end,
         "rows": rows, "prepare_rows": prepare_rows, "incoming": incoming,
         "start_input": start_input, "end_input": end_input, "range_error": error,
@@ -1287,6 +1288,8 @@ def _daily_shop_report(request, mode, download=False):
         if not seller:
             from django.http import HttpResponseBadRequest
             return HttpResponseBadRequest("Choose a valid shop before downloading.")
+        if request.GET.get("format") == "pdf":
+            return _daily_shop_pdf(context)
         return _daily_shop_excel(context)
     return render(request, "inventory/daily_shop_summary.html", context, status=400 if error else 200)
 
@@ -1364,5 +1367,43 @@ def _daily_shop_excel(data):
     wb.save(out)
     response = HttpResponse(out.getvalue(), content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     response["Content-Disposition"] = f'attachment; filename="DS-{mode}-shop-{data["seller"].pk}-{data["day"].isoformat()}.xlsx"'
+    response["Cache-Control"] = "private, no-store"
+    return response
+
+
+def _daily_shop_pdf(data):
+    """Download a paginated PDF using the project's existing Playwright dependency."""
+    import logging
+    import os
+    import shutil
+    from pathlib import Path
+    from django.http import HttpResponse
+    from django.template.loader import render_to_string
+    try:
+        from playwright.sync_api import sync_playwright
+        html = render_to_string("inventory/daily_shop_summary.html", {
+            **data, "report_base": "inventory/daily_shop_pdf_base.html", "pdf_mode": data["mode"],
+        })
+        with sync_playwright() as p:
+            executable = os.environ.get("DS_PDF_CHROMIUM_PATH")
+            if not executable and not Path(p.chromium.executable_path).exists():
+                executable = shutil.which("chromium") or shutil.which("chromium-browser") or shutil.which("google-chrome")
+            browser = p.chromium.launch(**({"executable_path": executable} if executable else {}))
+            try:
+                page = browser.new_page()
+                page.route("**/*", lambda route: route.abort())
+                page.set_content(html, wait_until="load", timeout=20000)
+                page.evaluate("document.fonts.ready")
+                pdf = page.pdf(format="A4", landscape=data["mode"] == "detail", print_background=True,
+                               margin={"top": "12mm", "bottom": "15mm", "left": "10mm", "right": "10mm"},
+                               display_header_footer=True, header_template="<span></span>",
+                               footer_template='<div style="width:100%;text-align:center;font-size:9px;color:#64746b">Page <span class="pageNumber"></span> / <span class="totalPages"></span></div>')
+            finally:
+                browser.close()
+    except Exception:
+        logging.getLogger(__name__).exception("Daily shop PDF generation failed")
+        return HttpResponse("PDF generation unavailable. Please contact the administrator to check Chromium/Playwright.", status=503, content_type="text/plain")
+    response = HttpResponse(pdf, content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="DS-Express-{data["mode"]}-{data["seller"].pk}-{data["day"].isoformat()}.pdf"'
     response["Cache-Control"] = "private, no-store"
     return response

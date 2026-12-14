@@ -94,7 +94,7 @@ class InventoryExcelSummaryTests(TestCase):
         self.assertEqual(data["total_in"], 7)
         self.assertEqual(data["unlinked_count"], 1)
 
-    def test_separate_views_and_full_downloads(self):
+    def test_merged_view_and_full_downloads(self):
         from django.urls import reverse
         from openpyxl import load_workbook
         tz = ZoneInfo('Asia/Phnom_Penh')
@@ -114,14 +114,16 @@ class InventoryExcelSummaryTests(TestCase):
         detail = self.client.get(reverse('inventory:daily_detail'),params)
         self.assertContains(detail,'FULL29')
         self.assertContains(detail,'Receiver Demo')
-        self.assertContains(detail,'Download Detail (Excel)')
+        self.assertContains(detail,'Download Detail (PDF)')
         self.assertNotContains(detail,'OTHERORDER')
-        self.assertNotContains(detail,'Total prepare —')
+        self.assertContains(detail,'Total prepare —')
         summary = self.client.get(reverse('inventory:daily_summary'),params)
-        self.assertContains(summary,'Download Summary (Excel)')
+        self.assertContains(summary,'Download Summary (PDF)')
         self.assertContains(summary,'Total prepare — 62 pieces')
         self.assertContains(summary,'Stock in — 200 pieces')
-        self.assertNotContains(summary,'FULL29')
+        self.assertContains(summary,'FULL29')
+        self.assertContains(summary,'Download Detail (PDF)')
+        self.assertContains(summary,'daily-shop-search')
         for mode in ('detail','summary'):
             response = self.client.get(reverse('inventory:daily_'+mode+'_download'),params)
             self.assertEqual(response.status_code,200)
@@ -175,3 +177,37 @@ class InventoryExcelSummaryTests(TestCase):
         invalid=dict(params,end=params['start'])
         self.assertEqual(self.client.get(reverse('inventory:daily_summary'),invalid).status_code,400)
         self.assertEqual(self.client.get(reverse('inventory:daily_detail_download'),invalid).status_code,400)
+
+    def test_pdf_downloads_render_correct_sections(self):
+        from django.urls import reverse
+        from unittest.mock import patch
+        from django.template.loader import render_to_string
+        self.client.force_login(self.user)
+        tz = ZoneInfo('Asia/Phnom_Penh')
+        start = datetime(2026,12,13,21,tzinfo=tz)
+        self.order.created_at = start
+        self.order.receiver_name = 'PDF Receiver'
+        self.order.save(update_fields=['created_at','receiver_name'])
+        StockMovement.objects.filter(movement_type=StockMovement.STOCK_IN).update(created_at=start)
+        params = {'seller_id':self.seller.pk,'date':'2026-12-14','format':'pdf'}
+        # Check the HTML sent to PDF rendering without requiring Chromium for the unit suite.
+        from django.http import HttpResponse
+        def fake_pdf(data):
+            html = render_to_string('inventory/daily_shop_summary.html', {**data, 'report_base':'inventory/daily_shop_pdf_base.html', 'pdf_mode':data['mode']})
+            if data['mode']=='summary':
+                self.assertIn('Total prepare',html)
+                self.assertNotIn('PDF Receiver',html)
+            else:
+                self.assertIn('PDF Receiver',html)
+                self.assertNotIn('Total prepare —',html)
+            self.assertNotIn('id="daily-shop-search"',html)
+            return HttpResponse(b'%PDF-test',content_type='application/pdf')
+        with patch('inventory.views._daily_shop_pdf',side_effect=fake_pdf):
+            for mode in ('summary','detail'):
+                response=self.client.get(reverse('inventory:daily_'+mode+'_download'),params)
+                self.assertEqual(response.status_code,200)
+                self.assertEqual(response['Content-Type'],'application/pdf')
+            invalid=dict(params,start='2026-12-14T12:00',end='2026-12-14T11:00')
+            self.assertEqual(self.client.get(reverse('inventory:daily_detail_download'),invalid).status_code,400)
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse('inventory:daily_summary_download'),params).status_code,302)

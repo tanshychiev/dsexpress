@@ -1141,15 +1141,12 @@
             <span class="menu-label">Inventory</span>
           </a>
 
-          <a class="menu-item {% if request.resolver_match.url_name == 'daily_summary' %}active{% endif %}" href="{% url 'inventory:daily_summary' %}">
+          <a class="menu-item {% if request.resolver_match.url_name == 'daily_summary' or request.resolver_match.url_name == 'daily_detail' %}active{% endif %}" href="{% url 'inventory:daily_summary' %}">
             <span class="menu-icon-wrap"><svg class="menu-icon" viewBox="0 0 24 24"><path d="M4 3h16v18H4z M8 8h8 M8 12h8 M8 16h5"></path></svg></span>
-            <span class="menu-label">Daily Shop Summary</span>
+            <span class="menu-label">Daily Shop Report</span>
           </a>
 
-          <a class="menu-item {% if request.resolver_match.url_name == 'daily_detail' %}active{% endif %}" href="{% url 'inventory:daily_detail' %}">
-            <span class="menu-icon-wrap"><svg class="menu-icon" viewBox="0 0 24 24"><path d="M4 3h16v18H4z M8 8h8 M8 12h8 M8 16h5"></path></svg></span>
-            <span class="menu-label">Daily Shop Detail</span>
-          </a>
+
 
           <a class="menu-item {% if request.path == '/inventory/stock-in/' %}active{% endif %}" href="{% url 'inventory:stock_in' %}">
             <span class="menu-icon-wrap">

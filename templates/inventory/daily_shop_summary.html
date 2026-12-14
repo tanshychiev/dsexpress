@@ -1,5 +1,5 @@
-{% extends "inventory/base_inventory.html" %}
-{% block title %}Daily Shop {{ mode|title }} - DS Express{% endblock %}
+{% extends report_base %}
+{% block title %}Daily Shop Report - DS Express{% endblock %}
 {% block inventory_content %}
 <style>
   .daily-filter .inv-filter{grid-template-columns:minmax(235px,1.35fr) minmax(170px,1fr) minmax(170px,1fr) minmax(115px,.65fr)}
@@ -30,11 +30,18 @@
   .daily-totals .inv-table{min-width:0}.daily-totals h2,.daily-orders h2{font-size:17px;margin:0 0 12px}
   .daily-qty{text-align:right!important;font-variant-numeric:tabular-nums;font-weight:800}
   .daily-goods{min-width:180px}.daily-address{min-width:160px;max-width:300px;overflow-wrap:anywhere}
+  .report-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+  .report-section-head h2{font-size:18px;margin:0;color:#153e2a}
+  .report-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .report-actions a{white-space:nowrap}
+  .report-meta h2{margin:0 0 6px;font-size:21px}
+  .report-brand{color:#087c39;font-size:12px;letter-spacing:1px;font-weight:900;margin-bottom:5px}
   @media print{.inv-tabs,.daily-filter,.daily-print{display:none!important}.inv-table-wrap{overflow:visible}.inv-table{min-width:0}.inv-card{box-shadow:none}.daily-orders tr{break-inside:avoid}}
 </style>
-<div class="inv-head"><div><h1 class="inv-title">Daily Shop {{ mode|title }}</h1><div class="inv-sub">{% if mode == 'detail' %}Full order list for one shop and selected date/time range.{% else %}Order count, preparation and stock received for the selected period.{% endif %}</div></div>{% if seller and not range_error %}<a class="btn-green daily-print" href="{% if mode == 'detail' %}{% url 'inventory:daily_detail_download' %}{% else %}{% url 'inventory:daily_summary_download' %}{% endif %}?{{ report_query }}">Download {{ mode|title }} (Excel)</a>{% endif %}</div>
+{% if not pdf_mode %}
+<div class="inv-head"><div><h1 class="inv-title">Daily Shop Report</h1><div class="inv-sub">Summary and full order details in one place.</div></div></div>
 <div class="inv-card daily-filter">
-  <form method="get" class="inv-filter">
+  <form method="get" action="{% url 'inventory:daily_summary' %}" class="inv-filter">
     <div class="form-row shop-picker" id="daily-shop-picker">
       <label for="summary-seller" id="summary-seller-label">Shop name</label>
       <select class="ds-input" name="seller_id" id="summary-seller" required><option value="">Choose shop</option>{% for shop in sellers %}<option value="{{ shop.pk }}" data-shop-name="{{ shop.name }}" data-shop-code="{{ shop.code }}" data-inactive="{% if not shop.is_active %}1{% else %}0{% endif %}" {% if seller.pk == shop.pk %}selected{% endif %}>{{ shop.name }} — {{ shop.code }}{% if not shop.is_active %} (Inactive){% endif %}</option>{% endfor %}</select>
@@ -51,38 +58,37 @@
     </div>
     <div class="form-row"><label for="summary-start">From date &amp; time</label><input class="ds-input" type="datetime-local" id="summary-start" name="start" value="{{ start_input }}" required></div>
     <div class="form-row"><label for="summary-end">To date &amp; time</label><input class="ds-input" type="datetime-local" id="summary-end" name="end" value="{{ end_input }}" required></div>
-    <button class="btn-green" type="submit">View {{ mode }}</button>
+    <button class="btn-green" type="submit">View report</button>
   </form>
   <div class="form-help">Cambodia time. Default: yesterday 9:00 PM to today 9:00 PM (next business day after 9 PM). You can change both dates and times.</div>
-  <a class="btn-soft" style="margin-top:10px" href="{{ request.path }}{% if seller %}?seller_id={{ seller.pk }}{% endif %}">Reset to default period</a>
+  <a class="btn-soft" style="margin-top:10px" href="{% url 'inventory:daily_summary' %}{% if seller %}?seller_id={{ seller.pk }}{% endif %}">Reset to default period</a>
   {% if range_error %}<p role="alert" class="errorlist">{{ range_error }}</p>{% endif %}
 </div>
+{% endif %}
 {% if seller and not range_error %}
-<div class="inv-card"><strong>{{ seller.name }}</strong><div class="inv-sub">Date: {{ day|date:'d M Y' }}</div><div class="inv-sub">{{ start|date:'d M Y, H:i' }} → {{ end|date:'d M Y, H:i' }} (Cambodia time; end excluded)</div><div class="muted">Current recorded order status and products. Deleted orders excluded; void/cancelled orders shown but not counted in preparation.</div></div>
-{% if mode == 'detail' %}
-<div class="daily-cards">
-  <div class="daily-stat"><span class="muted">Total order</span><strong>{{ total_orders }}</strong></div>
-</div>
-{% else %}
+<div class="inv-card report-meta"><div class="report-brand">DS EXPRESS{% if pdf_mode %} / DAILY SHOP {{ pdf_mode|upper }}{% endif %}</div><h2>{{ seller.name }} <span class="muted">{{ seller.code }}</span></h2><div class="inv-sub">Date: {{ day|date:'d M Y' }}</div><div class="inv-sub">{{ start|date:'d M Y, H:i' }} → {{ end|date:'d M Y, H:i' }} (Cambodia time; end excluded)</div></div>
+{% if pdf_mode != 'detail' %}
+<div class="report-section-head"><h2>Summary</h2>{% if not pdf_mode %}<div class="report-actions"><a class="btn-green" href="{% url 'inventory:daily_summary_download' %}?{{ report_query }}&amp;format=pdf">Download Summary (PDF)</a></div>{% endif %}</div>
 <div class="daily-cards">
   <div class="daily-stat"><span class="muted">Total order</span><strong>{{ total_orders }}</strong></div>
   <div class="daily-stat"><span class="muted">Total prepare (pieces)</span><strong>{{ total_prepare }}</strong></div>
   <div class="daily-stat"><span class="muted">Stock in (pieces)</span><strong>{{ total_in }}</strong></div>
 </div>
-{% endif %}
-{% if mode == 'detail' %}
-<div class="inv-card daily-orders"><h2>Order list ({{ total_orders }})</h2>
-<div class="inv-table-wrap"><table class="inv-table"><thead><tr><th>#</th><th>Tracking</th><th>Receiver name</th><th>Location</th><th>Phone</th><th>Price</th><th>Status</th><th>Shipper</th><th>Products / Qty</th></tr></thead><tbody>
-{% for row in rows %}<tr><td>{{ forloop.counter }}</td><td><strong>{{ row.order.tracking_no }}</strong><div class="muted">{{ row.order.created_at|date:'d M H:i' }}</div></td><td>{{ row.order.receiver_name|default:'—' }}</td><td class="daily-address">{{ row.order.receiver_address|default:'—' }}</td><td>{{ row.order.receiver_phone|default:'—' }}</td><td>{{ row.order.price|floatformat:2 }}</td><td><span class="badge {% if not row.countable %}badge-gray{% elif row.order.status == 'DELIVERED' %}badge-green{% else %}badge-blue{% endif %}">{{ row.order.get_status_display }}</span></td><td>{{ row.order.delivery_shipper.name|default:'—' }}</td><td class="daily-goods">{% for name, qty, sku, linked in row.goods %}<div>{{ name }} × <strong>{{ qty }}</strong>{% if not linked %} <span class="muted">(unlinked)</span>{% endif %}</div>{% endfor %}</td></tr>
-{% empty %}<tr><td colspan="9" class="muted">No orders for this shop and period.</td></tr>{% endfor %}
-</tbody></table></div></div>
-{% else %}
 <div class="daily-totals">
   <div class="inv-card"><h2>Total prepare — {{ total_prepare }} pieces</h2>{% if unlinked_count %}<p class="muted">{{ unlinked_count }} order(s) contain unlinked product descriptions. These are shown separately, not treated as verified stock SKUs.</p>{% endif %}<div class="inv-table-wrap"><table class="inv-table"><thead><tr><th>Product</th><th class="daily-qty">Qty</th></tr></thead><tbody>{% for item in prepare_rows %}<tr><td>{{ item.name }}<div class="muted">{% if item.linked %}{{ item.sku }}{% else %}Unlinked / shop prepare{% endif %}</div></td><td class="daily-qty">{{ item.qty }}</td></tr>{% empty %}<tr><td colspan="2">No products to prepare.</td></tr>{% endfor %}</tbody></table></div></div>
   <div class="inv-card"><h2>Stock in — {{ total_in }} pieces</h2><div class="inv-table-wrap"><table class="inv-table"><thead><tr><th>Product</th><th class="daily-qty">Qty</th></tr></thead><tbody>{% for item in incoming %}<tr><td>{{ item.product__name|default:'Deleted product' }}<div class="muted">{{ item.product__sku|default:'' }}</div></td><td class="daily-qty">{{ item.qty }}</td></tr>{% empty %}<tr><td colspan="2">No stock received.</td></tr>{% endfor %}</tbody></table></div></div>
 </div>
 {% endif %}
+{% if pdf_mode != 'summary' %}
+<div class="inv-card daily-orders"><div class="report-section-head"><h2>Order list ({{ total_orders }})</h2>{% if not pdf_mode %}<div class="report-actions"><a class="btn-green" href="{% url 'inventory:daily_detail_download' %}?{{ report_query }}&amp;format=pdf">Download Detail (PDF)</a></div>{% endif %}</div>
+<div class="inv-table-wrap"><table class="inv-table"><thead><tr><th>#</th><th>Tracking</th><th>Receiver name</th><th>Location</th><th>Phone</th><th>Price</th><th>Status</th><th>Shipper</th><th>Products / Qty</th></tr></thead><tbody>
+{% for row in rows %}<tr><td>{{ forloop.counter }}</td><td><strong>{{ row.order.tracking_no }}</strong><div class="muted">{{ row.order.created_at|date:'d M H:i' }}</div></td><td>{{ row.order.receiver_name|default:'—' }}</td><td class="daily-address">{{ row.order.receiver_address|default:'—' }}</td><td>{{ row.order.receiver_phone|default:'—' }}</td><td>{{ row.order.price|floatformat:2 }}</td><td><span class="badge {% if not row.countable %}badge-gray{% elif row.order.status == 'DELIVERED' %}badge-green{% else %}badge-blue{% endif %}">{{ row.order.get_status_display }}</span></td><td>{{ row.order.delivery_shipper.name|default:'—' }}</td><td class="daily-goods">{% for name, qty, sku, linked in row.goods %}<div>{{ name }} × <strong>{{ qty }}</strong>{% if not linked %} <span class="muted">(unlinked)</span>{% endif %}</div>{% endfor %}</td></tr>
+{% empty %}<tr><td colspan="9" class="muted">No orders for this shop and period.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% endif %}
+<p class="muted">Current recorded order status and products. Deleted orders excluded; void/cancelled orders shown but not counted in preparation.</p>
 {% else %}<div class="inv-card muted">Choose a shop and valid date/time range to view the report.</div>{% endif %}
+{% if not pdf_mode %}
 <script>
 (function () {
   const root = document.getElementById('daily-shop-picker');
@@ -194,4 +200,5 @@
   root.querySelector('#summary-seller-label').htmlFor = input.id;
 })();
 </script>
+{% endif %}
 {% endblock %}

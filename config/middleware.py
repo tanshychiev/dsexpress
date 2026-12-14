@@ -14,6 +14,7 @@ class InternalLoginRequiredMiddleware:
 
     ALLOWED_PREFIXES = (
         "/accounts/login/",
+        "/shipper-app/",
         "/accounts/logout/",
         "/portal/",
         "/admin/",

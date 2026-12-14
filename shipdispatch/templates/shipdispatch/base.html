@@ -1,0 +1,97 @@
+{% load shipper_language %}<!doctype html>{% shiplang as ds_language %}<html lang="{{ ds_language }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#1552b5"><link rel="manifest" href="{% url 'shipdispatch:manifest' %}"><link rel="apple-touch-icon" href="/static/img/ds-app-icon-180.png"><title>{% shiptext "DS Express | Shipper" %}</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#17233b;font:16px system-ui,sans-serif}header{background:#1552b5;color:white;padding:20px;display:flex;justify-content:space-between;align-items:center}main{max-width:780px;margin:auto;padding:16px}section{background:white;border:1px solid #e1e6ef;border-radius:16px;padding:17px;margin-bottom:14px}h1,h2,h3,p{margin:0 0 12px}h1{font-size:23px}h2{font-size:19px}label{display:block;margin:10px 0 5px;font-weight:600}input,select,button{font:inherit;border:1px solid #cdd5e1;border-radius:10px;padding:12px;max-width:100%}input,select{width:100%;background:white}button{background:#1552b5;color:white;font-weight:650;border:0;cursor:pointer}button.secondary{background:#e9eff9;color:#1552b5}button.danger{background:#b42318}button:disabled{opacity:.5}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.badge{font-size:13px;border-radius:20px;padding:6px 10px;background:#e6eefc}.green{color:#087443}.red{color:#b42318}.pending{color:#9a5b00}.muted{color:#64748b;font-size:13px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.stats div{background:#f1f5fb;border-radius:12px;padding:12px}.stats strong{display:block;font-size:27px}.item{border-top:1px solid #e7ebf1;padding:10px 0;display:flex;gap:12px;align-items:center;justify-content:space-between;overflow-wrap:anywhere}.item img{width:52px;height:52px;object-fit:cover;border-radius:8px}a{color:#1552b5;text-decoration:none}header a{color:white}#reader{max-width:100%;overflow:hidden}.error{color:#b42318;font-weight:600}.timer{font-size:27px;font-weight:750;font-variant-numeric:tabular-nums}.hidden{display:none}form{margin:0}video{max-width:100%}
+</style><script id="ds-shipper-scan-v2">
+(function(){
+  if(window.__dsShipperScanV2) return;
+  window.__dsShipperScanV2=true;
+  const endpoint="{% url 'shipdispatch:action' %}";
+  const assisted="{% url 'shipdispatch:assisted' %}";
+  // Preserve the POST field named action, but never use form.action as the URL.
+  const oldFetch=window.fetch.bind(window);
+  window.fetch=function(input,options){
+    const url=String(input);
+    if(/\[object HTMLSelectElement\]|%5Bobject(?:%20|\+)HTMLSelectElement%5D/i.test(url) && options && options.body instanceof FormData && options.body.has('action') && options.body.has('code')){
+      input=options.body.has('shipper')||options.body.has('batch_id') ? assisted : endpoint;
+    }
+    return oldFetch(input,options);
+  };
+  function init(){
+    for(const form of document.querySelectorAll('form')){
+      const mode=form.querySelector('select[name="action"]');
+      const code=form.querySelector('[name="code"]');
+      if(!mode||!code) continue;
+      const isAssisted=form.id==='assistedForm'||(form.getAttribute('action')||'').includes('/control/assisted/')||!!form.querySelector('[name="shipper"],[name="batch_id"]');
+      const url=isAssisted?assisted:endpoint;
+      form.setAttribute('action',url);form.enctype='multipart/form-data';
+      let photo=form.querySelector('input[type="file"][name="photo"]');
+      let wrapper=photo&&photo.closest('#photoBox,#assistPhoto,#photoField,#photoWrap,#photoSection,#photoArea,#parcelPhotoBox');
+      if(!photo){
+        wrapper=document.createElement('div');wrapper.id='ds-test-photo-box';
+        wrapper.innerHTML='<label for="ds-test-photo">Parcel photo (choose or upload)</label><input type="file" id="ds-test-photo" name="photo" accept="image/*"><p class="muted">Choose a picture from your computer or phone.</p>';
+        const submit=form.querySelector('button[type="submit"],input[type="submit"],#submit,#assistSubmit');
+        if(submit && submit.parentElement===form) form.insertBefore(wrapper,submit);else form.appendChild(wrapper);
+        photo=wrapper.querySelector('input');
+      }
+      if(!wrapper)wrapper=photo.parentElement===form?photo:photo.parentElement;
+      photo.removeAttribute('capture');
+      const label=wrapper.querySelector('label');if(label)label.textContent='Parcel photo (choose or upload)';
+      const hint=wrapper.querySelector('.muted');if(hint)hint.textContent='Choose a picture from your computer or phone. Leave empty if a valid photo already exists.';
+      let message=form.querySelector('#message,#assistMessage,[role="status"],.scan-message');
+      if(!message){message=document.createElement('p');message.setAttribute('role','status');form.appendChild(message);}
+      function show(){
+        const remove=mode.value==='remove';
+        if(remove){if(wrapper!==form)wrapper.style.setProperty('display','none','important');photo.required=false;return;}
+        for(let el=photo;el&&el!==form;el=el.parentElement){
+          el.hidden=false;el.removeAttribute('hidden');el.classList.remove('hidden','d-none','is-hidden');
+          if(getComputedStyle(el).display==='none'||el===wrapper||el===photo)el.style.setProperty('display','block','important');
+          if(el===wrapper)break;
+        }
+      }
+      form.addEventListener('input',()=>queueMicrotask(show));form.addEventListener('change',()=>queueMicrotask(show));show();
+      // Capture the submit before legacy handlers can send to the wrong URL.
+      let busy=false;
+      form.addEventListener('submit',async function(event){
+        event.preventDefault();event.stopImmediatePropagation();
+        if(busy)return;busy=true;
+        const btn=event.submitter||form.querySelector('button[type="submit"],#submit,#assistSubmit');if(btn)btn.disabled=true;
+        message.className='muted';message.textContent=(window.dsTranslate||function(v){return v;})('Checking parcel…');
+        try{
+          const data=new FormData(form);
+          if(mode.value==='remove')data.delete('photo');
+          const response=await oldFetch(url,{method:'POST',body:data,credentials:'same-origin',headers:{'X-Requested-With':'XMLHttpRequest'}});
+          let result;try{result=await response.json();}catch(e){throw Error('Server returned HTTP '+response.status+' at '+url+'.');}
+          if(!response.ok||result.ok===false)throw Error(result.error||'Unable to save parcel.');
+          if(result.photo_required){show();photo.required=true;message.textContent=(window.dsTranslate||function(v){return v;})('Choose or upload a parcel photo, then confirm again.');photo.focus();}
+          else if(isAssisted&&result.redirect){location.href=result.redirect;}
+          else location.reload();
+        }catch(error){message.className='error';message.textContent=error.message;}
+        finally{busy=false;if(btn)btn.disabled=false;}
+      },true);
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<style>html[lang=km] body,html[lang=km] .ds-assign{font-family:'Noto Sans Khmer','Khmer OS System','Khmer OS',system-ui,sans-serif;line-height:1.65}html[lang=km] .ds-mobile-nav a{line-height:1.45;font-size:10px}html[lang=km] .ds-dashboard-grid a{line-height:1.5}html[lang=km] .ds-assign .ds-history-toggle{white-space:normal}html[lang=km] .ds-assign .ds-collection-actions button{white-space:normal}header .ds-language{display:flex;gap:3px;flex:none;margin-left:auto;order:5;padding:3px;border:1px solid #ffffff55;border-radius:10px;background:#ffffff16}header .ds-language button{font:600 11px/1.5 'Noto Sans Khmer','Khmer OS',system-ui,sans-serif;background:transparent!important;color:white;padding:5px 7px;border-radius:6px;white-space:nowrap}header .ds-language button[aria-pressed=true]{background:white!important;color:#087d47}header strong{min-width:0}html[lang=km] input,html[lang=km] button,html[lang=km] select,html[lang=km] textarea{font-family:inherit}</style></head><body><header><strong>{% shiptext "DS EXPRESS · DISPATCH" %}</strong>{% block header %}{% endblock %}{% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'delivery' or request.resolver_match.url_name == 'login' or request.resolver_match.url_name == 'support' or request.resolver_match.url_name == 'support_thread' or request.resolver_match.url_name == 'support_order' or request.resolver_match.url_name == 'report_picker' %}<div class="ds-language" role="group" aria-label="Language"><button type="button" data-ds-lang="km" {% if ds_language == 'km' %}aria-pressed="true"{% else %}aria-pressed="false"{% endif %}>ខ្មែរ</button><button type="button" data-ds-lang="en" {% if ds_language == 'en' %}aria-pressed="true"{% else %}aria-pressed="false"{% endif %}>EN</button></div>{% endif %}</header><main>{% block content %}{% endblock %}</main><!-- DS_REASON_ALERT_GLOBAL -->{% if request.user.is_authenticated and request.resolver_match.url_name != 'login' %}<style>#ds-feedback-banner{display:flex;align-items:center;gap:8px;max-width:650px;margin:8px auto 12px;padding:12px 14px;background:#b91c1c;color:white!important;border-radius:10px;font-weight:700;text-decoration:none;box-shadow:0 3px 9px #b91c1c25}#ds-feedback-banner[hidden]{display:none!important}#ds-feedback-banner .ds-feedback-number{background:white;color:#b91c1c;border-radius:20px;padding:2px 9px;margin-left:auto}#ds-support-entry.ds-feedback-red{background:#b91c1c!important}</style><a id="ds-feedback-banner" href="{% url 'shipdispatch:support' %}" role="status" aria-live="polite" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5h16v12H9l-5 4zM8 9h8m-8 4h5"/></svg><span>{% shiptext 'New call center feedback' %}</span><span class="ds-feedback-number"></span></a><script>(function(){const banner=document.getElementById('ds-feedback-banner');if(!banner)return;const main=document.querySelector('body>main');if(main)main.prepend(banner);const normal='{% url "shipdispatch:support" %}';const newReply="{% shiptext 'New reply' %}";const addReason="{% shiptext 'Add reason' %}";let busy=false;async function poll(){if(busy)return;busy=true;try{const response=await fetch('{% url "shipdispatch:support_counts" %}',{cache:'no-store',credentials:'same-origin'});if(!response.ok)return;const d=await response.json();const cases=d.unread_cases||[];banner.hidden=!cases.length;banner.href=cases.length?cases[0].url:normal;banner.querySelector('.ds-feedback-number').textContent=cases.length||'';const floating=document.getElementById('ds-support-entry');if(floating){floating.classList.toggle('ds-feedback-red',!!cases.length);floating.href=cases.length?cases[0].url:normal;}const byItem=new Map();for(const c of cases){if(!byItem.has(String(c.item)))byItem.set(String(c.item),c);}document.querySelectorAll('[data-support-item]').forEach(a=>{if(!a.dataset.originalHref)a.dataset.originalHref=a.getAttribute('href');const c=byItem.get(a.dataset.supportItem),feedbackOnly=a.classList.contains('ds-feedback-only');a.classList.toggle('has-feedback',!!c);a.hidden=feedbackOnly&&!c;a.href=c?c.url:a.dataset.originalHref;const text=a.querySelector('span');if(text)text.textContent=c?newReply:addReason;const dot=a.querySelector('.ds-unread-dot');if(dot)dot.hidden=!c;});}catch(e){}finally{busy=false;}}poll();setInterval(poll,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)poll();});})();</script>{% endif %}{% shipdict %}<script>(function(){const node=document.getElementById('ds-shipper-dictionary');const dict=JSON.parse(node.textContent);window.dsTranslate=function(value){return Object.prototype.hasOwnProperty.call(dict,value)?dict[value]:value;};document.addEventListener('click',function(e){const button=e.target.closest('[data-ds-lang]');if(!button)return;document.cookie='ds_shipper_lang='+button.dataset.dsLang+'; path=/; max-age=31536000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');location.reload();});})();</script>{% block scripts %}{% endblock %}<script id="ds-test-photo-upload-fix">
+(function(){
+  function init(){
+    for(const form of document.querySelectorAll('form')){
+      const mode=form.querySelector('select[name="action"]');
+      const file=form.querySelector('input[type="file"][name="photo"]');
+      if(!file || !form.querySelector('[name="code"]')) continue;
+      const action=form.getAttribute('action') || '';
+      if(!mode && !/\/control\/assisted\/?$/.test(action) && form.id!=='assistedForm') continue;
+      let box=file.closest('#photoBox,#assistPhoto,#photoField,#photoWrap,#photoSection,#photoArea,#parcelPhotoBox');
+      if(!box){box=file.parentElement;if(box===form)box=file;}
+      function reveal(){
+        const remove=mode && mode.value==='remove';
+        if(!remove){box.hidden=false;box.removeAttribute('hidden');box.classList.remove('hidden','d-none');if(box.style.display==='none')box.style.display='';file.hidden=false;file.removeAttribute('hidden');file.classList.remove('hidden','d-none');if(file.style.display==='none')file.style.display='';}
+      }
+      file.removeAttribute('capture');
+      form.addEventListener('input',reveal);form.addEventListener('change',reveal);reveal();
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+</body></html>

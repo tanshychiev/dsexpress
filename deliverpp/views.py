@@ -124,6 +124,9 @@ def _order_is_in_any_return_batch(o: Order) -> bool:
 
 
 def _order_is_in_any_pp(o: Order, exclude_batch_id: Optional[int] = None) -> bool:
+    from shipdispatch.models import Reservation
+    if Reservation.objects.filter(order=o).exists():
+        return True
     qs = PPDeliveryItem.objects.filter(order_id=o.id).exclude(
         batch__status__in=[
             getattr(PPDeliveryBatch, "STATUS_CANCELLED", "CANCELLED"),

@@ -1,0 +1,75 @@
+{% extends 'shipdispatch/base.html' %}{% block header %}<a href="/deliver-pp/">Delivery PP</a>{% endblock %}{% block content %}
+<script id="ds-shipper-scan-v2">
+(function(){
+  if(window.__dsShipperScanV2) return;
+  window.__dsShipperScanV2=true;
+  const endpoint="{% url 'shipdispatch:action' %}";
+  const assisted="{% url 'shipdispatch:assisted' %}";
+  // Preserve the POST field named action, but never use form.action as the URL.
+  const oldFetch=window.fetch.bind(window);
+  window.fetch=function(input,options){
+    const url=String(input);
+    if(/\[object HTMLSelectElement\]|%5Bobject(?:%20|\+)HTMLSelectElement%5D/i.test(url) && options && options.body instanceof FormData && options.body.has('action') && options.body.has('code')){
+      input=options.body.has('shipper')||options.body.has('batch_id') ? assisted : endpoint;
+    }
+    return oldFetch(input,options);
+  };
+  function init(){
+    for(const form of document.querySelectorAll('form')){
+      const mode=form.querySelector('select[name="action"]');
+      const code=form.querySelector('[name="code"]');
+      if(!mode||!code) continue;
+      const isAssisted=form.id==='assistedForm'||(form.getAttribute('action')||'').includes('/control/assisted/')||!!form.querySelector('[name="shipper"],[name="batch_id"]');
+      const url=isAssisted?assisted:endpoint;
+      form.setAttribute('action',url);form.enctype='multipart/form-data';
+      let photo=form.querySelector('input[type="file"][name="photo"]');
+      let wrapper=photo&&photo.closest('#photoBox,#assistPhoto,#photoField,#photoWrap,#photoSection,#photoArea,#parcelPhotoBox');
+      if(!photo){
+        wrapper=document.createElement('div');wrapper.id='ds-test-photo-box';
+        wrapper.innerHTML='<label for="ds-test-photo">Parcel photo (choose or upload)</label><input type="file" id="ds-test-photo" name="photo" accept="image/*"><p class="muted">Choose a picture from your computer or phone.</p>';
+        const submit=form.querySelector('button[type="submit"],input[type="submit"],#submit,#assistSubmit');
+        if(submit && submit.parentElement===form) form.insertBefore(wrapper,submit);else form.appendChild(wrapper);
+        photo=wrapper.querySelector('input');
+      }
+      if(!wrapper)wrapper=photo.parentElement===form?photo:photo.parentElement;
+      photo.removeAttribute('capture');
+      const label=wrapper.querySelector('label');if(label)label.textContent='Parcel photo (choose or upload)';
+      const hint=wrapper.querySelector('.muted');if(hint)hint.textContent='Choose a picture from your computer or phone. Leave empty if a valid photo already exists.';
+      let message=form.querySelector('#message,#assistMessage,[role="status"],.scan-message');
+      if(!message){message=document.createElement('p');message.setAttribute('role','status');form.appendChild(message);}
+      function show(){
+        const remove=mode.value==='remove';
+        if(remove){if(wrapper!==form)wrapper.style.setProperty('display','none','important');photo.required=false;return;}
+        for(let el=photo;el&&el!==form;el=el.parentElement){
+          el.hidden=false;el.removeAttribute('hidden');el.classList.remove('hidden','d-none','is-hidden');
+          if(getComputedStyle(el).display==='none'||el===wrapper||el===photo)el.style.setProperty('display','block','important');
+          if(el===wrapper)break;
+        }
+      }
+      form.addEventListener('input',()=>queueMicrotask(show));form.addEventListener('change',()=>queueMicrotask(show));show();
+      // Capture the submit before legacy handlers can send to the wrong URL.
+      let busy=false;
+      form.addEventListener('submit',async function(event){
+        event.preventDefault();event.stopImmediatePropagation();
+        if(busy)return;busy=true;
+        const btn=event.submitter||form.querySelector('button[type="submit"],#submit,#assistSubmit');if(btn)btn.disabled=true;
+        message.className='muted';message.textContent='Checking parcel…';
+        try{
+          const data=new FormData(form);
+          if(mode.value==='remove')data.delete('photo');
+          const response=await oldFetch(url,{method:'POST',body:data,credentials:'same-origin',headers:{'X-Requested-With':'XMLHttpRequest'}});
+          let result;try{result=await response.json();}catch(e){throw Error('Server returned HTTP '+response.status+' at '+url+'.');}
+          if(!response.ok||result.ok===false)throw Error(result.error||'Unable to save parcel.');
+          if(result.photo_required){show();photo.required=true;message.textContent='Choose or upload a parcel photo, then confirm again.';photo.focus();}
+          else if(isAssisted&&result.redirect){location.href=result.redirect;}
+          else location.reload();
+        }catch(error){message.className='error';message.textContent=error.message;}
+        finally{busy=false;if(btn)btn.disabled=false;}
+      },true);
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+<h1>Delivery PP Verification</h1><section><a href="{% url 'shipdispatch:remarks' %}"><strong>Delivery updates &amp; pending remarks → ({{ pending_remarks }})</strong></a></section><section><h2>Independent office scan</h2><form method="post">{% csrf_token %}<label>Select shipper</label><select name="shipper" required>{% for shipper in shippers %}<option value="{{ shipper.pk }}">{{ shipper.name }}</option>{% endfor %}</select><p></p><button>Open verification session</button></form></section>{% include "shipdispatch/assisted_form.html" %}{% for b in batches %}<section><a href="{% url 'shipdispatch:detail' b.pk %}"><strong>{{ b.shipper.name }} · {{ b.get_period_display }}</strong>{% if b.assisted_reason %} <span class="pending">Assisted exception</span>{% endif %}</a><p class="muted">{{ b.date }} · Batch #{{ b.pk }} · {{ b.opened_at|date:'H:i' }}–{{ b.closes_at|date:'H:i' }}</p><p>{% if b.verified_at %}<span class="{% if b.assisted_reason %}pending{% else %}green{% endif %}">{% if b.assisted_reason %}Assisted verified{% else %}Verified{% endif %}</span>{% elif b.closed_at %}<span class="pending">Pending verification</span>{% else %}Collecting{% endif %}</p></section>{% empty %}<section>No assignments.</section>{% endfor %}{% endblock %}
+{% block scripts %}{% include "shipdispatch/scanner.html" %}{% include "shipdispatch/assisted_script.html" %}{% endblock %}

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import Optional
 
 from django.db import transaction
@@ -165,7 +166,7 @@ def get_seller_current_stock(seller: Seller):
     return rows
 
 
-def match_product(seller: Seller, raw_text: str | None) -> Optional[StockProduct]:
+def match_product(seller: Seller, raw_text: str | None, *, allow_single_fallback=True) -> Optional[StockProduct]:
     """
     Match order product text to stock product.
 
@@ -236,7 +237,7 @@ def match_product(seller: Seller, raw_text: str | None) -> Optional[StockProduct
     if len(type_matches) == 1:
         return type_matches[0]
 
-    if len(all_products) == 1:
+    if allow_single_fallback and len(all_products) == 1:
         return all_products[0]
 
     return None
@@ -1158,6 +1159,72 @@ def auto_link_order_stock(order, actor=None) -> OrderStockLink:
         actor=actor,
         note="Could not auto match stock",
     )
+
+
+def split_stock_description(raw_text):
+    """Recognize the same explicit Name xQty + Name xQty format used by the UI."""
+    parts = (raw_text or "").strip().split(" + ")
+    parsed = []
+    for part in parts:
+        match = re.fullmatch(r"(.+?)\s*[xX×]\s*(\d+)\s*", part)
+        if not match or int(match[2]) <= 0:
+            return []
+        parsed.append((match[1].strip(), int(match[2])))
+    return parsed
+
+
+def sync_excel_order_stock(order, old_product_desc, old_quantity, actor=None):
+    """Apply an edited Excel row using the existing ledger services, atomically.
+
+    Never guess how to distribute a changed total across mixed products.
+    Never silently replace a tracked product with an unmatched description.
+    """
+    if order.is_deleted:
+        raise ValueError("Cannot update a deleted order.")
+    if order.quantity <= 0:
+        raise ValueError("Qty must be greater than zero.")
+    setting = get_seller_inventory_setting(order.seller)
+    link = OrderStockLink.objects.filter(order=order).select_related("product").first()
+    old_items = list(OrderStockItem.objects.filter(order=order).select_related("product"))
+    raw = (order.product_desc or "").strip()
+    same_text = raw == (old_product_desc or "").strip()
+    if order_stock_is_closed(order) and not order_stock_is_done(order):
+        return clear_closed_order_reserved_display(order, actor=actor)
+    if setting.stock_mode == InventorySellerSetting.NO_STOCK:
+        return set_order_stock(order=order, product=None, actor=actor)
+
+    # Lock products involved in the ledger change in a stable order.
+    # SQLite serializes writes; databases with row locks also lock the products.
+    list(StockProduct.objects.select_for_update().filter(seller=order.seller).order_by("pk").values_list("pk", flat=True))
+    if same_text and old_items:
+        if order.quantity != sum(item.quantity for item in old_items):
+            raise ValueError("Mixed order: edit Product Desc with each product quantity (A x2 + B x3), not Qty alone.")
+        return link
+
+    # Prefer an exact product match, so a literal product name ending in x2 is safe.
+    product = None
+    if same_text and link and link.product_id:
+        product = link.product
+    elif raw:
+        product = match_product(order.seller, raw, allow_single_fallback=False)
+    parsed = split_stock_description(raw) if not product else []
+    if parsed:
+        total = sum(qty for _, qty in parsed)
+        if order.quantity != total and order.quantity != old_quantity:
+            raise ValueError("Qty does not equal the quantities in Product Desc.")
+        if same_text and order.quantity != total:
+            raise ValueError("Edit Product Desc to change explicit product quantities.")
+        items = {}
+        for name, qty in parsed:
+            matched = match_product(order.seller, name, allow_single_fallback=False)
+            if not matched:
+                raise ValueError(f"Inventory product not found: {name}")
+            items[matched.pk] = items.get(matched.pk, 0) + qty
+        return set_order_stock_items(order, [{"product_id": pk, "qty": qty} for pk, qty in items.items()], actor=actor)
+    if not product and (old_items or (link and link.product_id) or setting.stock_mode == InventorySellerSetting.STRICT):
+        raise ValueError(f"Inventory product not found: {raw or '(blank)'}. Use the stock product name or SKU.")
+    return set_order_stock(order=order, product=product, qty=order.quantity, raw_text=raw, actor=actor,
+                           note="Stock synchronized from Excel bulk update")
 
 
 def sync_order_status_stock(

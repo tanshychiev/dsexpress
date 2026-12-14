@@ -1367,185 +1367,188 @@ def bulk_update(request: HttpRequest):
 
         for row_idx in range(2, ws.max_row + 1):
             row_cells = list(ws[row_idx])
+            order = None
+            before = None
 
             try:
-                id_cell = row_cells[header_map["id"]]
-                tracking_cell = row_cells[header_map["tracking"]]
+                with transaction.atomic():
+                    id_cell = row_cells[header_map["id"]]
+                    tracking_cell = row_cells[header_map["tracking"]]
 
-                order_id = int(id_cell.value) if id_cell and id_cell.value not in (None, "") else None
-                tracking = _cell_str(tracking_cell)
+                    order_id = int(id_cell.value) if id_cell and id_cell.value not in (None, "") else None
+                    tracking = _cell_str(tracking_cell)
 
-                if not order_id or not tracking:
-                    skipped_count += 1
-                    errors.append(f"Row {row_idx}: Missing ID or Tracking")
-                    BulkUpdateRow.objects.create(batch=batch, status="SKIPPED")
-                    continue
+                    if not order_id or not tracking:
+                        skipped_count += 1
+                        errors.append(f"Row {row_idx}: Missing ID or Tracking")
+                        continue
 
-                try:
-                    order = Order.objects.get(id=order_id, tracking_no=tracking)
-                except Order.DoesNotExist:
-                    error_count += 1
-                    errors.append(f"Row {row_idx}: Order not found (ID={order_id}, Tracking={tracking})")
-                    BulkUpdateRow.objects.create(batch=batch, status="ERROR")
-                    continue
+                    try:
+                        order = Order.objects.select_for_update().get(id=order_id, tracking_no=tracking, is_deleted=False)
+                    except Order.DoesNotExist:
+                        error_count += 1
+                        errors.append(f"Row {row_idx}: Order not found (ID={order_id}, Tracking={tracking})")
+                        continue
 
-                before = _snapshot(order)
-                changed = False
+                    before = _snapshot(order)
+                    changed = False
 
-                old_stock_seller_id = order.seller_id
-                old_stock_product_desc = order.product_desc or ""
-                old_stock_quantity = int(order.quantity or 0)
+                    old_stock_seller_id = order.seller_id
+                    old_stock_product_desc = order.product_desc or ""
+                    old_stock_quantity = int(order.quantity or 0)
 
-                created_at_cell = row_cells[header_map["created at"]] if "created at" in header_map else None
-                product_desc_cell = row_cells[header_map["product desc"]] if "product desc" in header_map else None
-                receiver_name_cell = row_cells[header_map["receiver name"]] if "receiver name" in header_map else None
-                receiver_phone_cell = row_cells[header_map["receiver phone"]] if "receiver phone" in header_map else None
-                receiver_address_cell = row_cells[header_map["receiver address"]] if "receiver address" in header_map else None
-                remark_cell = row_cells[header_map["remark"]] if "remark" in header_map else None
-                reason_cell = row_cells[header_map["reason"]] if "reason" in header_map else None
-                qty_cell = row_cells[header_map["qty"]] if "qty" in header_map else None
-                price_cell = row_cells[header_map["price"]] if "price" in header_map else None
-                cod_cell = row_cells[header_map["cod"]] if "cod" in header_map else None
-                delivery_fee_cell = row_cells[header_map["delivery fee"]] if "delivery fee" in header_map else None
-                additional_fee_cell = row_cells[header_map["additional fee"]] if "additional fee" in header_map else None
-                province_fee_cell = row_cells[header_map["province fee"]] if "province fee" in header_map else None
+                    created_at_cell = row_cells[header_map["created at"]] if "created at" in header_map else None
+                    product_desc_cell = row_cells[header_map["product desc"]] if "product desc" in header_map else None
+                    receiver_name_cell = row_cells[header_map["receiver name"]] if "receiver name" in header_map else None
+                    receiver_phone_cell = row_cells[header_map["receiver phone"]] if "receiver phone" in header_map else None
+                    receiver_address_cell = row_cells[header_map["receiver address"]] if "receiver address" in header_map else None
+                    remark_cell = row_cells[header_map["remark"]] if "remark" in header_map else None
+                    reason_cell = row_cells[header_map["reason"]] if "reason" in header_map else None
+                    qty_cell = row_cells[header_map["qty"]] if "qty" in header_map else None
+                    price_cell = row_cells[header_map["price"]] if "price" in header_map else None
+                    cod_cell = row_cells[header_map["cod"]] if "cod" in header_map else None
+                    delivery_fee_cell = row_cells[header_map["delivery fee"]] if "delivery fee" in header_map else None
+                    additional_fee_cell = row_cells[header_map["additional fee"]] if "additional fee" in header_map else None
+                    province_fee_cell = row_cells[header_map["province fee"]] if "province fee" in header_map else None
 
-                new_created_at = _parse_created_at_excel(created_at_cell.value if created_at_cell else "")
-                if new_created_at is not None:
-                    current_created_at = order.created_at
-                    if current_created_at and timezone.is_naive(current_created_at):
-                        current_created_at = timezone.make_aware(
-                            current_created_at,
-                            timezone.get_current_timezone(),
+                    new_created_at = _parse_created_at_excel(created_at_cell.value if created_at_cell else "")
+                    if new_created_at is not None:
+                        current_created_at = order.created_at
+                        if current_created_at and timezone.is_naive(current_created_at):
+                            current_created_at = timezone.make_aware(
+                                current_created_at,
+                                timezone.get_current_timezone(),
+                            )
+                        if current_created_at != new_created_at:
+                            order.created_at = new_created_at
+                            changed = True
+
+                    if product_desc_cell:
+                        new_product_desc = _cell_str(product_desc_cell)
+                        if order.product_desc != new_product_desc:
+                            order.product_desc = new_product_desc
+                            changed = True
+
+                    if receiver_name_cell:
+                        new_receiver_name = _cell_str(receiver_name_cell)
+                        if order.receiver_name != new_receiver_name:
+                            order.receiver_name = new_receiver_name
+                            changed = True
+
+                    if receiver_phone_cell:
+                        new_receiver_phone = _cell_str(receiver_phone_cell)
+                        if order.receiver_phone != new_receiver_phone:
+                            order.receiver_phone = new_receiver_phone
+                            changed = True
+
+                    if receiver_address_cell:
+                        new_receiver_address = _cell_str(receiver_address_cell)
+                        if order.receiver_address != new_receiver_address:
+                            order.receiver_address = new_receiver_address
+                            changed = True
+
+                    if remark_cell:
+                        new_remark = _cell_str(remark_cell)
+                        if (order.remark or "") != new_remark:
+                            order.remark = new_remark
+                            changed = True
+
+                    if reason_cell:
+                        new_reason = _cell_str(reason_cell)
+                        if (order.reason or "") != new_reason:
+                            order.reason = new_reason
+                            changed = True
+
+                    if qty_cell and qty_cell.value not in (None, ""):
+                        new_qty = int(qty_cell.value)
+                        if order.quantity != new_qty:
+                            order.quantity = new_qty
+                            changed = True
+
+                    if price_cell and price_cell.value not in (None, ""):
+                        new_price = _to_decimal(price_cell.value, order.price)
+                        if order.price != new_price:
+                            order.price = new_price
+                            changed = True
+
+                    if cod_cell and cod_cell.value not in (None, ""):
+                        new_cod = _to_decimal(cod_cell.value, order.cod)
+                        if order.cod != new_cod:
+                            order.cod = new_cod
+                            changed = True
+
+                    # lock fee editing if order is locked
+                    if not order.is_locked:
+                        if delivery_fee_cell and delivery_fee_cell.value not in (None, ""):
+                            new_delivery_fee = _to_decimal(delivery_fee_cell.value, order.delivery_fee)
+                            if order.delivery_fee != new_delivery_fee:
+                                order.delivery_fee = new_delivery_fee
+                                changed = True
+
+                        if additional_fee_cell and additional_fee_cell.value not in (None, ""):
+                            new_additional_fee = _to_decimal(additional_fee_cell.value, order.additional_fee)
+                            if order.additional_fee != new_additional_fee:
+                                order.additional_fee = new_additional_fee
+                                changed = True
+
+                    if province_fee_cell and province_fee_cell.value not in (None, ""):
+                        new_province_fee = _to_decimal(province_fee_cell.value, order.province_fee)
+                        if order.province_fee != new_province_fee:
+                            order.province_fee = new_province_fee
+                            changed = True
+
+                    if changed:
+                        stock_related_changed = (
+                            old_stock_seller_id != order.seller_id
+                            or old_stock_product_desc != (order.product_desc or "")
+                            or old_stock_quantity != int(order.quantity or 0)
                         )
-                    if current_created_at != new_created_at:
-                        order.created_at = new_created_at
-                        changed = True
 
-                if product_desc_cell:
-                    new_product_desc = _cell_str(product_desc_cell)
-                    if order.product_desc != new_product_desc:
-                        order.product_desc = new_product_desc
-                        changed = True
+                        with transaction.atomic():
+                            # Stop possible order post_save signal from auto-linking stock again.
+                            # We manually sync inventory below only when goods/qty/shop changed.
+                            order._skip_stock_signal = True
+                            order.save()
 
-                if receiver_name_cell:
-                    new_receiver_name = _cell_str(receiver_name_cell)
-                    if order.receiver_name != new_receiver_name:
-                        order.receiver_name = new_receiver_name
-                        changed = True
+                            if stock_related_changed:
+                                from inventory.services import sync_excel_order_stock
+                                sync_excel_order_stock(
+                                    order, old_stock_product_desc, old_stock_quantity,
+                                    actor=request.user,
+                                )
 
-                if receiver_phone_cell:
-                    new_receiver_phone = _cell_str(receiver_phone_cell)
-                    if order.receiver_phone != new_receiver_phone:
-                        order.receiver_phone = new_receiver_phone
-                        changed = True
-
-                if receiver_address_cell:
-                    new_receiver_address = _cell_str(receiver_address_cell)
-                    if order.receiver_address != new_receiver_address:
-                        order.receiver_address = new_receiver_address
-                        changed = True
-
-                if remark_cell:
-                    new_remark = _cell_str(remark_cell)
-                    if (order.remark or "") != new_remark:
-                        order.remark = new_remark
-                        changed = True
-
-                if reason_cell:
-                    new_reason = _cell_str(reason_cell)
-                    if (order.reason or "") != new_reason:
-                        order.reason = new_reason
-                        changed = True
-
-                if qty_cell and qty_cell.value not in (None, ""):
-                    new_qty = int(qty_cell.value)
-                    if order.quantity != new_qty:
-                        order.quantity = new_qty
-                        changed = True
-
-                if price_cell and price_cell.value not in (None, ""):
-                    new_price = _to_decimal(price_cell.value, order.price)
-                    if order.price != new_price:
-                        order.price = new_price
-                        changed = True
-
-                if cod_cell and cod_cell.value not in (None, ""):
-                    new_cod = _to_decimal(cod_cell.value, order.cod)
-                    if order.cod != new_cod:
-                        order.cod = new_cod
-                        changed = True
-
-                # lock fee editing if order is locked
-                if not order.is_locked:
-                    if delivery_fee_cell and delivery_fee_cell.value not in (None, ""):
-                        new_delivery_fee = _to_decimal(delivery_fee_cell.value, order.delivery_fee)
-                        if order.delivery_fee != new_delivery_fee:
-                            order.delivery_fee = new_delivery_fee
-                            changed = True
-
-                    if additional_fee_cell and additional_fee_cell.value not in (None, ""):
-                        new_additional_fee = _to_decimal(additional_fee_cell.value, order.additional_fee)
-                        if order.additional_fee != new_additional_fee:
-                            order.additional_fee = new_additional_fee
-                            changed = True
-
-                if province_fee_cell and province_fee_cell.value not in (None, ""):
-                    new_province_fee = _to_decimal(province_fee_cell.value, order.province_fee)
-                    if order.province_fee != new_province_fee:
-                        order.province_fee = new_province_fee
-                        changed = True
-
-                if changed:
-                    stock_related_changed = (
-                        old_stock_seller_id != order.seller_id
-                        or old_stock_product_desc != (order.product_desc or "")
-                        or old_stock_quantity != int(order.quantity or 0)
-                    )
-
-                    with transaction.atomic():
-                        # Stop possible order post_save signal from auto-linking stock again.
-                        # We manually sync inventory below only when goods/qty/shop changed.
-                        order._skip_stock_signal = True
-                        order.save()
-
-                        if stock_related_changed:
-                            try:
-                                from inventory.services import auto_link_order_stock
-                                auto_link_order_stock(order, actor=request.user)
-                            except Exception:
-                                pass
-
-                        after = _snapshot(order)
+                            after = _snapshot(order)
+                            BulkUpdateRow.objects.create(
+                                batch=batch,
+                                order=order,
+                                status="UPDATED",
+                                before_json=before,
+                                after_json=after,
+                            )
+                        updated_count += 1
+                    else:
+                        skipped_count += 1
                         BulkUpdateRow.objects.create(
                             batch=batch,
                             order=order,
-                            status="UPDATED",
+                            status="SKIPPED",
                             before_json=before,
-                            after_json=after,
+                            after_json=before,
                         )
-                    updated_count += 1
-                else:
-                    skipped_count += 1
-                    BulkUpdateRow.objects.create(
-                        batch=batch,
-                        order=order,
-                        status="SKIPPED",
-                        before_json=before,
-                        after_json=before,
-                    )
 
             except Exception as e:
                 error_count += 1
                 errors.append(f"Row {row_idx}: {str(e)}")
-                BulkUpdateRow.objects.create(batch=batch, status="ERROR")
+                if order is not None:
+                    BulkUpdateRow.objects.create(batch=batch, order_id=order.pk, tracking_no=order.tracking_no, status="ERROR", before_json=before or "{}", after_json=before or "{}")
 
         request.session["bulk_update_errors"] = errors[:200]
 
-        messages.success(
-            request,
+        messages.add_message(
+            request, messages.WARNING if error_count else messages.SUCCESS,
             f"Bulk update complete. Updated: {updated_count}, Skipped: {skipped_count}, Errors: {error_count}",
         )
+        request.session["bulk_update_error_batch"] = batch.id
 
         if (request.POST.get("unlock_after_upload") or "") == "1":
             system_lock = SystemLock.get_lock()
@@ -1633,6 +1636,7 @@ def bulk_update_batch_detail(request: HttpRequest, batch_id: int):
             "batch": batch,
             "page_obj": page_obj,
             "params": params,
+            "errors": request.session.get("bulk_update_errors", []) if request.session.get("bulk_update_error_batch") == batch.id else [],
         },
     )
 

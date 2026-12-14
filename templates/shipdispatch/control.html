@@ -1,0 +1,552 @@
+{% extends "base.html" %}
+{% block title %}Delivery PP - Verification{% endblock %}
+{% block page_title %}Delivery PP{% endblock %}{% block page_subtitle %}Assignment Verification{% endblock %}
+{% block content %}<div class="pp-page">
+<div class="pp-hero"><div class="pp-hero-left"><div class="pp-kicker">PP DELIVERY VERIFICATION</div><h2>Scan, Review &amp; Verify Shipper</h2><p>Select the assignment batch, bulk scan its parcels and compare the result before saving.</p></div></div>
+<div class="pp-card"><div class="pp-section-head"><div><h3>Assignment batches</h3><p>Choose the exact shipper, date and morning / afternoon / evening batch.</p></div><a href="{% url 'shipdispatch:remarks' %}">Delivery updates &amp; pending remarks ({{ pending_remarks }})</a></div>
+<form id="pp-session" class="pp-save-form"><div class="pp-field pp-field-grow"><label class="pp-label">Select assignment batch</label><select id="pp-batch" class="pp-input" required><option value="">-- Select batch --</option>{% for b in batches %}<option value="{% url 'shipdispatch:detail' b.pk %}">{{ b.shipper.name }} · {{ b.date }} · {{ b.get_period_display }} · #{{ b.pk }}{% if b.verified_at %} · Verified{% elif b.closed_at %} · Checking{% else %} · Collecting{% endif %}</option>{% endfor %}</select></div><button type="submit" class="pp-btn pp-btn-save">Open Scan PP Verification</button></form></div>
+<div class="pp-card"><div class="pp-table-wrap"><table class="pp-table"><thead><tr><th>Batch</th><th>Shipper</th><th>Date</th><th>Period</th><th>Time</th><th>Status</th><th>Action</th></tr></thead><tbody>{% for b in batches %}<tr><td>#{{ b.pk }}</td><td>{{ b.shipper.name }}</td><td>{{ b.date }}</td><td>{{ b.get_period_display }}</td><td>{{ b.opened_at|date:'H:i' }}–{{ b.closes_at|date:'H:i' }}</td><td>{% if b.verified_at %}<span class="pp-badge ok">{% if b.assisted_reason %}Assisted verified{% else %}Verified{% endif %}</span>{% elif b.closed_at %}<span class="pp-badge bad">Pending verification</span>{% else %}Collecting{% endif %}{% if b.assisted_reason %}<div>Assisted exception</div>{% endif %}</td><td><a class="pp-code green" href="{% url 'shipdispatch:detail' b.pk %}">Open</a></td></tr>{% empty %}<tr><td colspan="7">No assignments.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="pp-card pp-assisted"><details><summary>Start assisted assignment (shipper cannot scan)</summary>{% include 'shipdispatch/assisted_form.html' %}</details></div></div>
+<style>
+  .pp-page {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 8px 0 28px;
+  }
+
+  .pp-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 18px;
+    padding: 18px;
+    border-radius: 22px;
+    margin-bottom: 14px;
+    background:
+      radial-gradient(circle at top left, rgba(34,197,94,.22), transparent 34%),
+      linear-gradient(135deg, #0fa846 0%, #129a44 48%, #167d42 100%);
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 24px rgba(16,120,62,.16);
+    transition: .18s ease;
+  }
+
+  .pp-hero:hover {
+    box-shadow: 0 15px 35px rgba(16,120,62,.22);
+    transform: translateY(-1px);
+  }
+
+  .pp-hero:after {
+    content: "";
+    position: absolute;
+    right: -50px;
+    top: -35px;
+    width: 190px;
+    height: 190px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.08);
+  }
+
+  .pp-kicker {
+    font-size: 11px;
+    letter-spacing: .12em;
+    font-weight: 900;
+    opacity: .95;
+    margin-bottom: 7px;
+  }
+
+  .pp-hero h2 {
+    margin: 0;
+    font-size: 19px;
+    line-height: 1.2;
+    font-weight: 900;
+  }
+
+  .pp-hero p {
+    margin: 8px 0 0;
+    max-width: 580px;
+    font-size: 12px;
+    line-height: 1.35;
+    opacity: .95;
+  }
+
+  .pp-hero-stats {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 1;
+  }
+
+  .pp-stat {
+    min-width: 92px;
+    padding: 12px;
+    border-radius: 16px;
+    text-align: center;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.22);
+    backdrop-filter: blur(8px);
+    transition: .18s ease;
+  }
+
+  .pp-stat:hover {
+    background: rgba(255,255,255,.22);
+    transform: translateY(-2px);
+  }
+
+  .pp-stat span {
+    display: block;
+    font-size: 11px;
+    font-weight: 800;
+    opacity: .9;
+    margin-bottom: 5px;
+  }
+
+  .pp-stat strong {
+    display: block;
+    font-size: 18px;
+    line-height: 1;
+    font-weight: 900;
+  }
+
+  .pp-card {
+    background: #fff;
+    border: 1px solid #e7edf3;
+    border-radius: 20px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 8px 20px rgba(15,23,42,.05);
+    transition: .18s ease;
+  }
+
+  .pp-card:hover {
+    box-shadow: 0 12px 28px rgba(15,23,42,.08);
+  }
+
+  .pp-card-head,
+  .pp-section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .pp-card-head h3,
+  .pp-section-head h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 900;
+    color: #172033;
+  }
+
+  .pp-card-head p,
+  .pp-section-head p {
+    margin: 3px 0 0;
+    font-size: 11px;
+    color: #66758b;
+  }
+
+  .pp-clear-form {
+    margin: 0;
+    flex-shrink: 0;
+  }
+
+  .pp-label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #172033;
+  }
+
+  .pp-textarea {
+    width: 100%;
+    min-height: 102px;
+    resize: vertical;
+    border-radius: 14px;
+    border: 1px solid #d8e0ea;
+    background: #f7f9fc;
+    padding: 12px 13px;
+    font-size: 13px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    color: #334155;
+    outline: none;
+    margin-bottom: 10px;
+    transition: .18s ease;
+  }
+
+  .pp-textarea:hover {
+    border-color: #b8c7d8;
+    background: #fbfdff;
+  }
+
+  .pp-textarea:focus,
+  .pp-input:focus {
+    border-color: #22a553;
+    box-shadow: 0 0 0 4px rgba(34,165,83,.12);
+    background: #fff;
+  }
+
+  .pp-btn {
+    border: none;
+    border-radius: 13px;
+    font-weight: 900;
+    font-size: 13px;
+    cursor: pointer;
+    transition: .18s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pp-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .pp-btn:active {
+    transform: translateY(0);
+  }
+
+  .pp-btn-full {
+    width: 100%;
+    height: 40px;
+  }
+
+  .pp-btn-primary {
+    background: #19a94a;
+    color: #fff;
+    box-shadow: 0 8px 16px rgba(25,169,74,.18);
+  }
+
+  .pp-btn-primary:hover {
+    background: #118c3b;
+    box-shadow: 0 10px 22px rgba(25,169,74,.28);
+  }
+
+  .pp-btn-clear {
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: #e11d48;
+    min-height: 34px;
+    padding: 0 16px;
+    box-shadow: 0 5px 12px rgba(225,29,72,.06);
+  }
+
+  .pp-btn-clear:hover {
+    background: #ffe4e6;
+    border-color: #fda4af;
+    color: #be123c;
+    box-shadow: 0 8px 18px rgba(225,29,72,.12);
+  }
+
+  .pp-btn-save {
+    background: #169747;
+    color: #fff;
+    min-width: 110px;
+    min-height: 42px;
+    padding: 0 18px;
+    box-shadow: 0 8px 16px rgba(22,151,71,.18);
+  }
+
+  .pp-btn-save:hover {
+    background: #0f7f39;
+    box-shadow: 0 10px 22px rgba(22,151,71,.28);
+  }
+
+  .pp-mini-badge {
+    white-space: nowrap;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 900;
+    transition: .16s ease;
+  }
+
+  .pp-mini-badge:hover {
+    transform: translateY(-1px);
+  }
+
+  .pp-mini-badge.green {
+    background: #eafbf0;
+    border: 1px solid #bef0cd;
+    color: #149145;
+  }
+
+  .pp-mini-badge.blue {
+    background: #eef4ff;
+    border: 1px solid #cfe0ff;
+    color: #2b67d9;
+  }
+
+  .pp-table-wrap {
+    overflow: auto;
+    border: 1px solid #e9eef5;
+    border-radius: 16px;
+  }
+
+  .pp-table {
+    width: 100%;
+    min-width: 1150px;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: #fff;
+  }
+
+  .pp-delivery-table {
+    min-width: 1200px;
+  }
+
+  .pp-table thead th {
+    background: #f5f8fc;
+    color: #22314a;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 12px 10px;
+    text-align: center;
+    border-bottom: 1px solid #e6edf5;
+    white-space: nowrap;
+  }
+
+  .pp-table tbody td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #edf2f7;
+    text-align: center;
+    vertical-align: middle;
+    font-size: 12px;
+    color: #243247;
+    transition: .14s ease;
+  }
+
+  .pp-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .pp-table tbody tr:hover td {
+    background: #f8fbff;
+  }
+
+  .pp-table .text-left {
+    text-align: left;
+    min-width: 220px;
+  }
+
+  .pp-code {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 900;
+    transition: .16s ease;
+  }
+
+  .pp-code.green {
+    background: #eafbf0;
+    color: #149145;
+  }
+
+  .pp-code.blue {
+    background: #eef4ff;
+    color: #2b67d9;
+  }
+
+  .pp-code:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(15,143,60,.12);
+  }
+
+  .pp-code.green:hover {
+    background: #d9fbe5;
+    color: #087534;
+  }
+
+  .pp-code.blue:hover {
+    background: #dfeaff;
+    color: #1d4ed8;
+    box-shadow: 0 6px 14px rgba(43,103,217,.12);
+  }
+
+  .pp-badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+
+  .pp-badge.ok {
+    background: #eafbf0;
+    color: #149145;
+    border: 1px solid #bef0cd;
+  }
+
+  .pp-badge.bad {
+    background: #fff1f2;
+    color: #e11d48;
+    border: 1px solid #fecdd3;
+  }
+
+  .pp-reason {
+    font-size: 11px;
+    color: #c81e4c;
+    margin-top: 4px;
+    line-height: 1.3;
+  }
+
+  .row-error td {
+    background: #fff8f8 !important;
+  }
+
+  .pp-trash {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid #fecdd3;
+    background: #fff1f2;
+    color: #e11d48;
+    cursor: pointer;
+    transition: .16s ease;
+  }
+
+  .pp-trash:hover {
+    background: #ffe4e6;
+    border-color: #fda4af;
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 8px 18px rgba(225,29,72,.13);
+  }
+
+  .pp-trash:active {
+    transform: translateY(0) scale(.98);
+  }
+
+  .pp-empty {
+    padding: 20px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    color: #748399;
+  }
+
+  .pp-empty-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: #f2f5f9;
+    font-size: 20px;
+  }
+
+  .pp-empty strong {
+    color: #2b3748;
+    font-size: 13px;
+  }
+
+  .pp-empty span {
+    font-size: 11px;
+  }
+
+  .pp-alert {
+    margin-top: 10px;
+    padding: 11px 13px;
+    border-radius: 14px;
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: #be123c;
+    font-size: 12px;
+  }
+
+  .pp-save-card {
+    background: linear-gradient(180deg, #ffffff 0%, #fbfefc 100%);
+  }
+
+  .pp-save-form {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .pp-field {
+    min-width: 240px;
+  }
+
+  .pp-field-grow {
+    flex: 1;
+    min-width: 300px;
+  }
+
+  .pp-input {
+    width: 100%;
+    height: 42px;
+    border-radius: 13px;
+    border: 1px solid #d8e0ea;
+    background: #f7f9fc;
+    padding: 0 12px;
+    font-size: 13px;
+    color: #334155;
+    outline: none;
+    transition: .18s ease;
+  }
+
+  .pp-input:hover {
+    border-color: #b8c7d8;
+    background: #fbfdff;
+  }
+
+  @media (max-width: 980px) {
+    .pp-hero {
+      flex-direction: column;
+    }
+
+    .pp-hero-stats {
+      width: 100%;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .pp-card-head,
+    .pp-section-head {
+      flex-direction: column;
+    }
+
+    .pp-clear-form {
+      width: 100%;
+    }
+
+    .pp-btn-clear {
+      width: 100%;
+    }
+
+    .pp-save-form {
+      display: block;
+    }
+
+    .pp-field,
+    .pp-field-grow {
+      min-width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .pp-btn-save {
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .pp-hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .pp-stat {
+      min-width: 0;
+    }
+  }
+</style>
+<style>.pp-assisted label{display:block;margin:12px 0 5px;font-weight:700}.pp-assisted input,.pp-assisted select{display:block;width:100%;padding:9px;border:1px solid #d8e0ea;border-radius:10px}.pp-assisted button{padding:10px;border:0;border-radius:10px;background:#169747;color:#fff}.pp-assisted .hidden{display:none}.pp-assisted summary{cursor:pointer;font-weight:700}.pp-assisted .error{color:#b42318}.pp-assisted section{padding-top:12px}.pp-assisted .muted{font-size:12px;color:#66758b}</style>
+<script>document.querySelector('#pp-session').addEventListener('submit',e=>{e.preventDefault();const url=document.querySelector('#pp-batch').value;if(url)location.href=url;});</script>
+{% include 'shipdispatch/scanner.html' %}{% include 'shipdispatch/assisted_script.html' %}
+{% endblock %}

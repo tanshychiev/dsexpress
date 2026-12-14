@@ -1,0 +1,563 @@
+{% extends "base.html" %}
+{% block title %}Delivery PP - Verification{% endblock %}
+{% block page_title %}Delivery PP{% endblock %}
+{% block page_subtitle %}Assignment Verification{% endblock %}
+{% block content %}
+<div class="pp-page">
+<div class="pp-hero"><div class="pp-hero-left"><div class="pp-kicker">PP DELIVERY VERIFICATION</div><h2>{{ batch.shipper.name }} · {{ batch.get_period_display }} · Batch #{{ batch.pk }}</h2><p>{{ batch.date }} · {{ batch.opened_at|date:'H:i' }}–{{ batch.closes_at|date:'H:i' }} · {% if batch.verified_at %}Verified{% elif batch.closed_at %}Closed – checking{% else %}Collecting{% endif %}</p><p><a href="{% url 'shipdispatch:control' %}" style="color:white">← All assignment batches</a></p></div><div class="pp-hero-stats">
+<div class="pp-stat"><span>Shipper</span><strong>{{ expected_count }}</strong></div><div class="pp-stat"><span>Office</span><strong>{{ scan_count }}</strong></div><div class="pp-stat"><span>Matched</span><strong>{{ matched_count }}</strong></div><div class="pp-stat"><span>Missing</span><strong>{{ missing_count }}</strong></div><div class="pp-stat"><span>Extra</span><strong>{{ extra_count }}</strong></div></div></div>
+{% if error %}<div class="pp-alert" role="alert">{{ error }}</div>{% endif %}
+{% if not batch.verified_at %}
+<div class="pp-card pp-scan-card"><div class="pp-card-head"><div><h3>Scan Codes</h3><p>Scan shipment tracking numbers or return codes (RTS-17 / RTS-17-58). One code per line.</p></div><form method="post" class="pp-clear-form" data-correction="Clear all office scans?"><input type="hidden" name="action" value="scan_clear">{% csrf_token %}<input type="hidden" name="reason"><button class="pp-btn pp-btn-clear" type="submit" {% if not scan_count %}disabled{% endif %}>Clear All</button></form></div>
+<form method="post" id="pp-bulk-scan">{% csrf_token %}<input type="hidden" name="action" value="scan_add"><label class="pp-label" for="scan_codes">Scan tracking OR return code</label><textarea name="scan_codes" id="scan_codes" class="pp-textarea" placeholder="Example:&#10;DS00001234&#10;RTS-17&#10;RTS-17-58" autofocus autocomplete="off" required>{{ scan_value }}</textarea><button class="pp-btn pp-btn-primary pp-btn-full" type="submit">+ Add Codes</button></form></div>
+{% endif %}
+<div class="pp-card"><div class="pp-section-head"><div><h3>Return Batch Preview</h3><p>Return codes are looked up using Scan PP. Unassigned return groups cannot be verified here.</p></div><div class="pp-mini-badge blue">{{ returns|length }} Return code{{ returns|length|pluralize }}</div></div><div class="pp-table-wrap"><table class="pp-table pp-return-table"><thead><tr><th>Scanned Code</th><th>Return Code</th><th>Create Date</th><th>Seller</th><th>Location</th><th>Phone</th><th>Total PC</th><th>COD</th><th>Match</th><th>Action</th></tr></thead><tbody>
+{% for group in returns %}{% for r in group.rows %}<tr class="row-error"><td>{{ group.code }}</td><td><span class="pp-code blue">{{ r.code }}</span></td><td>{{ r.created_at|date:'Y-m-d H:i'|default:'-' }}</td><td>{{ r.shop|default:'-' }}</td><td class="text-left">{{ r.address|default:'-' }}</td><td>{{ r.phone|default:'-' }}</td><td>{{ r.total_pc|default_if_none:'-' }}</td><td>{{ r.cod|default_if_none:'-' }}</td><td><span class="pp-badge bad">NOT MATCHED</span><div class="pp-reason">{{ r.why }}</div></td><td>{% if not batch.verified_at and forloop.first %}<form method="post" data-correction="Remove this return code from office scans?">{% csrf_token %}<input type="hidden" name="action" value="remove_scan"><input type="hidden" name="code" value="{{ group.code }}"><input type="hidden" name="reason"><button class="pp-trash" title="Remove scan" type="submit">🗑</button></form>{% endif %}</td></tr>{% endfor %}{% empty %}<tr><td colspan="10"><div class="pp-empty"><strong>No return codes.</strong><span>Scan return batch code to preview here.</span></div></td></tr>{% endfor %}
+</tbody></table></div></div>
+<div class="pp-card"><div class="pp-section-head"><div><h3>PP Delivery Preview</h3><p>Compare the shipper's assigned parcels against independently scanned office codes.</p></div><div class="pp-mini-badge green">{{ matched_count }} / {{ expected_count }} Matched</div></div><div class="pp-table-wrap"><table class="pp-table pp-delivery-table"><thead><tr><th>N</th><th>Tracking</th><th>Shop</th><th>Code</th><th>Location</th><th>Receiver</th><th>Phone</th><th>Price</th><th>COD</th><th>Order status</th><th>Office scan</th><th>Match</th><th>Action</th></tr></thead><tbody>
+{% for row in rows %}{% with o=row.order %}<tr{% if not row.ok %} class="row-error"{% endif %}><td>{{ forloop.counter }}</td><td><span class="pp-code {% if row.ok %}green{% else %}blue{% endif %}">{{ row.code }}</span></td><td>{{ o.seller.name|default:'-' }}</td><td>{{ o.seller_code|default:'-' }}</td><td class="text-left">{{ o.receiver_address|default:'-' }}</td><td>{{ o.receiver_name|default:'-' }}</td><td>{{ o.receiver_phone|default:'-' }}</td><td>{{ o.price|default_if_none:'-' }}</td><td><strong>{{ o.cod|default_if_none:'-' }}</strong></td><td>{{ o.status|default:'-' }}</td><td>{% if row.scanned %}Scanned{% else %}Not scanned{% endif %}</td><td><span class="pp-badge {% if row.ok %}ok{% else %}bad{% endif %}">{{ row.status }}</span></td><td>{% if row.photo_id %}<a href="{% url 'shipdispatch:photo' row.photo_id %}" target="_blank" rel="noopener">Photo</a>{% endif %}{% if row.scanned and not batch.verified_at %}<form method="post" data-correction="Remove this office scan?">{% csrf_token %}<input type="hidden" name="action" value="remove_scan"><input type="hidden" name="code" value="{{ row.code }}"><input type="hidden" name="reason"><button class="pp-trash" title="Remove scan" type="submit">🗑</button></form>{% endif %}</td></tr>{% endwith %}{% empty %}<tr><td colspan="13"><div class="pp-empty"><strong>No shipment codes.</strong></div></td></tr>{% endfor %}</tbody></table></div></div>
+<div class="pp-card pp-save-card"><div class="pp-section-head"><div><h3>Verify Delivery Batch</h3><p>All tracking numbers must match and the collection timer must close before verification. This creates the normal Delivery PP batch; it does not clear COD.</p></div></div>{% if batch.verified_at %}<span class="pp-badge ok">Verified</span> {% if batch.pp_batch_id %}<a href="{% url 'deliverpp_detail' batch.pp_batch_id %}">Open Delivery PP batch</a>{% endif %}{% else %}<form method="post">{% csrf_token %}<input type="hidden" name="action" value="verify"><button class="pp-btn pp-btn-save" {% if not can_verify %}disabled{% endif %}>Verify &amp; Save</button></form>{% endif %}</div>
+<div class="pp-card"><h3>Removal history</h3>{% for i in removed %}<p>{{ i.order.tracking_no }} · {{ i.removal_reason }} · {{ i.removed_by }} · {{ i.removed_at|date:'H:i' }}</p>{% empty %}<p>No removals.</p>{% endfor %}<h3>Control corrections</h3>{% for s in history %}<p>{{ s.code }} · {{ s.void_reason }} · {{ s.voided_by }} · {{ s.voided_at|date:'H:i' }}</p>{% empty %}<p>No corrections.</p>{% endfor %}<h3>Telegram status</h3><p>Photos sent: {{ batch.telegram_sent_photos }} · {% if batch.telegram_summary_id %}Summary sent{% else %}Pending{% endif %}</p>{% if batch.telegram_error %}<p>{{ batch.telegram_error }}</p>{% endif %}</div>
+</div>
+<style>
+  .pp-page {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 8px 0 28px;
+  }
+
+  .pp-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: stretch;
+    gap: 18px;
+    padding: 18px;
+    border-radius: 22px;
+    margin-bottom: 14px;
+    background:
+      radial-gradient(circle at top left, rgba(34,197,94,.22), transparent 34%),
+      linear-gradient(135deg, #0fa846 0%, #129a44 48%, #167d42 100%);
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 10px 24px rgba(16,120,62,.16);
+    transition: .18s ease;
+  }
+
+  .pp-hero:hover {
+    box-shadow: 0 15px 35px rgba(16,120,62,.22);
+    transform: translateY(-1px);
+  }
+
+  .pp-hero:after {
+    content: "";
+    position: absolute;
+    right: -50px;
+    top: -35px;
+    width: 190px;
+    height: 190px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.08);
+  }
+
+  .pp-kicker {
+    font-size: 11px;
+    letter-spacing: .12em;
+    font-weight: 900;
+    opacity: .95;
+    margin-bottom: 7px;
+  }
+
+  .pp-hero h2 {
+    margin: 0;
+    font-size: 19px;
+    line-height: 1.2;
+    font-weight: 900;
+  }
+
+  .pp-hero p {
+    margin: 8px 0 0;
+    max-width: 580px;
+    font-size: 12px;
+    line-height: 1.35;
+    opacity: .95;
+  }
+
+  .pp-hero-stats {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 1;
+  }
+
+  .pp-stat {
+    min-width: 92px;
+    padding: 12px;
+    border-radius: 16px;
+    text-align: center;
+    background: rgba(255,255,255,.14);
+    border: 1px solid rgba(255,255,255,.22);
+    backdrop-filter: blur(8px);
+    transition: .18s ease;
+  }
+
+  .pp-stat:hover {
+    background: rgba(255,255,255,.22);
+    transform: translateY(-2px);
+  }
+
+  .pp-stat span {
+    display: block;
+    font-size: 11px;
+    font-weight: 800;
+    opacity: .9;
+    margin-bottom: 5px;
+  }
+
+  .pp-stat strong {
+    display: block;
+    font-size: 18px;
+    line-height: 1;
+    font-weight: 900;
+  }
+
+  .pp-card {
+    background: #fff;
+    border: 1px solid #e7edf3;
+    border-radius: 20px;
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: 0 8px 20px rgba(15,23,42,.05);
+    transition: .18s ease;
+  }
+
+  .pp-card:hover {
+    box-shadow: 0 12px 28px rgba(15,23,42,.08);
+  }
+
+  .pp-card-head,
+  .pp-section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .pp-card-head h3,
+  .pp-section-head h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 900;
+    color: #172033;
+  }
+
+  .pp-card-head p,
+  .pp-section-head p {
+    margin: 3px 0 0;
+    font-size: 11px;
+    color: #66758b;
+  }
+
+  .pp-clear-form {
+    margin: 0;
+    flex-shrink: 0;
+  }
+
+  .pp-label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #172033;
+  }
+
+  .pp-textarea {
+    width: 100%;
+    min-height: 102px;
+    resize: vertical;
+    border-radius: 14px;
+    border: 1px solid #d8e0ea;
+    background: #f7f9fc;
+    padding: 12px 13px;
+    font-size: 13px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    color: #334155;
+    outline: none;
+    margin-bottom: 10px;
+    transition: .18s ease;
+  }
+
+  .pp-textarea:hover {
+    border-color: #b8c7d8;
+    background: #fbfdff;
+  }
+
+  .pp-textarea:focus,
+  .pp-input:focus {
+    border-color: #22a553;
+    box-shadow: 0 0 0 4px rgba(34,165,83,.12);
+    background: #fff;
+  }
+
+  .pp-btn {
+    border: none;
+    border-radius: 13px;
+    font-weight: 900;
+    font-size: 13px;
+    cursor: pointer;
+    transition: .18s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pp-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .pp-btn:active {
+    transform: translateY(0);
+  }
+
+  .pp-btn-full {
+    width: 100%;
+    height: 40px;
+  }
+
+  .pp-btn-primary {
+    background: #19a94a;
+    color: #fff;
+    box-shadow: 0 8px 16px rgba(25,169,74,.18);
+  }
+
+  .pp-btn-primary:hover {
+    background: #118c3b;
+    box-shadow: 0 10px 22px rgba(25,169,74,.28);
+  }
+
+  .pp-btn-clear {
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: #e11d48;
+    min-height: 34px;
+    padding: 0 16px;
+    box-shadow: 0 5px 12px rgba(225,29,72,.06);
+  }
+
+  .pp-btn-clear:hover {
+    background: #ffe4e6;
+    border-color: #fda4af;
+    color: #be123c;
+    box-shadow: 0 8px 18px rgba(225,29,72,.12);
+  }
+
+  .pp-btn-save {
+    background: #169747;
+    color: #fff;
+    min-width: 110px;
+    min-height: 42px;
+    padding: 0 18px;
+    box-shadow: 0 8px 16px rgba(22,151,71,.18);
+  }
+
+  .pp-btn-save:hover {
+    background: #0f7f39;
+    box-shadow: 0 10px 22px rgba(22,151,71,.28);
+  }
+
+  .pp-mini-badge {
+    white-space: nowrap;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 900;
+    transition: .16s ease;
+  }
+
+  .pp-mini-badge:hover {
+    transform: translateY(-1px);
+  }
+
+  .pp-mini-badge.green {
+    background: #eafbf0;
+    border: 1px solid #bef0cd;
+    color: #149145;
+  }
+
+  .pp-mini-badge.blue {
+    background: #eef4ff;
+    border: 1px solid #cfe0ff;
+    color: #2b67d9;
+  }
+
+  .pp-table-wrap {
+    overflow: auto;
+    border: 1px solid #e9eef5;
+    border-radius: 16px;
+  }
+
+  .pp-table {
+    width: 100%;
+    min-width: 1150px;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: #fff;
+  }
+
+  .pp-delivery-table {
+    min-width: 1200px;
+  }
+
+  .pp-table thead th {
+    background: #f5f8fc;
+    color: #22314a;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 12px 10px;
+    text-align: center;
+    border-bottom: 1px solid #e6edf5;
+    white-space: nowrap;
+  }
+
+  .pp-table tbody td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #edf2f7;
+    text-align: center;
+    vertical-align: middle;
+    font-size: 12px;
+    color: #243247;
+    transition: .14s ease;
+  }
+
+  .pp-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .pp-table tbody tr:hover td {
+    background: #f8fbff;
+  }
+
+  .pp-table .text-left {
+    text-align: left;
+    min-width: 220px;
+  }
+
+  .pp-code {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 900;
+    transition: .16s ease;
+  }
+
+  .pp-code.green {
+    background: #eafbf0;
+    color: #149145;
+  }
+
+  .pp-code.blue {
+    background: #eef4ff;
+    color: #2b67d9;
+  }
+
+  .pp-code:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 14px rgba(15,143,60,.12);
+  }
+
+  .pp-code.green:hover {
+    background: #d9fbe5;
+    color: #087534;
+  }
+
+  .pp-code.blue:hover {
+    background: #dfeaff;
+    color: #1d4ed8;
+    box-shadow: 0 6px 14px rgba(43,103,217,.12);
+  }
+
+  .pp-badge {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 900;
+    text-transform: uppercase;
+  }
+
+  .pp-badge.ok {
+    background: #eafbf0;
+    color: #149145;
+    border: 1px solid #bef0cd;
+  }
+
+  .pp-badge.bad {
+    background: #fff1f2;
+    color: #e11d48;
+    border: 1px solid #fecdd3;
+  }
+
+  .pp-reason {
+    font-size: 11px;
+    color: #c81e4c;
+    margin-top: 4px;
+    line-height: 1.3;
+  }
+
+  .row-error td {
+    background: #fff8f8 !important;
+  }
+
+  .pp-trash {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid #fecdd3;
+    background: #fff1f2;
+    color: #e11d48;
+    cursor: pointer;
+    transition: .16s ease;
+  }
+
+  .pp-trash:hover {
+    background: #ffe4e6;
+    border-color: #fda4af;
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 8px 18px rgba(225,29,72,.13);
+  }
+
+  .pp-trash:active {
+    transform: translateY(0) scale(.98);
+  }
+
+  .pp-empty {
+    padding: 20px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    color: #748399;
+  }
+
+  .pp-empty-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: #f2f5f9;
+    font-size: 20px;
+  }
+
+  .pp-empty strong {
+    color: #2b3748;
+    font-size: 13px;
+  }
+
+  .pp-empty span {
+    font-size: 11px;
+  }
+
+  .pp-alert {
+    margin-top: 10px;
+    padding: 11px 13px;
+    border-radius: 14px;
+    background: #fff1f2;
+    border: 1px solid #fecdd3;
+    color: #be123c;
+    font-size: 12px;
+  }
+
+  .pp-save-card {
+    background: linear-gradient(180deg, #ffffff 0%, #fbfefc 100%);
+  }
+
+  .pp-save-form {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .pp-field {
+    min-width: 240px;
+  }
+
+  .pp-field-grow {
+    flex: 1;
+    min-width: 300px;
+  }
+
+  .pp-input {
+    width: 100%;
+    height: 42px;
+    border-radius: 13px;
+    border: 1px solid #d8e0ea;
+    background: #f7f9fc;
+    padding: 0 12px;
+    font-size: 13px;
+    color: #334155;
+    outline: none;
+    transition: .18s ease;
+  }
+
+  .pp-input:hover {
+    border-color: #b8c7d8;
+    background: #fbfdff;
+  }
+
+  @media (max-width: 980px) {
+    .pp-hero {
+      flex-direction: column;
+    }
+
+    .pp-hero-stats {
+      width: 100%;
+      justify-content: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .pp-card-head,
+    .pp-section-head {
+      flex-direction: column;
+    }
+
+    .pp-clear-form {
+      width: 100%;
+    }
+
+    .pp-btn-clear {
+      width: 100%;
+    }
+
+    .pp-save-form {
+      display: block;
+    }
+
+    .pp-field,
+    .pp-field-grow {
+      min-width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .pp-btn-save {
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .pp-hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .pp-stat {
+      min-width: 0;
+    }
+  }
+</style>
+<style>.pp-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}.pp-page .pp-table td form{display:inline-block;margin-left:5px}.pp-page .pp-alert{margin-bottom:12px}.pp-delivery-table{min-width:1400px}</style>
+<script>document.querySelectorAll('form[data-correction]').forEach(f=>f.addEventListener('submit',e=>{const reason=window.prompt(f.dataset.correction+' Enter correction reason:');if(!reason||!reason.trim()){e.preventDefault();return;}f.elements.namedItem('reason').value=reason.trim();}));</script>
+{% endblock %}

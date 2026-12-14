@@ -34,6 +34,9 @@ def _d(v) -> Decimal:
 
 
 def _stage1_done(batch: PPDeliveryBatch) -> bool:
+    from shipdispatch.delivery import is_dispatch
+    if is_dispatch(batch):
+        return batch.items.exists() and not batch.items.filter(delivery_cleared_at__isnull=True).exists()
     return PPDeliveryItem.objects.filter(
         batch=batch,
         delivery_cleared_at__isnull=False,
@@ -465,7 +468,12 @@ def clearpp_detail(request: HttpRequest, batch_id: int) -> HttpResponse:
     items: List[PPDeliveryItem] = []
     ticked_total_usd = Decimal("0.00")
 
+    from shipdispatch.delivery import is_dispatch
+    from shipdispatch.models import DeliveryUpdate
+    shipper_dispatch = is_dispatch(batch)
+    draft_ids = set(DeliveryUpdate.objects.filter(item__assignment__pp_batch=batch, kind=DeliveryUpdate.DELIVERED).values_list("item__order_id", flat=True)) if shipper_dispatch else set()
     for it in items_qs:
+        it.shipper_draft = it.order_id in draft_ids
         o = it.order
         o.full_tracking = _full_tracking(o)
         o.cod_display = _pick_cod_for_item(it)
@@ -622,6 +630,18 @@ def clearpp_detail(request: HttpRequest, batch_id: int) -> HttpResponse:
             # Expense is COD spent, not a second deduction from the money received.
             actual_total = (cash_usd + aba_usd) + ((cash_khr + aba_khr) / rate) + expense
             diff_khr = int((actual_total - target_total) * rate)
+            from shipdispatch.delivery import is_dispatch, draft_mismatch
+            if is_dispatch(batch):
+                if batch.status != PPDeliveryBatch.STATUS_PENDING or not request.user.is_staff:
+                    messages.error(request, "Only staff may finalize a pending shipper batch.")
+                    return redirect("clearpp_detail", batch_id=batch.id)
+                mismatch = draft_mismatch(batch)
+                if mismatch:
+                    messages.error(request, mismatch)
+                    return redirect("clearpp_detail", batch_id=batch.id)
+                if abs(diff_khr) > tol:
+                    messages.error(request, "COD must balance within the configured tolerance. A note cannot override this shipper batch.")
+                    return redirect("clearpp_detail", batch_id=batch.id)
             allow_finalize = (abs(diff_khr) <= tol) or (note != "")
 
             old_clear_snapshot = {
@@ -686,6 +706,8 @@ def clearpp_detail(request: HttpRequest, batch_id: int) -> HttpResponse:
                 )
 
                 for order in ticked_normal_orders:
+                    if is_dispatch(batch):
+                        order.clear_delivery = True
                     _save_order_and_logs(
                         order,
                         user=request.user,
@@ -693,7 +715,7 @@ def clearpp_detail(request: HttpRequest, batch_id: int) -> HttpResponse:
                         note=f"Clear COD finalized: delivered from batch {batch.code}",
                         action=OrderActivity.ACTION_DELIVERED,
                         new_shipper="__KEEP__",
-                        set_done_today=False,
+                        set_done_today=is_dispatch(batch),
                     )
 
                 # ===== RETURN UNTICKED => RETURN_ASSIGNED =====
@@ -783,6 +805,7 @@ def clearpp_detail(request: HttpRequest, batch_id: int) -> HttpResponse:
             return redirect("clearpp_detail", batch_id=batch.id)
 
     return render(request, "deliverpp/clearpp_detail.html", {
+        "shipper_dispatch": shipper_dispatch,
         "batch": batch,
         "settings_obj": settings_obj,
         "items": items,
@@ -1118,6 +1141,17 @@ def clear_delivery_ajax(request: HttpRequest, batch_id: int) -> JsonResponse:
             ticked=True,
         )
 
+        from shipdispatch.delivery import is_dispatch, draft_mismatch
+        if is_dispatch(batch):
+            batch = PPDeliveryBatch.objects.select_for_update().get(pk=batch.pk)
+            if not request.user.is_staff or batch.status != PPDeliveryBatch.STATUS_PENDING:
+                return JsonResponse({"ok": False, "error": "Only staff may clear a pending shipper batch."}, status=403)
+            mismatch = draft_mismatch(batch)
+            if mismatch:
+                return JsonResponse({"ok": False, "error": mismatch}, status=400)
+            # Record the staff check, but do not publish delivered until COD is cleared.
+            batch.items.update(delivery_cleared_at=now)
+            return JsonResponse({"ok": True})
         ticked_items.update(delivery_cleared_at=now)
 
         # ===== NORMAL: ticked => DELIVERED =====

@@ -27,6 +27,7 @@
     </div>
   </div>
 
+  {% if errors %}<div class="card" role="alert" style="border:1px solid #fca5a5;color:#991b1b"><strong>Upload issues — affected rows were not saved</strong><ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
   <div class="card">
     <div class="title">Updated Rows (Before → After)</div>
 

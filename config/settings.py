@@ -49,11 +49,13 @@ INSTALLED_APPS = [
     "returnshop",
     "provincecod",
     "deliverpp",
+    "shipdispatch",
     "pickupbooking.apps.PickupBookingConfig",
     "reports",
     "inventory.apps.InventoryConfig",
     "customerportal",
     "financeops",
+    "invoices",
 ]
 
 
@@ -192,3 +194,14 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 # Seller portal middleware timeout
 SELLER_PORTAL_SESSION_TIMEOUT = 60 * 60 * 24 * 365 * 10
 
+
+# DS shipper web app
+import os as _shipdispatch_os
+SHIPDISPATCH_COLLECTION_MINUTES = 20
+SHIPDISPATCH_PHOTO_HOURS = 48
+SHIPDISPATCH_BOT_TOKEN = _shipdispatch_os.environ.get("SHIPDISPATCH_BOT_TOKEN", "")
+SHIPDISPATCH_CHAT_ID = _shipdispatch_os.environ.get("SHIPDISPATCH_CHAT_ID", "")
+
+SHIPDISPATCH_EVENING_START_HOUR = 17  # Local time, 24-hour integer (13–23)
+
+SHIPDISPATCH_PROOF_CHAT_ID = _shipdispatch_os.environ.get("SHIPDISPATCH_PROOF_CHAT_ID", "")

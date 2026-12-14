@@ -37,6 +37,7 @@ path(
 path("", include("provinceops.urls")),
 path("", include("returnshop.urls")),
 path("deliver-pp/", include("deliverpp.urls")),
+path("shipper-app/", include("shipdispatch.urls")),
 path("pickup-booking/", include("pickupbooking.urls")),
 
 # Province COD
@@ -61,6 +62,7 @@ path("reports/", include("reports.urls")),
 path("inventory/", include("inventory.urls")),
 path("portal/", include("customerportal.urls")),
 path("finance/", include("financeops.urls")),
+path("invoices/", include("invoices.urls")),
 
 ]
 

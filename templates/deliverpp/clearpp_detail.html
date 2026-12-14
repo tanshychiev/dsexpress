@@ -155,6 +155,7 @@
                 <a class="trk mono" href="/orders/created/{{ o.id }}/">
                   {% firstof o.full_tracking o.tracking_no o.id %}
                 </a>
+                {% if shipper_dispatch %}<div style="font-size:12px;margin-top:4px;color:{% if it.shipper_draft %}#15803d{% else %}#9a5b00{% endif %}">{% if it.shipper_draft %}Photo draft submitted{% else %}No shipper draft{% endif %}</div>{% endif %}
               </td>
 
               <td class="td-center seller-cell">

@@ -1178,3 +1178,191 @@ def customer_stock_png(request):
             "total_available": total_available,
         },
     )
+
+@login_required
+def daily_shop_summary(request):
+    return _daily_shop_report(request, "summary")
+
+
+@login_required
+def daily_shop_detail(request):
+    return _daily_shop_report(request, "detail")
+
+
+@login_required
+def daily_shop_summary_download(request):
+    return _daily_shop_report(request, "summary", download=True)
+
+
+@login_required
+def daily_shop_detail_download(request):
+    return _daily_shop_report(request, "detail", download=True)
+
+
+def _daily_shop_report(request, mode, download=False):
+    """Read-only shop report for the business day ending at 21:00 Cambodia time."""
+    from collections import Counter
+    from datetime import date, timedelta
+    from zoneinfo import ZoneInfo
+    from django.db.models import Prefetch, Sum
+    from .services import split_stock_description
+
+    if not staff_only(request):
+        return redirect("portal:dashboard")
+    tz = ZoneInfo("Asia/Phnom_Penh")
+    now = timezone.localtime(timezone.now(), tz)
+    default_day = now.date() + timedelta(days=now.time() >= time(21))
+    from urllib.parse import urlencode
+    from django.http import HttpResponseBadRequest
+    error = ""
+    start_input = request.GET.get("start", "")
+    end_input = request.GET.get("end", "")
+    try:
+        day = date.fromisoformat(request.GET.get("date") or default_day.isoformat())
+        start = datetime.combine(day - timedelta(days=1), time(21), tzinfo=tz)
+        end = datetime.combine(day, time(21), tzinfo=tz)
+        if "start" in request.GET or "end" in request.GET:
+            start = datetime.strptime(start_input, "%Y-%m-%dT%H:%M").replace(tzinfo=tz)
+            end = datetime.strptime(end_input, "%Y-%m-%dT%H:%M").replace(tzinfo=tz)
+            if start >= end:
+                raise ValueError("Start must be before end")
+            day = end.date()
+        start_input = start.strftime("%Y-%m-%dT%H:%M")
+        end_input = end.strftime("%Y-%m-%dT%H:%M")
+    except (ValueError, OverflowError):
+        error = "Choose valid start and end dates/times. The end must be after the start."
+        day = default_day
+        start = datetime.combine(day - timedelta(days=1), time(21), tzinfo=tz)
+        end = datetime.combine(day, time(21), tzinfo=tz)
+        if download:
+            return HttpResponseBadRequest(error)
+    sellers = Seller.objects.order_by("name", "code")
+    seller_id = request.GET.get("seller_id", "")
+    seller = sellers.filter(pk=int(seller_id)).first() if seller_id.isdigit() else None
+    rows, prepared, incoming = [], Counter(), []
+    unlinked_count = 0
+    void_statuses = {"VOID", "CANCELLED", "CANCELED"}
+    prepare_orders = 0
+    if seller and not error:
+        orders = (Order.objects.filter(seller=seller, is_deleted=False, created_at__gte=start, created_at__lt=end)
+                  .select_related("delivery_shipper", "stock_link__product")
+                  .prefetch_related(Prefetch("stock_items", queryset=OrderStockItem.objects.select_related("product").order_by("pk")))
+                  .order_by("created_at", "pk"))
+        for order in orders:
+            items = list(order.stock_items.all())
+            link = getattr(order, "stock_link", None)
+            if items:
+                goods = [(item.product.name, item.quantity, item.product.sku, True) for item in items]
+            elif link and link.product_id:
+                goods = [(link.product.name, link.quantity, link.product.sku, True)]
+            else:
+                parsed = split_stock_description(order.product_desc)
+                goods = [(name, qty, "", False) for name, qty in parsed] or [(order.product_desc or "Unspecified product", order.quantity, "", False)]
+            countable = order.status not in void_statuses
+            if countable:
+                prepare_orders += 1
+                if any(not linked for _, _, _, linked in goods):
+                    unlinked_count += 1
+                for name, qty, sku, linked in goods:
+                    prepared[(name, sku, linked)] += qty
+            rows.append({"order": order, "goods": goods, "countable": countable})
+        incoming = list(StockMovement.objects.filter(seller=seller, movement_type=StockMovement.STOCK_IN,
+                                                    created_at__gte=start, created_at__lt=end)
+                        .values("product_id", "product__name", "product__sku").annotate(qty=Sum("qty_delta"))
+                        .order_by("product__name", "product__sku"))
+    # Keep unlinked descriptions separate rather than guessing a stock SKU.
+    prepare_rows = [{"name": name, "sku": sku, "linked": linked, "qty": qty}
+                    for (name, sku, linked), qty in sorted(prepared.items())]
+    context = {
+        "mode": mode,
+        "sellers": sellers, "seller": seller, "day": day, "start": start, "end": end,
+        "rows": rows, "prepare_rows": prepare_rows, "incoming": incoming,
+        "start_input": start_input, "end_input": end_input, "range_error": error,
+        "report_query": urlencode({"seller_id": seller_id, "start": start_input, "end": end_input}),
+        "total_orders": len(rows), "prepare_orders": prepare_orders,
+        "total_prepare": sum(prepared.values()), "total_in": sum(row["qty"] or 0 for row in incoming),
+        "unlinked_count": unlinked_count,
+    }
+    if download:
+        if not seller:
+            from django.http import HttpResponseBadRequest
+            return HttpResponseBadRequest("Choose a valid shop before downloading.")
+        return _daily_shop_excel(context)
+    return render(request, "inventory/daily_shop_summary.html", context, status=400 if error else 200)
+
+
+def _daily_shop_excel(data):
+    """Export the selected shop and day only; user-supplied text stays literal."""
+    from io import BytesIO
+    from django.http import HttpResponse
+    from openpyxl import Workbook
+    from openpyxl.styles import Alignment, Font, PatternFill
+    from openpyxl.utils import get_column_letter
+
+    wb = Workbook()
+    ws = wb.active
+    mode = data["mode"]
+    ws.title = "Detail" if mode == "detail" else "Summary"
+    header_rows = []
+
+    def append(values, header=False):
+        ws.append(values)
+        for cell in ws[ws.max_row]:
+            if isinstance(cell.value, str):
+                cell.data_type = "s"
+        if header:
+            header_rows.append(ws.max_row)
+
+    append(["DS EXPRESS — Daily Shop " + mode.title()], True)
+    append(["Shop", data["seller"].name, data["seller"].code])
+    append(["Date", data["day"].isoformat()])
+    append(["Period (Cambodia time)", data["start"].strftime("%Y-%m-%d %H:%M"), data["end"].strftime("%Y-%m-%d %H:%M") + " (exclusive)"])
+    append(["Total order", data["total_orders"]])
+    if mode == "detail":
+        append(["#", "Tracking", "Receiver name", "Location", "Phone", "Price", "Status", "Shipper", "Products / Qty"], True)
+        ws.freeze_panes = "A7"
+        for i, row in enumerate(data["rows"], 1):
+            order = row["order"]
+            goods = "; ".join(f"{name} × {qty}" + (" (unlinked)" if not linked else "") for name, qty, sku, linked in row["goods"])
+            append([i, order.tracking_no, order.receiver_name or "", order.receiver_address or "", order.receiver_phone or "", order.price, order.get_status_display(), getattr(order.delivery_shipper, "name", ""), goods])
+            ws.cell(ws.max_row, 6).number_format = '#,##0.00'
+        if data["rows"]:
+            ws.auto_filter.ref = f"A6:I{ws.max_row}"
+        widths = [8, 24, 28, 45, 20, 15, 24, 24, 48]
+    else:
+        append(["Total prepare (pcs)", data["total_prepare"]])
+        append(["Stock in (pcs)", data["total_in"]])
+        append([None])
+        append(["Total prepare", "Quantity", "SKU / link status"], True)
+        for item in data["prepare_rows"]:
+            append([item["name"], item["qty"], item["sku"] if item["linked"] else "Unlinked / shop prepare"])
+        if not data["prepare_rows"]:
+            append(["No products to prepare", 0])
+        append([None])
+        append(["Stock in", "Quantity", "SKU"], True)
+        for item in data["incoming"]:
+            append([item["product__name"] or "Deleted product", item["qty"], item["product__sku"] or ""])
+        if not data["incoming"]:
+            append(["No stock received", 0])
+        if data["unlinked_count"]:
+            append(["Unlinked orders", data["unlinked_count"]])
+        append(["Cancelled/void orders are excluded from preparation."])
+        widths = [42, 24, 43]
+    for i, width in enumerate(widths, 1):
+        ws.column_dimensions[get_column_letter(i)].width = width
+    for row in ws.iter_rows():
+        for cell in row:
+            cell.font = Font(name="Arial", size=11)
+            cell.alignment = Alignment(vertical="center", wrap_text=True)
+    for n in header_rows:
+        for cell in ws[n]:
+            cell.fill = PatternFill("solid", fgColor="087C39")
+            cell.font = Font(name="Arial", bold=True, color="FFFFFF", size=11)
+        ws.row_dimensions[n].height = 28
+    ws.sheet_view.showGridLines = False
+    out = BytesIO()
+    wb.save(out)
+    response = HttpResponse(out.getvalue(), content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    response["Content-Disposition"] = f'attachment; filename="DS-{mode}-shop-{data["seller"].pk}-{data["day"].isoformat()}.xlsx"'
+    response["Cache-Control"] = "private, no-store"
+    return response

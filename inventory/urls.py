@@ -7,6 +7,10 @@ app_name = "inventory"
 urlpatterns = [
     # Inventory main pages
     path("", views.inventory_list, name="list"),
+    path("daily-summary/", views.daily_shop_summary, name="daily_summary"),
+    path("daily-detail/", views.daily_shop_detail, name="daily_detail"),
+    path("daily-summary/download/", views.daily_shop_summary_download, name="daily_summary_download"),
+    path("daily-detail/download/", views.daily_shop_detail_download, name="daily_detail_download"),
     path("stock-in/", views.stock_in, name="stock_in"),
     path("stock-in/list/", views.stock_in_list, name="stock_in_list"),
     path("stock-in/receipt/<str:batch_ref>/", views.stock_in_receipt, name="stock_in_receipt"),

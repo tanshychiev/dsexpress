@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import ast
 from decimal import Decimal
 
 from django.conf import settings
@@ -266,17 +267,25 @@ class BulkUpdateRow(models.Model):
     class Meta:
         ordering = ["-id"]
 
-    def before(self):
-        try:
-            return json.loads(self.before_json or "{}")
-        except Exception:
+    @staticmethod
+    def _decode_snapshot(raw):
+        # Older releases wrote str(dict) to TextField, not JSON.
+        if not raw or len(raw) > 100000:
             return {}
+        try:
+            value = json.loads(raw)
+        except (ValueError, TypeError):
+            try:
+                value = ast.literal_eval(raw)
+            except (ValueError, SyntaxError, TypeError, RecursionError):
+                return {}
+        return value if isinstance(value, dict) else {}
+
+    def before(self):
+        return self._decode_snapshot(self.before_json)
 
     def after(self):
-        try:
-            return json.loads(self.after_json or "{}")
-        except Exception:
-            return {}
+        return self._decode_snapshot(self.after_json)
 
     def __str__(self) -> str:
         return f"BulkUpdateRow #{self.id} - {self.tracking_no}"

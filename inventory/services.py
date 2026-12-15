@@ -1173,7 +1173,7 @@ def split_stock_description(raw_text):
     return parsed
 
 
-def sync_excel_order_stock(order, old_product_desc, old_quantity, actor=None):
+def sync_excel_order_stock(order, old_product_desc, old_quantity, actor=None, old_seller_id=None):
     """Apply an edited Excel row using the existing ledger services, atomically.
 
     Never guess how to distribute a changed total across mixed products.
@@ -1187,23 +1187,27 @@ def sync_excel_order_stock(order, old_product_desc, old_quantity, actor=None):
     link = OrderStockLink.objects.filter(order=order).select_related("product").first()
     old_items = list(OrderStockItem.objects.filter(order=order).select_related("product"))
     raw = (order.product_desc or "").strip()
+    shop_changed = (old_seller_id is not None and old_seller_id != order.seller_id)
+    # Do not reuse another shop's product IDs even when description is unchanged.
     same_text = raw == (old_product_desc or "").strip()
     if order_stock_is_closed(order) and not order_stock_is_done(order):
+        if shop_changed and (old_items or (link and link.product_id)):
+            raise ValueError("Cannot transfer a returned/void order with historical stock links. Reconcile stock first.")
         return clear_closed_order_reserved_display(order, actor=actor)
     if setting.stock_mode == InventorySellerSetting.NO_STOCK:
         return set_order_stock(order=order, product=None, actor=actor)
 
     # Lock products involved in the ledger change in a stable order.
     # SQLite serializes writes; databases with row locks also lock the products.
-    list(StockProduct.objects.select_for_update().filter(seller=order.seller).order_by("pk").values_list("pk", flat=True))
-    if same_text and old_items:
+    list(StockProduct.objects.select_for_update().filter(seller_id__in=[order.seller_id, old_seller_id or order.seller_id]).order_by("pk").values_list("pk", flat=True))
+    if same_text and old_items and not shop_changed:
         if order.quantity != sum(item.quantity for item in old_items):
             raise ValueError("Mixed order: edit Product Desc with each product quantity (A x2 + B x3), not Qty alone.")
         return link
 
     # Prefer an exact product match, so a literal product name ending in x2 is safe.
     product = None
-    if same_text and link and link.product_id:
+    if same_text and link and link.product_id and not shop_changed and link.product.seller_id == order.seller_id:
         product = link.product
     elif raw:
         product = match_product(order.seller, raw, allow_single_fallback=False)

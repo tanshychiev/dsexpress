@@ -942,7 +942,7 @@
               {% endif %}
                 <td class="center">{{ forloop.counter }}</td>
                 <td class="export-col-hide">{{ o.seller_order_code|default_if_none:"" }}</td>
-                <td>{{ o.tracking_no|default_if_none:"" }}</td>
+                <td><a href="{% url 'order_detail' o.pk %}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;font-weight:700">{{ o.tracking_no|default_if_none:"" }}</a></td>
 
                 <td class="export-col-hide">
                   {% if o.seller_name %}

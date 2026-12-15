@@ -203,6 +203,8 @@
             <th style="width:80px;">ID</th>
             <th>Tracking</th>
             <th>Shop</th>
+            <th>Location</th><th>Phone Number</th><th>Receiver Name</th>
+            <th>Description</th><th>Qty</th><th>Price</th><th>Reason</th>
             <th>Deleted At</th>
             <th>Deleted By</th>
             <th style="width:140px;">Action</th>
@@ -215,6 +217,11 @@
               <td>{{ row.id }}</td>
               <td class="mono">{{ row.tracking_no }}</td>
               <td>{{ row.seller.name|default:"-" }}</td>
+              <td>{{ row.receiver_address|default:"-" }}</td>
+              <td>{{ row.receiver_phone|default:"-" }}</td>
+              <td>{{ row.receiver_name|default:"-" }}</td>
+              <td>{{ row.product_desc|default:"-" }}</td>
+              <td>{{ row.quantity }}</td><td>{{ row.price }}</td><td>{{ row.reason|default:"-" }}</td>
               <td>
                 {% if row.deleted_at %}
                   {{ row.deleted_at|date:"Y-m-d h:i A" }}
@@ -240,12 +247,12 @@
             </tr>
             {% empty %}
             <tr>
-              <td colspan="6" class="empty">No deleted orders found.</td>
+              <td colspan="13" class="empty">No deleted orders found.</td>
             </tr>
             {% endfor %}
           {% else %}
             <tr>
-              <td colspan="6" class="empty">Click Search to show data.</td>
+              <td colspan="13" class="empty">Click Search to show data.</td>
             </tr>
           {% endif %}
         </tbody>

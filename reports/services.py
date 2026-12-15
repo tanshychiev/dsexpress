@@ -210,25 +210,12 @@ def report_money(order):
 
     cod = safe_decimal(getattr(order, "cod", 0))
 
-    # Province COD stores the real COD in ProvinceCODItem.original_cod
-    # after Order.cod is set to 0.
-    province_cod_item = _latest_active_province_cod_item(order)
-
-    if province_cod_item:
-        cod_status = (
-            getattr(province_cod_item, "cod_status", "")
-            or ""
-        ).upper().strip()
-
-        if cod_status in {
-            ProvinceCODItem.STATUS_SENT,
-            ProvinceCODItem.STATUS_RECEIVED,
-            ProvinceCODItem.STATUS_PAID,
-        }:
-            cod = safe_decimal(province_cod_item.original_cod)
-
-        elif cod_status == ProvinceCODItem.STATUS_RETURNED:
-            cod = Decimal("0.00")
+    # Province COD collection and settlement are a separate report.
+    # Never add ProvinceCODItem.original_cod back to Delivery Report,
+    # including after carrier payment or seller settlement. Do not alter
+    # the existing delivery fee calculation or any database values.
+    if _latest_active_province_cod_item(order) is not None:
+        cod = Decimal("0.00")
 
     return {
         "cod": cod,

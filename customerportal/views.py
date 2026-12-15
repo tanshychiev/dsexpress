@@ -841,7 +841,7 @@ def dashboard(request):
     ).count()
 
     month_balance = (
-        month_delivered_qs.aggregate(total=Sum("price"))["total"] or 0
+        month_delivered_qs.aggregate(total=Sum("cod"))["total"] or 0
     )
 
     # FIX:
@@ -887,7 +887,7 @@ def dashboard(request):
         # Today Summary
         "today_label": today.strftime("%d %B %Y"),
         "today_cod": (
-            today_done_qs.aggregate(total=Sum("price"))["total"] or 0
+            today_done_qs.aggregate(total=Sum("cod"))["total"] or 0
         ),
         "today_sent": today_sent_qs.count(),
         "today_done": today_done_qs.count(),

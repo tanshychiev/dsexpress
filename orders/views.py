@@ -1331,6 +1331,50 @@ def download_update_template(request: HttpRequest):
     return resp
 
 
+def _resolve_bulk_shop(order, code, name):
+    """Require consistent identifiers, so repeating a file cannot reverse a transfer."""
+    current = order.seller
+    if (not code or code.casefold() == (current.code or "").casefold()) and (
+        not name or name.casefold() == (current.name or "").casefold()
+    ):
+        return current
+    candidates = Seller.objects.filter(is_active=True)
+    if code:
+        candidates = candidates.filter(code__iexact=code)
+    if name:
+        candidates = candidates.filter(name__iexact=name)
+    matches = list(candidates[:2])
+    if len(matches) != 1:
+        raise ValueError("Shop not found, ambiguous, inactive, or conflicting Shop and Shop Code. Enter both matching values, or clear one of the two columns.")
+    return matches[0]
+
+
+def _bulk_changes(before, after):
+    labels = {"shop_code":"Shop Code", "shop_name":"Shop", "seller_name":"Seller Name",
+              "order_code":"Order Code", "created_at":"Created At", "product_desc":"Description",
+              "qty":"Qty", "receiver_address":"Location", "receiver_phone":"Phone",
+              "receiver_name":"Receiver Name", "price":"Price", "cod":"COD",
+              "delivery_fee":"Delivery Fee", "additional_fee":"Additional Fee",
+              "province_fee":"Province Fee", "remark":"Remark", "reason":"Reason"}
+    money = {"price", "cod", "delivery_fee", "additional_fee", "province_fee"}
+    changes = []
+    for key, label in labels.items():
+        if key not in before or key not in after:
+            continue
+        old, new = before[key], after[key]
+        if key in money:
+            try:
+                if Decimal(str(old or 0)) == Decimal(str(new or 0)):
+                    continue
+            except Exception:
+                pass
+        if old == new or (old in (None, "") and new in (None, "")):
+            continue
+        changes.append({"field": label, "before": "—" if old in (None, "") else old,
+                        "after": "—" if new in (None, "") else new})
+    return changes
+
+
 @login_required
 def bulk_update(request: HttpRequest):
     if request.method == "POST":
@@ -1391,9 +1435,30 @@ def bulk_update(request: HttpRequest):
                         continue
 
                     before = _snapshot(order)
+                    original_seller_id = order.seller_id
                     changed = False
 
-                    old_stock_seller_id = order.seller_id
+                    # The master shop is distinct from the order-level Seller Name.
+                    def cell_for(*names):
+                        return next((row_cells[header_map[n]] for n in names if n in header_map), None)
+
+                    new_shop = _resolve_bulk_shop(order, _cell_str(cell_for("shop code")),
+                                                  _cell_str(cell_for("shop", "shop name")))
+                    if new_shop.pk != order.seller_id:
+                        if order.is_locked:
+                            raise ValueError("Unlock this order before changing its shop.")
+                        order.seller = new_shop
+                        order.seller_code = new_shop.code or ""
+                        changed = True
+
+                    for field, names in (("seller_name", ("seller name",)),
+                                         ("seller_order_code", ("order code", "seller order code"))):
+                        cell = cell_for(*names)
+                        if cell is not None and (getattr(order, field) or "") != _cell_str(cell):
+                            setattr(order, field, _cell_str(cell))
+                            changed = True
+
+                    old_stock_seller_id = original_seller_id
                     old_stock_product_desc = order.product_desc or ""
                     old_stock_quantity = int(order.quantity or 0)
 
@@ -1419,31 +1484,31 @@ def bulk_update(request: HttpRequest):
                                 current_created_at,
                                 timezone.get_current_timezone(),
                             )
-                        if current_created_at != new_created_at:
+                        if current_created_at is None or current_created_at.replace(microsecond=0) != new_created_at.replace(microsecond=0):
                             order.created_at = new_created_at
                             changed = True
 
                     if product_desc_cell:
                         new_product_desc = _cell_str(product_desc_cell)
-                        if order.product_desc != new_product_desc:
+                        if (order.product_desc or "") != new_product_desc:
                             order.product_desc = new_product_desc
                             changed = True
 
                     if receiver_name_cell:
                         new_receiver_name = _cell_str(receiver_name_cell)
-                        if order.receiver_name != new_receiver_name:
+                        if (order.receiver_name or "") != new_receiver_name:
                             order.receiver_name = new_receiver_name
                             changed = True
 
                     if receiver_phone_cell:
                         new_receiver_phone = _cell_str(receiver_phone_cell)
-                        if order.receiver_phone != new_receiver_phone:
+                        if (order.receiver_phone or "") != new_receiver_phone:
                             order.receiver_phone = new_receiver_phone
                             changed = True
 
                     if receiver_address_cell:
                         new_receiver_address = _cell_str(receiver_address_cell)
-                        if order.receiver_address != new_receiver_address:
+                        if (order.receiver_address or "") != new_receiver_address:
                             order.receiver_address = new_receiver_address
                             changed = True
 
@@ -1508,13 +1573,15 @@ def bulk_update(request: HttpRequest):
                             # Stop possible order post_save signal from auto-linking stock again.
                             # We manually sync inventory below only when goods/qty/shop changed.
                             order._skip_stock_signal = True
+                            order.updated_by = request.user
+                            order.updated_at = timezone.now()
                             order.save()
 
                             if stock_related_changed:
                                 from inventory.services import sync_excel_order_stock
                                 sync_excel_order_stock(
                                     order, old_stock_product_desc, old_stock_quantity,
-                                    actor=request.user,
+                                    actor=request.user, old_seller_id=old_stock_seller_id,
                                 )
 
                             after = _snapshot(order)
@@ -1522,8 +1589,9 @@ def bulk_update(request: HttpRequest):
                                 batch=batch,
                                 order=order,
                                 status="UPDATED",
-                                before_json=before,
-                                after_json=after,
+                                tracking_no=order.tracking_no,
+                                before_json=json.dumps(before, ensure_ascii=False),
+                                after_json=json.dumps(after, ensure_ascii=False),
                             )
                         updated_count += 1
                     else:
@@ -1532,15 +1600,16 @@ def bulk_update(request: HttpRequest):
                             batch=batch,
                             order=order,
                             status="SKIPPED",
-                            before_json=before,
-                            after_json=before,
+                            tracking_no=order.tracking_no,
+                            before_json=json.dumps(before, ensure_ascii=False),
+                            after_json=json.dumps(before, ensure_ascii=False),
                         )
 
             except Exception as e:
                 error_count += 1
                 errors.append(f"Row {row_idx}: {str(e)}")
                 if order is not None:
-                    BulkUpdateRow.objects.create(batch=batch, order_id=order.pk, tracking_no=order.tracking_no, status="ERROR", before_json=before or "{}", after_json=before or "{}")
+                    BulkUpdateRow.objects.create(batch=batch, order_id=order.pk, tracking_no=order.tracking_no, status="ERROR", before_json=json.dumps(before or {}, ensure_ascii=False), after_json=json.dumps(before or {}, ensure_ascii=False))
 
         request.session["bulk_update_errors"] = errors[:200]
 
@@ -1612,7 +1681,7 @@ def bulk_update(request: HttpRequest):
 def bulk_update_batch_detail(request: HttpRequest, batch_id: int):
     batch = get_object_or_404(BulkUpdateBatch, id=batch_id)
 
-    rows = BulkUpdateRow.objects.select_related("order").filter(batch=batch).order_by("-id")
+    rows = BulkUpdateRow.objects.select_related("order").filter(batch=batch, status="UPDATED").order_by("-id")
 
     q = (request.GET.get("q") or "").strip()
     if q:
@@ -1623,7 +1692,16 @@ def bulk_update_batch_detail(request: HttpRequest, batch_id: int):
             | Q(order__seller_order_code__icontains=q)
         )
 
-    items = [{"row": r, "before": r.before(), "after": r.after()} for r in rows]
+    items = []
+    unreadable_count = 0
+    for r in rows:
+        before, after = r.before(), r.after()
+        if not before or not after:
+            unreadable_count += 1
+            continue
+        changes = _bulk_changes(before, after)
+        if changes:
+            items.append({"row": r, "changes": changes, "tracking": r.tracking_no or r.order.tracking_no})
 
     paginator = Paginator(items, PER_PAGE)
     page_obj = paginator.get_page(request.GET.get("page"))
@@ -1636,6 +1714,8 @@ def bulk_update_batch_detail(request: HttpRequest, batch_id: int):
             "batch": batch,
             "page_obj": page_obj,
             "params": params,
+            "unreadable_count": unreadable_count,
+            "changed_count": len(items),
             "errors": request.session.get("bulk_update_errors", []) if request.session.get("bulk_update_error_batch") == batch.id else [],
         },
     )
@@ -1644,7 +1724,7 @@ def bulk_update_batch_detail(request: HttpRequest, batch_id: int):
 @login_required
 def download_bulk_update_batch_excel(request: HttpRequest, batch_id: int):
     batch = get_object_or_404(BulkUpdateBatch, id=batch_id)
-    order_ids = BulkUpdateRow.objects.filter(batch=batch).values_list("order_id", flat=True).distinct()
+    order_ids = BulkUpdateRow.objects.filter(batch=batch, status="UPDATED").values_list("order_id", flat=True).distinct()
     qs = Order.objects.filter(is_deleted=False, id__in=order_ids).select_related("seller").order_by("-id")
     return _excel_orders_response(qs, f"bulk_update_batch_{batch.id}.xlsx")
 

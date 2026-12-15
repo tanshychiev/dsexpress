@@ -12,7 +12,7 @@ from django.core.paginator import Paginator
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Q, OuterRef, Subquery
 from django.db.models.functions import Coalesce
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -243,9 +243,9 @@ def _order_total_fee(order):
 
 
 def _order_cod(order):
-    price = getattr(order, "price", ZERO) or ZERO
-    cod = getattr(order, "cod", ZERO) or ZERO
-    return price if price != ZERO else cod
+    # Price is the original sale amount; COD is the current collection amount.
+    # Zero is a valid COD, not a reason to restore the original price.
+    return money(getattr(order, "cod", ZERO))
 
 
 def _is_province_order(order):
@@ -686,10 +686,19 @@ def computer_dashboard(request):
         seller,
     )
 
+    # A sent Province COD order has its Order.cod cleared to zero. Keep its
+    # separate province KPI sourced from the actual Province COD record.
+    sent_province_cod = ProvinceCODItem.objects.filter(
+        order_id=OuterRef("pk"),
+        batch__status=ProvinceCODBatch.STATUS_SENT,
+    ).order_by("-id").values("original_cod")[:1]
+
     created_orders = list(
         seller_orders.filter(
             created_at__gte=created_start_dt,
             created_at__lt=created_end_dt,
+        ).annotate(
+            dashboard_province_original_cod=Subquery(sent_province_cod),
         ).order_by("created_at", "id")
     )
 
@@ -752,8 +761,13 @@ def computer_dashboard(request):
             row["pending"] += 1
             total_pending += 1
 
-        if _is_province_order(order):
-            province_cod_value = _order_cod(order)
+        province_original = order.dashboard_province_original_cod
+        if _is_province_order(order) or province_original is not None:
+            province_cod_value = (
+                money(province_original)
+                if province_original is not None
+                else _order_cod(order)
+            )
             row["province"] += 1
             row["province_cod"] += province_cod_value
             total_province += 1

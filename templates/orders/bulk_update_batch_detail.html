@@ -31,92 +31,26 @@
   <div class="card">
     <div class="title">Updated Rows (Before → After)</div>
 
-    <table>
-      <thead>
-        <tr>
-          <th style="width:90px;">Order ID</th>
-          <th style="width:160px;">Tracking (locked)</th>
-          <th style="width:140px;">Status (locked)</th>
-          <th>Before</th>
-          <th>After</th>
-        </tr>
-      </thead>
+    <div class="muted" style="margin-bottom:12px;">{{ changed_count }} changed rows · unchanged fields and skipped orders are hidden.</div>
+    {% if unreadable_count %}<p role="alert">{{ unreadable_count }} older updated rows have unreadable snapshots. Their changes cannot be recovered from this history.</p>{% endif %}
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Order ID</th><th>Tracking</th><th>Changed field</th><th>Before</th><th>After</th></tr></thead>
       <tbody>
         {% for it in page_obj.object_list %}
-        {% with r=it.row b=it.before a=it.after %}
-        <tr>
-          <td>{{ r.order_id }}</td>
-          <td>{{ r.tracking_no }}</td>
-          <td>{{ r.status }}</td>
-
-          <td>
-            <div class="grid">
-              <div class="box before">
-                <h4>Customer / Order</h4>
-                Seller: {{ b.seller_name }}<br>
-                Order Code: {{ b.order_code }}<br>
-                Product: {{ b.product_desc }}<br>
-                Qty: {{ b.qty }}
-              </div>
-              <div class="box before">
-                <h4>Money</h4>
-                Price: {{ b.price }}<br>
-                COD: {{ b.cod }}<br>
-                Delivery: {{ b.delivery_fee }}<br>
-                Additional: {{ b.additional_fee }}<br>
-                Province: {{ b.province_fee }}
-              </div>
-              <div class="box before">
-                <h4>Receiver</h4>
-                Name: {{ b.receiver_name }}<br>
-                Phone: {{ b.receiver_phone }}<br>
-                Address: {{ b.receiver_address }}
-              </div>
-              <div class="box before">
-                <h4>Notes</h4>
-                Remark: {{ b.remark }}<br>
-                Reason: {{ b.reason }}
-              </div>
-            </div>
-          </td>
-
-          <td>
-            <div class="grid">
-              <div class="box after">
-                <h4>Customer / Order</h4>
-                Seller: {{ a.seller_name }}<br>
-                Order Code: {{ a.order_code }}<br>
-                Product: {{ a.product_desc }}<br>
-                Qty: {{ a.qty }}
-              </div>
-              <div class="box after">
-                <h4>Money</h4>
-                Price: {{ a.price }}<br>
-                COD: {{ a.cod }}<br>
-                Delivery: {{ a.delivery_fee }}<br>
-                Additional: {{ a.additional_fee }}<br>
-                Province: {{ a.province_fee }}
-              </div>
-              <div class="box after">
-                <h4>Receiver</h4>
-                Name: {{ a.receiver_name }}<br>
-                Phone: {{ a.receiver_phone }}<br>
-                Address: {{ a.receiver_address }}
-              </div>
-              <div class="box after">
-                <h4>Notes</h4>
-                Remark: {{ a.remark }}<br>
-                Reason: {{ a.reason }}
-              </div>
-            </div>
-          </td>
-        </tr>
-        {% endwith %}
-        {% empty %}
-        <tr><td colspan="5">No updated rows in this batch.</td></tr>
-        {% endfor %}
+          {% for change in it.changes %}
+          <tr>
+            {% if forloop.first %}
+              <td rowspan="{{ it.changes|length }}">{{ it.row.order_id }}</td>
+              <td rowspan="{{ it.changes|length }}">{% if not it.row.order.is_deleted %}<a href="{% url 'order_detail' it.row.order_id %}" target="_blank" rel="noopener">{{ it.tracking }}</a>{% else %}{{ it.tracking }}{% endif %}</td>
+            {% endif %}
+            <td><strong>{{ change.field }}</strong></td>
+            <td class="before" style="white-space:pre-wrap;overflow-wrap:anywhere">{{ change.before }}</td>
+            <td class="after" style="white-space:pre-wrap;overflow-wrap:anywhere">{{ change.after }}</td>
+          </tr>
+          {% endfor %}
+        {% empty %}<tr><td colspan="5">No recorded changes in this batch.</td></tr>{% endfor %}
       </tbody>
-    </table>
+    </table></div>
 
     {% if page_obj.paginator.num_pages > 1 %}
     <div style="margin-top:12px;">

@@ -7,6 +7,8 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Border, Side, Alignment
 from openpyxl.utils import get_column_letter
 
+from .services import report_money
+
 
 def _to_decimal(value):
     if value in [None, ""]:
@@ -146,7 +148,7 @@ def export_delivery_report_xlsx(
                 delivery_fee = _to_decimal(getattr(o, "delivery_fee", 0))
                 addition_fee = _to_decimal(getattr(o, "additional_fee", 0))
                 total_fee = delivery_fee + addition_fee
-                cod = _to_decimal(getattr(o, "cod", 0))
+                cod = report_money(o)["cod"]
                 report_status = "DONE"
             else:
                 fill = pending_fill

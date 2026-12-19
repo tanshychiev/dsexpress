@@ -929,7 +929,7 @@
 
         <div class="menu-title open" data-target="group-orders">Orders</div>
         <div class="menu-group" id="group-orders">
-          <a class="menu-item {% if request.path == '/orders/' or request.path|slice:':8' == '/orders/' and request.path != '/orders/import/' and request.path|slice:':15' != '/orders/update/' and request.path != '/orders/create/' %}active{% endif %}" href="/orders/">
+          <a class="menu-item {% if request.path == '/orders/' or request.path|slice:':8' == '/orders/' and request.path != '/orders/import/' and request.path|slice:':14' != '/orders/sheet/' and request.path|slice:':15' != '/orders/update/' and request.path != '/orders/create/' %}active{% endif %}" href="/orders/">
             <span class="menu-icon-wrap">
               <svg class="menu-icon" viewBox="0 0 24 24">
                 <path d="M4 5h16v14H4z"></path>
@@ -937,6 +937,13 @@
               </svg>
             </span>
             <span class="menu-label">Orders</span>
+          </a>
+
+          <a class="menu-item {% if request.resolver_match.url_name == 'order_sheet' or request.resolver_match.url_name == 'order_sheet_detail' %}active{% endif %}" href="{% url 'order_sheet' %}">
+            <span class="menu-icon-wrap">
+              <svg class="menu-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18M3 15h18M9 4v16M15 4v16"></path></svg>
+            </span>
+            <span class="menu-label">DS Sheets</span>
           </a>
 
           <a class="menu-item {% if request.path == '/orders/import/' %}active{% endif %}" href="/orders/import/">

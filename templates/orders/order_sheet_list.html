@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block page_title %}DS Sheets V7{% endblock %}
+{% block page_subtitle %}Shared order worksheets{% endblock %}
+{% block content %}
+<style>
+.dslist{color:#17352a;font-size:13px}.dslist-card{background:white;border:1px solid #dce7e0;border-radius:13px;margin-bottom:14px;overflow:hidden}.dslist-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;padding:17px 20px}.dslist h2{font-size:21px;margin:0 0 4px}.dslist p{color:#62776b;margin:0}.dslist form{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}.dslist label{display:flex;flex-direction:column;gap:5px;font-size:12px;font-weight:700;color:#496255}.dslist input{border:1px solid #cbdad1;border-radius:7px;padding:9px;background:white;min-height:38px;font:inherit;max-width:100%}.dslist-btn{display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:9px 13px;border-radius:7px;border:1px solid #cbdad1;background:#fff;font:inherit;font-weight:750;text-decoration:none;color:#17442c;cursor:pointer;white-space:nowrap}.dslist-primary{background:#107944;color:white;border-color:#107944}.dslist-btn:hover{filter:brightness(.96)}.dslist-filter{padding:12px 20px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:end;border-bottom:1px solid #e2eae5}.dslist-table{overflow:auto}.dslist table{width:100%;border-collapse:collapse;min-width:820px;text-align:left}.dslist th{background:#edf5ef;color:#4a6857;padding:11px 14px;font-size:12px;white-space:nowrap}.dslist td{padding:12px 14px;border-bottom:1px solid #e6eee8;vertical-align:middle}.dslist tr:last-child td{border-bottom:0}.dslist tr:hover td{background:#f7faf8}.dslist-name{font-weight:800;color:#096437;text-decoration:none}.dslist-name:hover{text-decoration:underline}.dslist-sub{font-size:11px;color:#758a7c;display:block;margin-top:4px}.dslist-state{display:inline-block;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:800;background:#e8f2ff;color:#285a9c}.dslist-state.done{background:#dff5e6;color:#176438}.dslist-empty{text-align:center;color:#687b70;padding:36px!important}.dslist-pager{padding:10px 20px;display:flex;gap:10px;align-items:center;justify-content:flex-end}.dslist-live{font-size:12px;color:#37694b;font-weight:700}.dslist-live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#1e9d58;margin-right:6px}.dslist-top form label{min-width:min(240px,100%)}@media(max-width:750px){.dslist-top,.dslist-filter{padding:13px}.dslist-top form{width:100%}.dslist-top form label{flex:1}.dslist-filter label{flex:1;min-width:125px}.dslist input{width:100%}}
+body:has(.dslist) .topbar-search{display:none!important}
+</style>
+<div class="dslist">
+  <section class="dslist-card dslist-top">
+    <div><h2>Order worksheets</h2><p>Create a sheet or open a shared draft. Names follow the shops automatically.</p></div>
+    <form method="post" action="{% url 'order_sheet' %}">{% csrf_token %}
+      <label>Starting name<input name="name" value="{{ default_name }}" maxlength="160" required></label>
+      <button class="dslist-btn dslist-primary" type="submit">+ Create worksheet</button>
+    </form>
+  </section>
+  <section class="dslist-card">
+    <div class="dslist-filter">
+      <form method="get" action="{% url 'order_sheet' %}">
+        <label>From date<input type="date" name="from" value="{{ start }}"></label>
+        <label>To date<input type="date" name="to" value="{{ end }}"></label>
+        <label>Worksheet name<input name="q" value="{{ q }}" placeholder="Search name"></label>
+        <button class="dslist-btn" type="submit">Search</button>
+        <a class="dslist-btn" href="{% url 'order_sheet' %}">Clear</a>
+      </form>
+      <div><span id="dslist-live" class="dslist-live">Live list</span> &nbsp; <a class="dslist-btn" href="{% url 'import_orders' %}">Import history / Excel</a></div>
+    </div>
+    <div id="dslist-results">
+      <div class="dslist-table">
+        <table>
+          <thead><tr><th>Worksheet</th><th>Created date</th><th>Orders</th><th>Shops</th><th>Created by</th><th>Editors</th><th>Last updated</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for sheet in page %}
+            <tr>
+              <td><a class="dslist-name" href="{% url 'order_sheet_detail' sheet.pk %}">{{ sheet.name }}</a><span class="dslist-sub">#{{ sheet.pk }}</span></td>
+              <td>{{ sheet.created_at|date:"d M Y H:i" }}</td><td>{{ sheet.total_orders }}</td><td>{{ sheet.total_shops }}</td>
+              <td>{{ sheet.created_by.username|default:"Former user" }}</td><td>{{ sheet.editor_names|default:"—" }}</td><td>{{ sheet.updated_at|date:"d M Y H:i" }}</td>
+              <td>{% if sheet.imported_at %}<span class="dslist-state done">Imported</span>{% else %}<span class="dslist-state">Draft</span>{% endif %}</td>
+              <td><a class="dslist-btn" href="{% url 'order_sheet_detail' sheet.pk %}">{% if sheet.imported_at %}View{% else %}Open{% endif %}</a></td>
+            </tr>
+            {% empty %}<tr><td colspan="9" class="dslist-empty">No worksheets found. Create a new worksheet to get started.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if page.paginator.num_pages > 1 %}<div class="dslist-pager">
+        {% if page.has_previous %}<a class="dslist-btn" href="?from={{ start|urlencode }}&to={{ end|urlencode }}&q={{ q|urlencode }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}
+        Page {{ page.number }} of {{ page.paginator.num_pages }}
+        {% if page.has_next %}<a class="dslist-btn" href="?from={{ start|urlencode }}&to={{ end|urlencode }}&q={{ q|urlencode }}&page={{ page.next_page_number }}">Next</a>{% endif %}
+      </div>{% endif %}
+    </div>
+  </section>
+</div>
+<script>
+(()=>{let loading=false;const target=document.getElementById('dslist-results'),status=document.getElementById('dslist-live');
+async function refresh(){if(loading||document.hidden)return;loading=true;try{const res=await fetch(location.href,{cache:'no-store',credentials:'same-origin'});const doc=new DOMParser().parseFromString(await res.text(),'text/html'),fresh=doc.getElementById('dslist-results');if(!res.ok||!fresh)throw Error();if(target.innerHTML!==fresh.innerHTML)target.innerHTML=fresh.innerHTML;status.textContent='Live list';}catch{status.textContent='Connection interrupted';}finally{loading=false;}}
+setInterval(refresh,4000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});})();
+</script>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% load static %}
+{% block page_title %}DS Sheets V7{% endblock %}
+{% block page_subtitle %}Create orders in a spreadsheet{% endblock %}
+{% block content %}
+{% include "orders/sheet_style_v6.html" %}
+<div id="ds-sheet" data-products-url="{% url 'order_sheet_products' %}" data-preview-url="{% url 'order_sheet_preview' %}" data-confirm-url="{% url 'order_sheet_confirm' %}" data-limit="{{ max_rows }}" data-state-url="{% url 'order_sheet_state' worksheet.pk %}" data-presence-url="{% url 'order_sheet_presence' worksheet.pk %}" data-customer-url="{% url 'order_sheet_customer' %}">
+  <div class="dss-card dss-setup">
+    <div>
+      <h2 id="dss-sheet-name">{{ worksheet.name }}</h2>
+      <p>Created by {{ worksheet.created_by.username|default:"Former user" }} · <span id="dss-editors"></span></p>
+      <div class="dss-presence-list" id="dss-presence-list" aria-label="Active collaborators"></div>
+    </div>
+    <div class="dss-setup-actions">
+      <span class="dss-sync" id="dss-sync" role="status">Connecting…</span>
+      <a class="dss-button" id="dss-back-to-sheets" href="{% url 'order_sheet' %}">← Worksheets</a>
+      <a class="dss-button" href="{% url 'import_orders' %}">Import history / Excel</a>
+      <button type="button" class="dss-button dss-primary" id="dss-review" disabled>Review &amp; confirm <span aria-hidden="true">→</span></button>
+    </div>
+  </div>
+  {% csrf_token %}
+  {{ sheet_sellers|json_script:"dss-sellers" }}
+  {{ worksheet_data|json_script:"dss-initial" }}
+  <div class="dss-notice dss-danger" id="dss-conflict" role="alert" hidden>
+    <span id="dss-conflict-text"></span>
+    <button class="dss-button" id="dss-copy-draft" type="button">Download unsaved draft</button>
+    <button class="dss-button" id="dss-reload-draft" type="button">Reload latest version</button>
+  </div>
+  <div class="dss-notice" id="dss-imported" hidden>This worksheet is imported and read-only. <a id="dss-batch-link" href="#">View imported orders</a></div>
+  <div class="dss-card dss-workbook">
+    <div class="dss-workbar">
+      <div class="dss-tool-group">
+        <button type="button" class="dss-button dss-tool" id="dss-undo" title="Undo (Ctrl+Z)" disabled><span aria-hidden="true">↶</span> Undo</button>
+        <button type="button" class="dss-button dss-tool" id="dss-redo" title="Redo (Ctrl+Y)" disabled><span aria-hidden="true">↷</span> Redo</button>
+      </div>
+      <div class="dss-tool-group">
+        <button type="button" class="dss-button dss-tool" id="dss-add" disabled>+ 10 rows</button>
+        <button type="button" class="dss-button dss-tool" id="dss-insert" disabled>Insert row</button>
+        <button type="button" class="dss-button dss-tool" id="dss-delete-row" disabled>Delete rows</button>
+        <button type="button" class="dss-button dss-tool" id="dss-clear" disabled>Clear cells</button>
+      </div>
+      <div class="dss-tool-group dss-grow">
+        <button type="button" class="dss-button dss-tool" id="dss-copy" title="Copy selection (Ctrl+C)" disabled>Copy</button>
+        <button type="button" class="dss-button dss-tool" id="dss-paste" title="Paste into selection (Ctrl+V)" disabled>Paste</button>
+        <button type="button" class="dss-button dss-tool" id="dss-fill-down" title="Fill selected cells down (Ctrl+D)" disabled>Fill down</button>
+      </div>
+      <span class="dss-state" id="dss-state">Ready to enter orders</span>
+    </div>
+    <div class="dss-info" id="dss-help">Click Shop code to search by code · Seller name is optional · Click Description to choose inventory photos or skip · Drag the blue corner to AutoFill · Right-click cells or row numbers for row actions · Tab / Enter to move</div>
+    <div class="dss-notice" id="dss-notice" role="status" hidden></div>
+    <div class="dss-errors" id="dss-errors" role="alert" hidden></div>
+    <div class="dss-notice" id="dss-boot" role="status">Loading DS Sheets V7. If rows do not appear, restart the server and refresh the page.</div>
+    <div class="dss-grid-box" id="dss-grid-box">
+      <table class="dss-grid" aria-label="Order worksheet">
+        <colgroup id="dss-cols"></colgroup>
+        <thead id="dss-head"></thead>
+        <tbody id="dss-body"></tbody>
+      </table>
+    </div>
+    <div class="dss-bottom">
+      <span id="dss-selection">A1</span>
+      <span id="dss-row-count">0 orders entered</span>
+      <span id="dss-live-qty">Qty: 0</span>
+      <span id="dss-live-cod">COD: $0.00</span>
+      <span class="dss-unsaved">Saved as a draft until confirmed</span>
+    </div>
+    <div class="dss-footnote">
+      Defaults when blank: order code / description = *; quantity = 1; delivery and additional fees = 0; price follows COD until you edit Price. Clear Price to follow COD again.
+      Phone matches fill blank name and address from a previous order; you can edit both. Shop code, phone, address and COD are required. Seller name is optional and independent of the shop. Rows containing only shop code and/or seller name are ignored. Enter zero for no COD. Skip description for optional/no-stock shops; strict-stock shops need a product.
+    </div>
+  </div>
+  <div class="dss-picker" id="dss-picker" role="listbox" hidden></div>
+  <div class="dss-context-menu" id="dss-context-menu" role="menu" aria-label="Worksheet actions" hidden></div>
+  <dialog class="dss-dialog dss-inventory-dialog" id="dss-inventory-dialog" aria-labelledby="dss-inventory-title">
+    <div class="dss-dialog-heading">
+      <div><h2 id="dss-inventory-title">Choose inventory items</h2><p id="dss-inventory-seller"></p></div>
+      <button type="button" class="dss-button dss-close" id="dss-inventory-close" aria-label="Close inventory">×</button>
+    </div>
+    <div class="dss-inventory-layout">
+      <section class="dss-inventory-catalog">
+        <label for="dss-product-search">Find a product</label>
+        <input type="search" id="dss-product-search" placeholder="Search name or SKU" autocomplete="off">
+        <div class="dss-inventory-products" id="dss-inventory-products"></div>
+      </section>
+      <section class="dss-inventory-selected">
+        <div class="dss-inventory-selected-heading"><strong>Selected items</strong><span id="dss-product-total">0 pcs</span></div>
+        <div id="dss-selected-products"></div>
+      </section>
+    </div>
+    <div class="dss-notice dss-danger" id="dss-inventory-error" hidden></div>
+    <div class="dss-dialog-footer dss-inventory-footer">
+      <button type="button" class="dss-button" id="dss-product-manual">Enter manually</button>
+      <button type="button" class="dss-button" id="dss-product-skip" hidden>Skip description</button>
+      <button type="button" class="dss-button dss-primary" id="dss-product-apply" disabled>Use selected items</button>
+    </div>
+  </dialog>
+  <dialog class="dss-dialog" id="dss-confirm-dialog" aria-labelledby="dss-confirm-title">
+    <div class="dss-dialog-heading">
+      <div><h2 id="dss-confirm-title">Review order import</h2><p id="dss-confirm-seller"></p></div>
+      <button type="button" class="dss-button dss-close" id="dss-close" aria-label="Close review">×</button>
+    </div>
+    <div id="dss-summary" class="dss-summary"></div>
+    <div id="dss-seller-summary" class="dss-seller-summary"></div>
+    <div class="dss-dialog-note">Check receiver details, quantities and amounts. No orders have been created yet. Matched products and quantities reflect the shop's inventory rules.</div>
+    <div class="dss-review-table" id="dss-review-table"></div>
+    <div id="dss-review-error" class="dss-notice dss-danger" role="alert" hidden></div>
+    <div class="dss-dialog-footer">
+      <button type="button" class="dss-button" id="dss-edit">Back to edit</button>
+      <button type="button" class="dss-button dss-primary" id="dss-confirm">Confirm &amp; import</button>
+    </div>
+  </dialog>
+  <noscript><p class="dss-notice dss-danger">Enable JavaScript to use DS Sheets, or use the existing Excel import page.</p></noscript>
+</div>
+{% include "orders/sheet_script_v7.html" %}
+{% endblock %}

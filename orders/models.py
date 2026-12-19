@@ -486,3 +486,41 @@ class SystemLock(models.Model):
         self.locked_by = None
         self.locked_at = None
         self.save(update_fields=["active", "reason", "locked_by", "locked_at", "updated_at"])
+
+
+class OrderWorksheet(models.Model):
+    """Shared saved DS Sheets draft, separate from imported orders."""
+    name = models.CharField(max_length=160)
+    name_seed = models.CharField(max_length=160, blank=True, default="")
+    state = models.JSONField(default=dict)
+    revision = models.PositiveBigIntegerField(default=0)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+                                   null=True, related_name="created_order_worksheets")
+    editors = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name="edited_order_worksheets", blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    imported_batch = models.ForeignKey(ImportBatch, on_delete=models.SET_NULL, null=True, blank=True,
+                                       related_name="sheet_worksheets")
+    imported_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-updated_at", "-pk"]
+
+    def __str__(self):
+        return self.name
+
+    
+class OrderWorksheetPresence(models.Model):
+    """Short-lived foreground tab selection, independent of saved sheet edits."""
+    worksheet = models.ForeignKey(OrderWorksheet, on_delete=models.CASCADE, related_name="presence")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    client_id = models.CharField(max_length=32)
+    active_row = models.CharField(max_length=32)
+    active_col = models.PositiveSmallIntegerField()
+    anchor_row = models.CharField(max_length=32)
+    anchor_col = models.PositiveSmallIntegerField()
+    last_seen = models.DateTimeField(db_index=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["worksheet", "user", "client_id"], name="unique_worksheet_presence_tab")]
+        indexes = [models.Index(fields=["worksheet", "last_seen"], name="worksheet_presence_seen_idx")]

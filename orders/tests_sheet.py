@@ -208,7 +208,7 @@ class OrderSheetTests(TestCase):
         self.assertIn("stock_products/test-photo.jpg",result.json()["products"][0]["photo_url"])
         sheet=OrderWorksheet.objects.create(name="Photo test",state=blank_state(),created_by=self.staff)
         response=self.client.get(reverse("order_sheet_detail",args=[sheet.pk]))
-        self.assertContains(response,"DS Sheets V7")
+        self.assertContains(response,"DS Sheets V8")
         self.assertContains(response,'id="dss-context-menu"')
         self.assertContains(response,'grid.addEventListener("contextmenu"')
         self.assertContains(response,"function skipDescription")
@@ -419,3 +419,15 @@ class OrderSheetTests(TestCase):
         self.assertEqual(response.status_code,400)
         self.assertIn("seller_name",[e["field"] for e in response.json()["errors"]])
         self.assertFalse(Order.objects.exists())
+
+    def test_shop_search_data_includes_phone_and_excludes_inactive(self):
+        self.seller.phone="+855 12 345 678"
+        self.seller.save(update_fields=["phone"])
+        inactive=Seller.objects.create(code="INACTIVE",name="Inactive Shop",phone="012000000",is_active=False)
+        sheet=OrderWorksheet.objects.create(name="Search",state=blank_state(),created_by=self.staff)
+        response=self.client.get(reverse("order_sheet_detail",args=[sheet.pk]))
+        self.assertEqual(response.status_code,200)
+        shops=response.context["sheet_sellers"]
+        self.assertIn({"id":self.seller.pk,"code":self.seller.code,"name":self.seller.name,"phone":self.seller.phone},shops)
+        self.assertNotIn(inactive.pk,[shop["id"] for shop in shops])
+        self.assertContains(response,"Search by name, phone or code")

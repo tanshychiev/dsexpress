@@ -281,7 +281,7 @@ def order_sheet_detail(request, pk):
         return _error("Staff access required.", 403)
     sheet = get_object_or_404(OrderWorksheet.objects.select_related("created_by"), pk=pk)
     sellers = list(Seller.objects.filter(is_active=True).exclude(code="").order_by("code", "name")
-                   .values("id", "code", "name"))
+                   .values("id", "code", "name", "phone"))
     return render(request, "orders/order_sheet.html",
                   {"sheet_sellers": sellers, "max_rows": MAX_ROWS, "worksheet": sheet,
                    "worksheet_data": _worksheet_json(sheet)})

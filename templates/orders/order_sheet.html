@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load static %}
-{% block page_title %}DS Sheets V7{% endblock %}
+{% block page_title %}DS Sheets V8{% endblock %}
 {% block page_subtitle %}Create orders in a spreadsheet{% endblock %}
 {% block content %}
 {% include "orders/sheet_style_v6.html" %}
@@ -46,10 +46,10 @@
       </div>
       <span class="dss-state" id="dss-state">Ready to enter orders</span>
     </div>
-    <div class="dss-info" id="dss-help">Click Shop code to search by code · Seller name is optional · Click Description to choose inventory photos or skip · Drag the blue corner to AutoFill · Right-click cells or row numbers for row actions · Tab / Enter to move</div>
+    <div class="dss-info" id="dss-help">Search shops by name, phone or code · Seller name is optional · Click Description to choose inventory photos or skip · Drag the blue corner to AutoFill · Right-click cells or row numbers for row actions · Tab / Enter to move</div>
     <div class="dss-notice" id="dss-notice" role="status" hidden></div>
     <div class="dss-errors" id="dss-errors" role="alert" hidden></div>
-    <div class="dss-notice" id="dss-boot" role="status">Loading DS Sheets V7. If rows do not appear, restart the server and refresh the page.</div>
+    <div class="dss-notice" id="dss-boot" role="status">Loading DS Sheets V8. If rows do not appear, restart the server and refresh the page.</div>
     <div class="dss-grid-box" id="dss-grid-box">
       <table class="dss-grid" aria-label="Order worksheet">
         <colgroup id="dss-cols"></colgroup>
@@ -111,5 +111,5 @@
   </dialog>
   <noscript><p class="dss-notice dss-danger">Enable JavaScript to use DS Sheets, or use the existing Excel import page.</p></noscript>
 </div>
-{% include "orders/sheet_script_v7.html" %}
+{% include "orders/sheet_script_v8.html" %}
 {% endblock %}

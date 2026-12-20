@@ -1,9 +1,9 @@
 {% extends "base.html" %}
 {% load static %}
-{% block page_title %}DS Sheets V8{% endblock %}
+{% block page_title %}DS Sheets V9{% endblock %}
 {% block page_subtitle %}Create orders in a spreadsheet{% endblock %}
 {% block content %}
-{% include "orders/sheet_style_v6.html" %}
+{% include "orders/sheet_style_v9.html" %}
 <div id="ds-sheet" data-products-url="{% url 'order_sheet_products' %}" data-preview-url="{% url 'order_sheet_preview' %}" data-confirm-url="{% url 'order_sheet_confirm' %}" data-limit="{{ max_rows }}" data-state-url="{% url 'order_sheet_state' worksheet.pk %}" data-presence-url="{% url 'order_sheet_presence' worksheet.pk %}" data-customer-url="{% url 'order_sheet_customer' %}">
   <div class="dss-card dss-setup">
     <div>
@@ -46,10 +46,10 @@
       </div>
       <span class="dss-state" id="dss-state">Ready to enter orders</span>
     </div>
-    <div class="dss-info" id="dss-help">Search shops by name, phone or code · Seller name is optional · Click Description to choose inventory photos or skip · Drag the blue corner to AutoFill · Right-click cells or row numbers for row actions · Tab / Enter to move</div>
+    <div class="dss-info" id="dss-help">Search shops by name, phone or code · Seller name is optional · Click Description to choose inventory photos or skip · Drag the blue corner to AutoFill · Double-click to edit text · Right-click for row actions · Tab / Enter to move</div>
     <div class="dss-notice" id="dss-notice" role="status" hidden></div>
     <div class="dss-errors" id="dss-errors" role="alert" hidden></div>
-    <div class="dss-notice" id="dss-boot" role="status">Loading DS Sheets V8. If rows do not appear, restart the server and refresh the page.</div>
+    <div class="dss-notice" id="dss-boot" role="status">Loading DS Sheets V9. If rows do not appear, restart the server and refresh the page.</div>
     <div class="dss-grid-box" id="dss-grid-box">
       <table class="dss-grid" aria-label="Order worksheet">
         <colgroup id="dss-cols"></colgroup>
@@ -65,7 +65,7 @@
       <span class="dss-unsaved">Saved as a draft until confirmed</span>
     </div>
     <div class="dss-footnote">
-      Defaults when blank: order code / description = *; quantity = 1; delivery and additional fees = 0; price follows COD until you edit Price. Clear Price to follow COD again.
+      Type a number without commas; amounts display in accounting format. Decimal comma or dot and Khmer digits are accepted. Start a calculation with = (e.g. =12/2). Defaults when blank: order code / description = *; quantity = 1; delivery and additional fees = 0; price follows COD until you edit Price. Clear Price to follow COD again.
       Phone matches fill blank name and address from a previous order; you can edit both. Shop code, phone, address and COD are required. Seller name is optional and independent of the shop. Rows containing only shop code and/or seller name are ignored. Enter zero for no COD. Skip description for optional/no-stock shops; strict-stock shops need a product.
     </div>
   </div>
@@ -94,6 +94,18 @@
       <button type="button" class="dss-button dss-primary" id="dss-product-apply" disabled>Use selected items</button>
     </div>
   </dialog>
+  <dialog class="dss-dialog dss-photo-dialog" id="dss-photo-dialog" aria-labelledby="dss-photo-title">
+    <div class="dss-dialog-heading">
+      <h2 id="dss-photo-title">Product picture</h2>
+      <button type="button" class="dss-button dss-close" id="dss-photo-close" aria-label="Close photo">×</button>
+    </div>
+    <div class="dss-photo-viewport"><img id="dss-photo-image" alt="Product picture"></div>
+    <div class="dss-dialog-footer dss-photo-tools">
+      <button class="dss-button" type="button" id="dss-photo-out" aria-label="Zoom out">−</button>
+      <button class="dss-button" type="button" id="dss-photo-reset"><span id="dss-photo-scale">100%</span></button>
+      <button class="dss-button" type="button" id="dss-photo-in" aria-label="Zoom in">+</button>
+    </div>
+  </dialog>
   <dialog class="dss-dialog" id="dss-confirm-dialog" aria-labelledby="dss-confirm-title">
     <div class="dss-dialog-heading">
       <div><h2 id="dss-confirm-title">Review order import</h2><p id="dss-confirm-seller"></p></div>
@@ -111,5 +123,6 @@
   </dialog>
   <noscript><p class="dss-notice dss-danger">Enable JavaScript to use DS Sheets, or use the existing Excel import page.</p></noscript>
 </div>
-{% include "orders/sheet_script_v8.html" %}
+{% include "orders/sheet_values_v9.html" %}
+{% include "orders/sheet_script_v9.html" %}
 {% endblock %}

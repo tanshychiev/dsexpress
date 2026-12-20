@@ -1,0 +1,93 @@
+{% verbatim %}
+<script>
+(() => {
+  "use strict";
+  // Exact rational arithmetic keeps the grid and Django import rounding identical.
+  const digits=s=>String(s??"").replace(/[០-៩]/g,ch=>String(ch.charCodeAt(0)-0x17e0));
+  const abs=n=>n<0n?-n:n;
+  function rat(n,d=1n){
+    if(!d)throw Error("Cannot divide by zero");
+    if(d<0n){n=-n;d=-d;}
+    let a=abs(n),b=d;while(b){const r=a%b;a=b;b=r;}
+    n/=a;d/=a;
+    if(abs(n).toString(2).length>512||d.toString(2).length>512||abs(n)>1000000000000000n*d)throw Error("Calculation too large");
+    return {n,d};
+  }
+  function literal(value){
+    let s=digits(value).trim();
+    if(s.length>64)throw Error("Number too long");
+    if(/^[0-9]{1,3}(?:,[0-9]{3})+(?:\.[0-9]+)?$/.test(s))s=s.replaceAll(",","");
+    else if(/^[0-9]{1,3}(?:\.[0-9]{3})+,[0-9]+$/.test(s))s=s.replaceAll(".","").replace(",",".");
+    else if(/^(?:[0-9]+(?:[.,][0-9]+)?|[.,][0-9]+)$/.test(s))s=s.replace(",",".");
+    else throw Error("Invalid number");
+    const [whole,frac=""]=s.split(".");
+    return rat(BigInt((whole||"0")+frac),10n**BigInt(frac.length));
+  }
+  function arithmetic(value){
+    const source=digits(value).trim();
+    if(!source.startsWith("=")||source.length>256)throw Error("Invalid formula");
+    const tokens=[];let rest=source.slice(1);
+    while(rest.length){
+      const ws=rest.match(/^\s+/);if(ws){rest=rest.slice(ws[0].length);continue;}
+      const match=rest.match(/^[0-9.,]+|^[()+*/-]/);
+      if(!match)throw Error("Only numbers, + - * / and parentheses");
+      tokens.push(match[0]);rest=rest.slice(match[0].length);
+      if(tokens.length>128)throw Error("Formula too long");
+    }
+    let i=0;const peek=()=>tokens[i];
+    function atom(depth){
+      if(depth>32)throw Error("Formula too deeply nested");
+      const t=tokens[i++];
+      if(t===undefined)throw Error("Incomplete formula");
+      if(t==="+"||t==="-"){const a=atom(depth+1);return t==="-"?rat(-a.n,a.d):a;}
+      if(t==="("){const a=expression(depth+1);if(tokens[i++]!==")")throw Error("Missing parenthesis");return a;}
+      return literal(t);
+    }
+    function term(depth){
+      let a=atom(depth);
+      while(peek()==="*"||peek()==="/"){
+        const op=tokens[i++],b=atom(depth);
+        a=op==="*"?rat(a.n*b.n,a.d*b.d):rat(a.n*b.d,a.d*b.n);
+      }
+      return a;
+    }
+    function expression(depth){
+      let a=term(depth);
+      while(peek()==="+"||peek()==="-"){
+        const op=tokens[i++],b=term(depth);
+        a=rat(a.n*b.d+(op==="+"?1n:-1n)*b.n*a.d,a.d*b.d);
+      }
+      return a;
+    }
+    const result=expression(0);if(i!==tokens.length)throw Error("Invalid formula");return result;
+  }
+  function fixed(a,places){
+    const scaled=abs(a.n)*10n**BigInt(places);
+    let units=scaled/a.d;if((scaled%a.d)*2n>=a.d)units++;
+    const raw=units.toString().padStart(places+1,"0");
+    return (a.n<0n&&units?"-":"")+(places?raw.slice(0,-places)+"."+raw.slice(-places):raw);
+  }
+  function money(value){
+    let s=digits(value).trim();const formula=s.startsWith("=");
+    const a=formula?arithmetic(s):literal(s.replace(/^\$/,"").replace(/\$$/,"").trim());
+    if(a.n<0n||a.n*100n>9999999999n*a.d)throw Error("Invalid amount");
+    if(!formula&&(a.n*100n)%a.d)throw Error("At most 2 decimal places");
+    return fixed(a,2);
+  }
+  function quantity(value){
+    const s=digits(value).trim(),a=s.startsWith("=")?arithmetic(s):literal(s);
+    if(a.d!==1n||a.n<1n||a.n>1000000n)throw Error("Invalid quantity");
+    return a.n.toString();
+  }
+  function text(value){
+    let s=String(value??"");if(!s.trim().startsWith("="))return s;
+    return fixed(arithmetic(s),12).replace(/0+$/,"").replace(/\.$/,"");
+  }
+  function grouped(value){
+    const [whole,frac]=String(value).split(".");
+    return whole.replace(/\B(?=(\d{3})+(?!\d))/g,",")+(frac===undefined?"":"."+frac);
+  }
+  window.DSSValues=Object.freeze({digits,money,quantity,text,grouped});
+})();
+</script>
+{% endverbatim %}

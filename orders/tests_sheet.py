@@ -208,7 +208,7 @@ class OrderSheetTests(TestCase):
         self.assertIn("stock_products/test-photo.jpg",result.json()["products"][0]["photo_url"])
         sheet=OrderWorksheet.objects.create(name="Photo test",state=blank_state(),created_by=self.staff)
         response=self.client.get(reverse("order_sheet_detail",args=[sheet.pk]))
-        self.assertContains(response,"DS Sheets V8")
+        self.assertContains(response,"DS Sheets V9")
         self.assertContains(response,'id="dss-context-menu"')
         self.assertContains(response,'grid.addEventListener("contextmenu"')
         self.assertContains(response,"function skipDescription")
@@ -243,7 +243,7 @@ class OrderSheetTests(TestCase):
         mine=copy.deepcopy(base);mine["rows"][0][5]="50";mine["rows"][0][2]="Agent A"
         other=copy.deepcopy(base);other["rows"][0][8]="Phnom Penh"
         def save(state):
-            return self.client.post(url,json.dumps({"sheet_version":7,"revision":0,"base":base,"state":state}),content_type="application/json")
+            return self.client.post(url,json.dumps({"sheet_version":9,"revision":0,"base":base,"state":state}),content_type="application/json")
         self.assertEqual(save(mine).status_code,200)
         staff2=get_user_model().objects.create_user("sheet_staff_two",password="testing123",is_staff=True)
         self.client.force_login(staff2)
@@ -263,16 +263,16 @@ class OrderSheetTests(TestCase):
         sheet=OrderWorksheet.objects.create(name="Import once",state=blank_state(),created_by=self.staff)
         sheet.state["rows"][0]=[self.seller.code,self.row[0],"",*self.row[1:]]
         sheet.save()
-        payload={"sheet_version":7,"rows":sheet.state["rows"],"worksheet_id":sheet.pk,"revision":sheet.revision}
+        payload={"sheet_version":9,"rows":sheet.state["rows"],"worksheet_id":sheet.pk,"revision":sheet.revision}
         proof=self.review(payload)
         # Independent price override (COD unchanged).
         new=copy.deepcopy(sheet.state);new["rows"][0][11]="100";new["rows"][0][2]="Local agent"
         url=reverse("order_sheet_state",args=[sheet.pk])
-        res=self.client.post(url,json.dumps({"sheet_version":7,"revision":0,"base":sheet.state,"state":new}),content_type="application/json")
+        res=self.client.post(url,json.dumps({"sheet_version":9,"revision":0,"base":sheet.state,"state":new}),content_type="application/json")
         self.assertEqual(res.status_code,200,res.content)
         self.assertEqual(self.confirm(payload,proof).status_code,409)
         sheet.refresh_from_db()
-        payload={"sheet_version":7,"rows":sheet.state["rows"],"worksheet_id":sheet.pk,"revision":sheet.revision}
+        payload={"sheet_version":9,"rows":sheet.state["rows"],"worksheet_id":sheet.pk,"revision":sheet.revision}
         proof1=self.review(payload);proof2=self.review(payload)
         self.assertEqual(proof1["summary"]["price"],"100.00")
         self.assertEqual(proof1["summary"]["cod"],"38.00")
@@ -290,7 +290,7 @@ class OrderSheetTests(TestCase):
         self.assertEqual(Order.objects.get().seller_name,"Local agent")
         exported=list(load_workbook(io.BytesIO(download.content)).active.values)
         self.assertEqual(exported[1][3:6],("Sample Shop",self.seller.code,"Local agent"))
-        self.assertEqual(self.client.post(url,json.dumps({"sheet_version":7,"revision":payload["revision"],"base":new,"state":new}),content_type="application/json").status_code,409)
+        self.assertEqual(self.client.post(url,json.dumps({"sheet_version":9,"revision":payload["revision"],"base":new,"state":new}),content_type="application/json").status_code,409)
 
     def test_customer_recognition_exact_normalized_phone(self):
         Order.objects.create(tracking_no="TEST-HISTORY",seller=self.seller,receiver_phone="+855 12-345-678",
@@ -330,7 +330,7 @@ class OrderSheetTests(TestCase):
             new["rows"][i][2]=f"Agent {i+1}"
         new["rows"][10][0]=shops[0].code  # duplicate code does not repeat name
         url=reverse("order_sheet_state",args=[sheet.pk])
-        res=self.client.post(url,json.dumps({"sheet_version":7,"revision":0,"base":base,"state":new}),content_type="application/json")
+        res=self.client.post(url,json.dumps({"sheet_version":9,"revision":0,"base":base,"state":new}),content_type="application/json")
         self.assertEqual(res.status_code,200,res.content)
         expected="Shop 1, Shop 2, Shop 3, Shop 4, Shop 5 + 5 other shops"
         self.assertEqual(res.json()["worksheet"]["name"],expected)
@@ -338,7 +338,7 @@ class OrderSheetTests(TestCase):
         sheet.refresh_from_db();self.assertEqual(sheet.name,expected)
         blank=copy.deepcopy(new)
         for row in blank["rows"]:row[0]=""
-        res=self.client.post(url,json.dumps({"sheet_version":7,"revision":sheet.revision,"base":new,"state":blank}),content_type="application/json")
+        res=self.client.post(url,json.dumps({"sheet_version":9,"revision":sheet.revision,"base":new,"state":blank}),content_type="application/json")
         self.assertEqual(res.json()["worksheet"]["name"],"Morning")
         long=shop_title(["A"*200,"B"*200,"C"*200,"D"*200,"E"*200,"F"],"Default")
         self.assertLessEqual(len(long),160)
@@ -385,7 +385,7 @@ class OrderSheetTests(TestCase):
         draft["rows"][1][2]="Prefilled agent"
         def save(old,new,revision,version=True):
             data={"revision":revision,"base":old,"state":new}
-            if version:data["sheet_version"]=7
+            if version:data["sheet_version"]=9
             return self.client.post(url,json.dumps(data),content_type="application/json")
         res=save(base,draft,0)
         self.assertEqual(res.status_code,200,res.content)
@@ -400,7 +400,7 @@ class OrderSheetTests(TestCase):
         self.assertEqual(save(draft,cleared,sheet.revision).status_code,200)
         sheet.refresh_from_db()
         self.assertEqual(sheet.state["rows"][0][2],"")
-        payload={"sheet_version":7,"rows":sheet.state["rows"],"worksheet_id":sheet.pk,"revision":sheet.revision}
+        payload={"sheet_version":9,"rows":sheet.state["rows"],"worksheet_id":sheet.pk,"revision":sheet.revision}
         result=self.review(payload)
         self.assertEqual(result["summary"]["orders"],1)
         self.assertEqual(result["rows"][0]["seller_name"],"")
@@ -431,3 +431,45 @@ class OrderSheetTests(TestCase):
         self.assertIn({"id":self.seller.pk,"code":self.seller.code,"name":self.seller.name,"phone":self.seller.phone},shops)
         self.assertNotIn(inactive.pk,[shop["id"] for shop in shops])
         self.assertContains(response,"Search by name, phone or code")
+
+    def test_accounting_numbers_and_formulas_preview_and_import(self):
+        from orders.sheet_values import money, quantity, text_value
+        for source, expected in [("1,000","1000.00"),("1,00","1.00"),("1,02","1.02"),("៥០២,២","502.20"),("៥០២.២","502.20"),("1000","1000.00"),("=12/2","6.00"),("=12+2","14.00"),("=2/3","0.67"),("=1.005","1.01"),("1,234.56","1234.56")]:
+            self.assertEqual(str(money(source)),expected,source)
+        self.assertEqual(quantity("=៥*២"),10)
+        self.assertEqual(quantity("១,០០០"),1000)
+        self.assertEqual(text_value("12+2"),"12+2")
+        self.assertEqual(text_value("+2+1"),"+2+1")
+        self.assertEqual(text_value("=12+2"),"14")
+        row=[self.seller.code,"FORMULA","=12+2","*","=៥*២","៥០២,២","12+2","០១២៣៤៥៦៧៨","PP","1,02","=12/2","","+2+1"]
+        payload={"rows":[row]}
+        result=self.review(payload)
+        display=result["rows"][0]
+        self.assertEqual(display["cod"],"502.20")
+        self.assertEqual(display["price"],"502.20")
+        self.assertEqual(display["quantity"],"10")
+        self.assertEqual(display["delivery_fee"],"1.02")
+        self.assertEqual(display["additional_fee"],"6.00")
+        self.assertEqual(display["seller_name"],"14")
+        self.assertEqual(display["receiver_name"],"12+2")
+        self.assertEqual(display["remark"],"+2+1")
+        self.assertEqual(display["receiver_phone"],"012345678")
+        self.assertEqual(self.confirm(payload,result).status_code,200)
+        order=Order.objects.get(seller_order_code="FORMULA")
+        self.assertEqual(order.cod,Decimal("502.20"))
+        self.assertEqual(order.price,Decimal("502.20"))
+        self.assertEqual(order.delivery_fee,Decimal("1.02"))
+        self.assertEqual(order.quantity,10)
+        self.assertEqual(order.seller_name,"14")
+
+    def test_malformed_formulas_and_text_in_amounts_rejected(self):
+        from orders.sheet_values import money
+        for source in ("=1/0","=2**3","=SUM(1,2)","=open('x')","=1+", "12+2","+2+1", "1.234", "-1", "=1-2"):
+            with self.subTest(source=source):
+                with self.assertRaises(ValueError): money(source)
+        row=[self.seller.code,self.row[0],"",*self.row[1:]]
+        row[5]="=1/0"
+        response=self.post("order_sheet_preview",{"rows":[row]})
+        self.assertEqual(response.status_code,400)
+        self.assertIn("cod",[e["field"] for e in response.json()["errors"]])
+        self.assertFalse(Order.objects.exists())

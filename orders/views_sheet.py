@@ -26,10 +26,11 @@ from .import_service import _inventory_check_and_prepare_items, create_import_ba
 from .models import ImportBatch, OrderWorksheet, OrderWorksheetPresence, Order
 from .sheet_drafts import blank_state, clean_state, merge_state, counts, SheetConflict, shop_title, worksheet_shop_names, ID_RE
 from .views import _make_tracking_no
+from .sheet_values import money as sheet_money, quantity as sheet_quantity, text_value, ascii_digits
 
 logger = logging.getLogger(__name__)
 MAX_ROWS = 1000
-SHEET_VERSION = 7
+SHEET_VERSION = 9
 SALT = "orders.ds-sheet-preview.v3"
 FIELDS = (
     "seller_order_code", "product_desc", "quantity", "cod", "receiver_name",
@@ -109,19 +110,7 @@ def _money(raw, default=None):
         if default is None:
             raise ValueError("is required (enter 0 for no COD)")
         return default
-    # Accept ordinary US-dollar spreadsheet formatting; do not silently coerce bad amounts.
-    raw = raw.strip()
-    if raw.startswith("$"):
-        raw = raw[1:].strip()
-    if not re.fullmatch(r"(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?|\.\d{1,2}", raw):
-        raise ValueError("must be a valid non-negative dollar amount, up to 2 decimals")
-    try:
-        value = Decimal(raw.replace(",", "")).quantize(Decimal("0.01"))
-    except InvalidOperation:
-        raise ValueError("is not a valid dollar amount") from None
-    if value > Decimal("99999999.99"):
-        raise ValueError("is too large")
-    return value
+    return sheet_money(raw)
 
 
 def _prepare(rows, seller_map):
@@ -149,19 +138,26 @@ def _prepare(rows, seller_map):
         if not seller or not seller.is_active:
             err("seller_code", "must match an active shop")
             continue
-        data["seller_order_code"] = raw["seller_order_code"] or "*"
-        data["product_desc"] = raw["product_desc"] or "*"
+        # Arithmetic formulas are allowed in data cells, but not in shop
+        # identity or phone fields. Plain text is never interpreted as math.
+        for field in ("seller_order_code", "seller_name", "product_desc", "receiver_name", "receiver_address", "remark"):
+            try:
+                data[field] = text_value(raw[field])
+            except ValueError as exc:
+                err(field, str(exc))
+        data["receiver_phone"] = ascii_digits(raw["receiver_phone"])
+        data["seller_order_code"] = data["seller_order_code"] or "*"
+        data["product_desc"] = data["product_desc"] or "*"
         for field, limit in LENGTHS.items():
             if len(data[field]) > limit:
                 err(field, f"must not exceed {limit} characters")
         for field in ("receiver_phone", "receiver_address"):
             if not raw[field]:
                 err(field, "is required")
-        quantity = raw["quantity"] or "1"
-        if not re.fullmatch(r"[0-9]{1,7}", quantity) or not 0 < int(quantity) <= 1_000_000:
-            err("quantity", "must be a whole number from 1 to 1,000,000")
-        else:
-            data["quantity"] = int(quantity)
+        try:
+            data["quantity"] = sheet_quantity(raw["quantity"] or "1")
+        except ValueError as exc:
+            err("quantity", str(exc))
 
         for field in ("cod", "delivery_fee", "additional_fee", "price"):
             default = (data.get("cod") if field == "price" else
@@ -203,14 +199,14 @@ def _prepare(rows, seller_map):
             data["product_desc"] = canonical
         data["quantity"] = final_qty
         data["seller"] = seller
-        data["seller_name"] = raw["seller_name"] or None
+        data["seller_name"] = data["seller_name"] or None
         data["stock_items_data"] = stock_items
         data["skip_stock_selection"] = skip_stock
         prepared.append(data)
         view = {key: str(data[key]) for key in FIELDS}
         view["seller_code"] = seller.code
         view["shop_name"] = seller.name
-        view["seller_name"] = raw["seller_name"]
+        view["seller_name"] = data["seller_name"] or ""
         view["row"] = row_no
         view["stock_items"] = stock_items
         view["description_skipped"] = skip_stock

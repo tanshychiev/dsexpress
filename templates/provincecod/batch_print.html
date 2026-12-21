@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Province COD — PVCOD-{{ batch.pk }}</title>
+  <style>
+    @page { size: A4 landscape; margin: 10mm; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; color: #172720; background: #eef1ef;
+      font-family: Arial, "Noto Sans Khmer", "Khmer OS System", "Khmer OS", "Leelawadee UI", sans-serif;
+      font-size: 13px; line-height: 1.5;
+    }
+    .toolbar {
+      max-width: 1100px; margin: 14px auto; padding: 0 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .toolbar a, .toolbar button {
+      font: 600 14px Arial, sans-serif; padding: 9px 14px;
+      border: 1px solid #c9d9ce; border-radius: 7px; cursor: pointer;
+      text-decoration: none; color: #165d36; background: #fff;
+    }
+    .toolbar button { background: #126e3c; color: #fff; border-color: #126e3c; }
+    .sheet {
+      background: white; max-width: 1100px; margin: 0 auto 24px;
+      padding: 24px; box-shadow: 0 1px 8px #0002;
+    }
+    header {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: 14px; margin-bottom: 12px; border-bottom: 2px solid #2b6245; padding-bottom: 9px;
+    }
+    .brand { font-size: 10pt; font-weight: bold; color: #156538; }
+    h1 { font-size: 17pt; line-height: 1.25; margin: 2px 0 4px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 4px 15px; font-size: 10pt; }
+    .summary { text-align: right; flex: 0 0 auto; }
+    .summary strong { display: block; font-size: 15pt; font-variant-numeric: tabular-nums; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; min-width: 735px; border-collapse: collapse; table-layout: fixed; }
+    th, td {
+      border: 1px solid #b3c3b9; padding: 6px 5px; vertical-align: middle;
+      overflow-wrap: anywhere; word-wrap: break-word;
+    }
+    th { font-size: 9pt; font-weight: 700; text-align: center; background: #eaf2ed; color: #183a28; }
+    td { font-size: 10pt; line-height: 1.65; }
+    .center { text-align: center; }
+    .tracking { font-size: 9pt; font-weight: 600; text-align: center; }
+    .phone, .amount { font-variant-numeric: tabular-nums; }
+    .phone { text-align: center; white-space: pre-wrap; }
+    .amount { text-align: right; font-weight: 700; }
+    .location { white-space: pre-wrap; }
+    .cancelled { color: #8b2020; }
+    @media screen and (max-width: 750px) {
+      .sheet { padding: 12px; }
+      header { flex-wrap: wrap; }
+      .summary { text-align: left; }
+    }
+    @media print {
+      body { background: white; color: black; margin: 0; }
+      .no-print { display: none !important; }
+      .sheet { width: auto; max-width: none; padding: 0; margin: 0; box-shadow: none; }
+      .table-wrap { overflow: visible; }
+      table { min-width: 0; width: 100%; }
+      thead { display: table-header-group; }
+      tbody tr { break-inside: avoid; page-break-inside: avoid; }
+      header { break-after: avoid; page-break-after: avoid; border-color: #555; }
+      th, td { border-color: #777; color: black; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      th { background: #edf3ef; }
+      .brand, .cancelled { color: black; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar no-print">
+    <a href="{% url 'provincecod:batch_detail' batch.pk %}">Back to batch</a>
+    <button type="button" id="print-orders">Print / Save PDF</button>
+  </div>
+  <main class="sheet">
+    <header>
+      <div>
+        <div class="brand">DS EXPRESS</div>
+        <h1>Province COD — PVCOD-{{ batch.pk }}</h1>
+        <div class="meta">
+          <span>Carrier: <b>{{ batch.shipper.name|default:"-" }}</b></span>
+          <span>Date: <b>{{ batch.created_at|date:"d M Y H:i" }}</b></span>
+          <span>Status: <b{% if batch.status == "CANCELLED" %} class="cancelled"{% endif %}>{{ batch.get_status_display }}</b></span>
+        </div>
+      </div>
+      <div class="summary">
+        <div>Orders: <b>{{ total_orders }}</b></div>
+        <div>Total original COD</div>
+        <strong id="total-original-cod">${{ total_original_cod|floatformat:2 }}</strong>
+      </div>
+    </header>
+    <div class="table-wrap">
+      <table id="province-cod-print-table">
+        <colgroup>
+          <col style="width:4%"><col style="width:16%"><col style="width:14%">
+          <col style="width:30%"><col style="width:15%"><col style="width:12%"><col style="width:9%">
+        </colgroup>
+        <thead>
+          <tr><th>N</th><th>TRACKING</th><th>SELLER</th><th>LOCATION</th><th>RECEIVER</th><th>PHONE</th><th>ORIGINAL COD</th></tr>
+        </thead>
+        <tbody>
+          {% for item in items %}
+          <tr>
+            <td class="center">{{ forloop.counter }}</td>
+            <td class="tracking">{{ item.order.tracking_no }}</td>
+            <td class="center">{{ item.order.seller.name|default:"-" }}</td>
+            <td class="location">{% firstof item.order.receiver_address item.order.address "-" %}</td>
+            <td>{{ item.order.receiver_name|default:"-" }}</td>
+            <td class="phone">{{ item.order.receiver_phone|default:"-" }}</td>
+            <td class="amount">${{ item.original_cod|floatformat:2 }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7" class="center">No orders in this batch.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </main>
+  <script>
+    (() => {
+      const print = () => window.print();
+      document.getElementById("print-orders").addEventListener("click", print);
+      window.addEventListener("load", async () => {
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+        print();
+      }, {once:true});
+    })();
+  </script>
+</body>
+</html>

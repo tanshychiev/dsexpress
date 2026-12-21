@@ -208,7 +208,7 @@ class OrderSheetTests(TestCase):
         self.assertIn("stock_products/test-photo.jpg",result.json()["products"][0]["photo_url"])
         sheet=OrderWorksheet.objects.create(name="Photo test",state=blank_state(),created_by=self.staff)
         response=self.client.get(reverse("order_sheet_detail",args=[sheet.pk]))
-        self.assertContains(response,"DS Sheets V9")
+        self.assertContains(response,"DS Sheets V11")
         self.assertContains(response,'id="dss-context-menu"')
         self.assertContains(response,'grid.addEventListener("contextmenu"')
         self.assertContains(response,"function skipDescription")
@@ -473,3 +473,116 @@ class OrderSheetTests(TestCase):
         self.assertEqual(response.status_code,400)
         self.assertIn("cod",[e["field"] for e in response.json()["errors"]])
         self.assertFalse(Order.objects.exists())
+
+
+    def test_list_defaults_to_today_and_yesterday_cambodia_time(self):
+        from datetime import datetime, timedelta, timezone as utc_timezone
+        from django.utils import timezone
+        # Local midnight: Dec 19 17:00 UTC = Dec 20 00:00 in Phnom Penh.
+        with timezone.override("Asia/Phnom_Penh"):
+            now = datetime(2026, 12, 19, 18, tzinfo=utc_timezone.utc)
+            with patch("django.utils.timezone.now", return_value=now):
+                days = {}
+                for name, dt in (
+                    ("today", now),
+                    ("yesterday", datetime(2026, 12, 18, 17, tzinfo=utc_timezone.utc)),
+                    ("older", datetime(2026, 12, 18, 16, 59, 59, tzinfo=utc_timezone.utc)),
+                    ("future", datetime(2026, 12, 20, 17, tzinfo=utc_timezone.utc)),
+                ):
+                    sheet = OrderWorksheet.objects.create(name="Sheet "+name, state=blank_state(), created_by=self.staff)
+                    OrderWorksheet.objects.filter(pk=sheet.pk).update(created_at=dt, updated_at=now)
+                    days[name] = sheet.pk
+                def page(params=None):
+                    response=self.client.get(reverse("order_sheet"), params or {})
+                    self.assertEqual(response.status_code, 200)
+                    return response, {sheet.pk for sheet in response.context["page"]}
+                response, ids=page()
+                self.assertEqual(ids, {days["today"], days["yesterday"]})
+                self.assertEqual((response.context["start"], response.context["end"]), ("2026-12-19", "2026-12-20"))
+                _, ids=page({"from":"2026-12-18","to":"2026-12-18"})
+                self.assertEqual(ids, {days["older"]})
+                _, ids=page({"from":"","to":""})
+                self.assertEqual(ids, set(days.values()))
+                _, ids=page({"from":"","to":"","q":"older"})
+                self.assertEqual(ids, {days["older"]})
+                _, ids=page({"q":"older"})
+                self.assertEqual(ids, set())
+                response, ids=page({"from":"2026-02-30"})
+                self.assertEqual(ids,set())
+                self.assertContains(response,"Enter valid dates.")
+                response,ids=page({"from":"2026-12-20","to":"2026-12-19"})
+                self.assertEqual(ids,set())
+                self.assertContains(response,"From date must be on or before To date.")
+
+    def test_draft_delete_permissions_and_post_only(self):
+        from django.contrib.auth.models import Permission
+        sheet=OrderWorksheet.objects.create(name="Delete target",state=blank_state(),created_by=self.staff)
+        other=get_user_model().objects.create_user("delete_other",password="testing123",is_staff=True)
+        nonstaff=get_user_model().objects.create_user("delete_nonstaff",password="testing123")
+        url=reverse("order_sheet_delete",args=[sheet.pk])
+        self.assertContains(self.client.get(reverse("order_sheet")), f'data-delete-url="{url}"')
+        self.assertEqual(self.client.get(url).status_code,405)
+        self.assertEqual(self.client.post(url,{}).status_code,400)
+        self.client.force_login(other)
+        self.assertNotContains(self.client.get(reverse("order_sheet")),f'data-delete-url="{url}"')
+        self.assertEqual(self.client.post(url,{"revision":0}).status_code,403)
+        self.client.force_login(nonstaff)
+        self.assertIn(self.client.post(url,{"revision":0}).status_code,(302,403))
+        self.assertTrue(OrderWorksheet.objects.filter(pk=sheet.pk).exists())
+        self.client.force_login(other)
+        other.user_permissions.add(Permission.objects.get(codename="delete_orderworksheet"))
+        self.assertContains(self.client.get(reverse("order_sheet")),f'data-delete-url="{url}"')
+        self.assertEqual(self.client.post(url,{"revision":0}).status_code,200)
+        self.assertFalse(OrderWorksheet.objects.filter(pk=sheet.pk).exists())
+        self.assertEqual(AuditLog.objects.get(field_name="worksheet",object_id=sheet.pk).created_by,other)
+
+    def test_delete_checks_revision_presence_and_preserves_imported_orders(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        sheet=OrderWorksheet.objects.create(name="Draft",state=blank_state(),created_by=self.staff,revision=2)
+        sheet.state["rows"][0]=[self.seller.code,self.row[0],"",*self.row[1:]]
+        sheet.save()
+        sheet.editors.add(self.staff)
+        url=reverse("order_sheet_delete",args=[sheet.pk])
+        presence=OrderWorksheetPresence.objects.create(
+            worksheet=sheet,user=self.staff,client_id="a"*32,active_row=sheet.state["ids"][0],
+            anchor_row=sheet.state["ids"][0],active_col=0,anchor_col=0,last_seen=timezone.now())
+        self.assertEqual(self.client.post(url,{"revision":1}).status_code,409)
+        self.assertEqual(self.client.post(url,{"revision":2}).status_code,409)
+        OrderWorksheetPresence.objects.filter(pk=presence.pk).update(last_seen=timezone.now()-timedelta(seconds=25))
+        self.assertEqual(self.client.post(url,{"revision":2}).status_code,200)
+        self.assertFalse(OrderWorksheet.objects.filter(pk=sheet.pk).exists())
+        self.assertFalse(OrderWorksheetPresence.objects.filter(pk=presence.pk).exists())
+        self.assertFalse(Order.objects.exists())
+        self.assertFalse(ImportBatch.objects.exists())
+        state_url=reverse("order_sheet_state",args=[sheet.pk])
+        self.assertEqual(self.client.get(state_url).status_code,409)
+        self.assertEqual(self.client.post(state_url,json.dumps({"sheet_version":9,"revision":2,"base":sheet.state,"state":sheet.state}),content_type="application/json").status_code,409)
+        self.assertEqual(self.client.post(url,{"revision":2}).status_code,409)
+        imported=OrderWorksheet.objects.create(name="Real import",state=sheet.state,created_by=self.staff)
+        payload={"sheet_version":9,"rows":imported.state["rows"],"worksheet_id":imported.pk,"revision":imported.revision}
+        result=self.review(payload)
+        self.assertEqual(self.confirm(payload,result).status_code,200)
+        imported.refresh_from_db()
+        imported_url=reverse("order_sheet_delete",args=[imported.pk])
+        admin=get_user_model().objects.create_superuser("sheet_delete_admin",password="testing123")
+        self.client.force_login(admin)
+        self.assertNotContains(self.client.get(reverse("order_sheet")),f'data-delete-url="{imported_url}"')
+        self.assertEqual(self.client.post(imported_url,{"revision":imported.revision}).status_code,409)
+        self.assertTrue(OrderWorksheet.objects.filter(pk=imported.pk).exists())
+        self.assertEqual(Order.objects.count(),1)
+        self.assertEqual(ImportBatch.objects.count(),1)
+
+    def test_draft_delete_csrf_and_admin_override(self):
+        from django.test import Client
+        admin=get_user_model().objects.create_superuser("delete_admin",password="testing123")
+        draft=OrderWorksheet.objects.create(name="Other staff draft",state=blank_state(),created_by=self.staff)
+        client=Client(enforce_csrf_checks=True)
+        client.force_login(admin)
+        url=reverse("order_sheet_delete",args=[draft.pk])
+        response=client.get(reverse("order_sheet"))
+        self.assertContains(response,f'data-delete-url="{url}"')
+        self.assertEqual(client.post(url,{"revision":0}).status_code,403)
+        token=client.cookies["csrftoken"].value
+        self.assertEqual(client.post(url,{"revision":0},HTTP_X_CSRFTOKEN=token).status_code,200)
+        self.assertFalse(OrderWorksheet.objects.filter(pk=draft.pk).exists())

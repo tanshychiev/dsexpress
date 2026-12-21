@@ -111,6 +111,10 @@
                     Open
                   </a>
 
+                  <a href="{% url 'provincecod:batch_print' r.pk %}" class="action-link" target="_blank" rel="noopener">
+                    Print
+                  </a>
+
                   {% if r.status != "CANCELLED" %}
                     <details class="manage-menu">
                       <summary>Edit</summary>

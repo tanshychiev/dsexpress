@@ -39,6 +39,7 @@ urlpatterns = [
     path("import/", views.import_orders, name="import_orders"),
     path("sheet/", views_sheet.order_sheet, name="order_sheet"),
     path("sheet/<int:pk>/", views_sheet.order_sheet_detail, name="order_sheet_detail"),
+    path("sheet/<int:pk>/delete/", views_sheet.order_sheet_delete, name="order_sheet_delete"),
     path("sheet/<int:pk>/state/", views_sheet.order_sheet_state, name="order_sheet_state"),
     path("sheet/<int:pk>/presence/", views_sheet.order_sheet_presence, name="order_sheet_presence"),
     path("sheet/customer/", views_sheet.order_sheet_customer, name="order_sheet_customer"),

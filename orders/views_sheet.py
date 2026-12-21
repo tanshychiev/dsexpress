@@ -9,7 +9,7 @@ from datetime import timedelta
 
 from django.contrib.auth.decorators import login_required
 from django.core import signing
-from django.db import transaction, OperationalError
+from django.db import transaction, OperationalError, IntegrityError
 from django.db.models import F, Value
 from django.db.models.functions import Replace
 from django.core.paginator import Paginator
@@ -23,7 +23,7 @@ from django.views.decorators.http import require_GET, require_POST, require_http
 
 from masterdata.models import Seller
 from .import_service import _inventory_check_and_prepare_items, create_import_batch
-from .models import ImportBatch, OrderWorksheet, OrderWorksheetPresence, Order
+from .models import ImportBatch, OrderWorksheet, OrderWorksheetPresence, Order, AuditLog
 from .sheet_drafts import blank_state, clean_state, merge_state, counts, SheetConflict, shop_title, worksheet_shop_names, ID_RE
 from .views import _make_tracking_no
 from .sheet_values import money as sheet_money, quantity as sheet_quantity, text_value, ascii_digits
@@ -253,20 +253,78 @@ def order_sheet(request):
             sheet.editors.add(request.user)
         return redirect("order_sheet_detail", pk=sheet.pk)
     sheets = OrderWorksheet.objects.select_related("created_by", "imported_batch").prefetch_related("editors")
-    start, end, query = request.GET.get("from", ""), request.GET.get("to", ""), request.GET.get("q", "").strip()
+    today = timezone.localdate()
+    if "from" not in request.GET and "to" not in request.GET:
+        start, end = (today-timedelta(days=1)).isoformat(), today.isoformat()
+    else:
+        # Explicit empty dates allow searching all historical worksheets.
+        start, end = request.GET.get("from", ""), request.GET.get("to", "")
+    query = request.GET.get("q", "").strip()
+    filter_error = ""
     try:
-        if start and parse_date(start): sheets = sheets.filter(created_at__date__gte=parse_date(start))
-        if end and parse_date(end): sheets = sheets.filter(created_at__date__lte=parse_date(end))
-    except ValueError:
-        pass
+        first, last = parse_date(start) if start else None, parse_date(end) if end else None
+        if (start and first is None) or (end and last is None):
+            raise ValueError
+        if first and last and first > last:
+            filter_error = "From date must be on or before To date."
+        if first: sheets = sheets.filter(created_at__date__gte=first)
+        if last: sheets = sheets.filter(created_at__date__lte=last)
+    except (ValueError, OverflowError):
+        filter_error = "Enter valid dates."
+    if filter_error:
+        sheets = sheets.none()
     if query: sheets = sheets.filter(name__icontains=query)
     page = Paginator(sheets, 40).get_page(request.GET.get("page"))
+    can_delete_any = request.user.is_superuser or request.user.has_perm("orders.delete_orderworksheet")
     for sheet in page.object_list:
         sheet.total_orders, sheet.total_shops = counts(sheet.state)
         sheet.editor_names = ", ".join(u.get_username() for u in sheet.editors.all())
+        sheet.can_delete = (not sheet.imported_at and not sheet.imported_batch_id
+                            and (can_delete_any or sheet.created_by_id == request.user.pk))
     return render(request, "orders/order_sheet_list.html",
                   {"page": page, "start": start, "end": end, "q": query,
-                   "default_name": "Orders " + timezone.localdate().isoformat()})
+                   "filter_error": filter_error,
+                   "default_name": "Orders " + today.isoformat()})
+
+
+@login_required
+@never_cache
+@require_POST
+def order_sheet_delete(request, pk):
+    """Permanently delete only unimported drafts, never imported orders."""
+    if not request.user.is_staff:
+        return _error("Staff access required.", 403)
+    try:
+        revision = int(request.POST.get("revision", ""))
+        if not 0 <= revision <= 2**63-1:
+            raise ValueError
+    except (ValueError, TypeError):
+        return _error("Refresh the worksheet list and confirm deletion again.")
+    try:
+        with transaction.atomic():
+            sheet = OrderWorksheet.objects.select_for_update().filter(pk=pk).first()
+            if not sheet:
+                return _error("This draft no longer exists. Refresh the list.", 409)
+            if not (request.user.is_superuser or sheet.created_by_id == request.user.pk
+                    or request.user.has_perm("orders.delete_orderworksheet")):
+                return _error("Only its creator or a user with worksheet-delete permission can delete this draft.", 403)
+            if sheet.imported_at or sheet.imported_batch_id:
+                return _error("Imported worksheets cannot be deleted here.", 409)
+            if sheet.revision != revision:
+                return _error("This draft changed. Refresh the list and review before deleting.", 409)
+            if OrderWorksheetPresence.objects.filter(worksheet=sheet, last_seen__gte=timezone.now()-timedelta(seconds=20)).exists():
+                return _error("This draft is open in another tab or device. Close the worksheet, wait a few seconds, then retry.", 409)
+            order_count, shop_count = counts(sheet.state)
+            AuditLog.objects.create(
+                module=AuditLog.MODULE_IMPORT, action=AuditLog.ACTION_DELETE,
+                object_id=sheet.pk, object_repr=f"DS Sheet #{sheet.pk}: {sheet.name}",
+                field_name="worksheet",
+                note=f"Deleted unimported draft with {order_count} entered order(s) and {shop_count} shop(s). No orders or import batches deleted.",
+                created_by=request.user)
+            sheet.delete()
+        return JsonResponse({"ok": True, "message": "Draft deleted."})
+    except OperationalError:
+        return _error("Another save is in progress. Refresh and try again.", 503)
 
 
 @login_required
@@ -290,7 +348,9 @@ def order_sheet_state(request, pk):
     if not request.user.is_staff:
         return _error("Staff access required.", 403)
     if request.method == "GET":
-        sheet = get_object_or_404(OrderWorksheet, pk=pk)
+        sheet = OrderWorksheet.objects.filter(pk=pk).first()
+        if sheet is None:
+            return _error("This worksheet was deleted.", 409)
         if str(sheet.revision) == request.GET.get("revision"):
             return JsonResponse({"ok": True, "unchanged": True})
         return JsonResponse({"ok": True, "worksheet": _worksheet_json(sheet)})
@@ -307,7 +367,9 @@ def order_sheet_state(request, pk):
         return _error(str(exc))
     try:
         with transaction.atomic():
-            sheet = get_object_or_404(OrderWorksheet.objects.select_for_update(), pk=pk)
+            sheet = OrderWorksheet.objects.select_for_update().filter(pk=pk).first()
+            if sheet is None:
+                return _error("This worksheet was deleted.", 409)
             if sheet.imported_at:
                 return JsonResponse({"ok": False, "message": "This worksheet has already been imported.",
                                      "worksheet": _worksheet_json(sheet)}, status=409)
@@ -326,7 +388,9 @@ def order_sheet_state(request, pk):
                 sheet.editors.add(request.user)
             return JsonResponse({"ok": True, "worksheet": _worksheet_json(sheet)})
     except SheetConflict as exc:
-        sheet = get_object_or_404(OrderWorksheet, pk=pk)
+        sheet = OrderWorksheet.objects.filter(pk=pk).first()
+        if sheet is None:
+            return _error("This worksheet was deleted.", 409)
         return JsonResponse({"ok": False, "message": str(exc), "worksheet": _worksheet_json(sheet)}, status=409)
     except OperationalError:
         return _error("Another save is in progress. Retrying shortly.", 503)
@@ -358,7 +422,9 @@ def order_sheet_presence(request, pk):
                 raise ValueError
     except (ValueError, UnicodeError):
         return _error("Invalid selection.")
-    sheet = get_object_or_404(OrderWorksheet.objects.only("id", "imported_at"), pk=pk)
+    sheet = OrderWorksheet.objects.only("id", "imported_at").filter(pk=pk).first()
+    if sheet is None:
+        return _error("This worksheet was deleted.", 409)
     key = {"worksheet_id": pk, "user_id": request.user.pk, "client_id": client}
     now = timezone.now()
     try:
@@ -382,6 +448,10 @@ def order_sheet_presence(request, pk):
              "active_row": peer.active_row, "active_col": peer.active_col,
              "anchor_row": peer.anchor_row, "anchor_col": peer.anchor_col} for peer in peers
         ]})
+    except IntegrityError:
+        if not OrderWorksheet.objects.filter(pk=pk).exists():
+            return _error("This worksheet was deleted.", 409)
+        return _error("Selection changed. Retrying shortly.", 503)
     except OperationalError:
         return _error("Another save is in progress. Retrying shortly.", 503)
 

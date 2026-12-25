@@ -23,6 +23,10 @@
 
     <button class="btn" type="submit" style="height:40px;">{% ds_text "Show" %}</button>
 
+    {% if request.user.is_staff and perms.reports.view_codbankalert %}
+      <a class="btn" style="height:40px;display:inline-flex;align-items:center;text-decoration:none;background:#087b48;color:white;" href="{% url 'cod_transfer_reconciliation' %}?date_from={{ date_from }}&date_to={{ date_to }}">{% ds_text "Verify bank transfers" %}</a>
+    {% endif %}
+
     {% if searched %}
       <a
         class="btn btn-ghost"

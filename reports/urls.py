@@ -9,6 +9,7 @@ from .shipper_cod_views import shipper_cod_report, shipper_cod_report_pdf
 from .shipper_commission_views import shipper_commission_report, shipper_commission_report_pdf
 from .profit_dashboard_views import profit_dashboard
 from .views_business_growth import business_growth_tracker
+from .cod_reconciliation_views import cod_transfer_reconciliation
 
 urlpatterns = [
     # ================= DELIVERY REPORT =================
@@ -22,6 +23,8 @@ urlpatterns = [
     # ================= SHIPPER COD =================
     path("shipper-cod-report/", shipper_cod_report, name="shipper_cod_report"),
     path("shipper-cod-report/pdf/", shipper_cod_report_pdf, name="shipper_cod_report_pdf"),
+
+    path("cod-transfer-reconciliation/", cod_transfer_reconciliation, name="cod_transfer_reconciliation"),
 
     # ================= COMMISSION =================
     path("shipper-commission-report/", shipper_commission_report, name="shipper_commission_report"),

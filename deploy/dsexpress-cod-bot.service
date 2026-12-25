@@ -1,0 +1,20 @@
+[Unit]
+Description=DS Express COD Telegram Reconciliation Observer
+After=network-online.target dsexpress.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+Group=www-data
+WorkingDirectory=/var/www/dsexpress
+EnvironmentFile=/etc/dsexpress-cod-bot.env
+ExecStart=/var/www/dsexpress/venv/bin/python manage.py cod_transfer_bot
+Restart=on-failure
+RestartSec=15
+TimeoutStopSec=45
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

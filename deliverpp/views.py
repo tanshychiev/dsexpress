@@ -693,18 +693,24 @@ def pp_delivery_create(request):
             scan_value = (request.POST.get("scan_codes") or "").strip()
             codes = _parse_lines(scan_value)
 
-            normal_set = set(request.live_scan_data.get(SK_NORMAL, []))
-            ret_set = set(request.live_scan_data.get(SK_RET, []))
+            # Preserve scan order: collapsed mobile review shows the newest
+            # five shipments, while the full list retains every accepted scan.
+            normal_list = list(dict.fromkeys(request.live_scan_data.get(SK_NORMAL, [])))
+            ret_list = list(dict.fromkeys(request.live_scan_data.get(SK_RET, [])))
+            normal_set, ret_set = set(normal_list), set(ret_list)
 
             for c in codes:
                 r = _normalize_ret_code(c)
                 if r:
-                    ret_set.add(r)
-                else:
+                    if r not in ret_set:
+                        ret_list.append(r)
+                        ret_set.add(r)
+                elif c.strip() not in normal_set:
+                    normal_list.append(c.strip())
                     normal_set.add(c.strip())
 
-            request.live_scan_data[SK_NORMAL] = sorted(normal_set)
-            request.live_scan_data[SK_RET] = sorted(ret_set)
+            request.live_scan_data[SK_NORMAL] = normal_list
+            request.live_scan_data[SK_RET] = ret_list
             request.live_scan_data[SK_LAST_TEXT] = ""
             
             return redirect("deliverpp_new")
@@ -717,7 +723,8 @@ def pp_delivery_create(request):
             ret_list = request.live_scan_data.get(SK_RET, [])
 
             if r:
-                ret_list = [x for x in ret_list if x != r]
+                target = _ret_parts(r)
+                ret_list = [x for x in ret_list if not (_ret_parts(x) and _ret_parts(x)[1:] == target[1:])]
             else:
                 normal_list = [x for x in normal_list if x != code]
 
@@ -885,6 +892,8 @@ def pp_delivery_create(request):
 
     rows_return_found: List[dict] = []
     rows_return_notfound: List[str] = []
+    ready_return_bags = set()
+    ready_return_items = set()
 
     if ret_codes:
         if return_ok:
@@ -896,7 +905,20 @@ def pp_delivery_create(request):
                 exclude_batch_id=None,
             )
 
-            preview_codes = sorted(set(ret_label_codes or ret_codes))
+            # One printed return label represents one physical bag, even
+            # when multiple labels belong to the same return master.
+            ready_return_bags = {p[1:] for c in ret_label_codes if (p := _ret_parts(c)) and p[2]}
+            ready_return_items = {o.pk for o, _ in _ret_orders}
+            # Include invalid scans even if other valid labels exist. Aliases
+            # (RET/RTS) for the same physical label only render one row.
+            preview_by_identity = {}
+            for code in sorted(set(code_status) | set(ret_label_codes) or set(ret_codes)):
+                parts = _ret_parts(code)
+                identity = parts[1:] if parts else code
+                previous = preview_by_identity.get(identity)
+                if previous is None or code_status.get(code) == "OK":
+                    preview_by_identity[identity] = code
+            preview_codes = list(preview_by_identity.values())
 
             for code in preview_codes:
                 parts = _ret_parts(code)
@@ -909,7 +931,7 @@ def pp_delivery_create(request):
                 rb = ReturnBatch.objects.filter(id=master_id).first() if ReturnBatch else None
                 lb = ReturnLabel.objects.filter(id=label_id, batch_id=master_id).first() if (ReturnLabel and label_id) else None
 
-                if not rb:
+                if not rb or (label_id and not lb):
                     rows_return_notfound.append(code)
                     continue
 
@@ -921,10 +943,16 @@ def pp_delivery_create(request):
                         pc = 0
 
                 cod_val = _get_return_label_cod(lb) if lb else Decimal("0.00")
-                status_text = code_status.get(code, "OK")
+                status_text = code_status.get(code, "Return code not found")
+                if not label_id and status_text == "OK":
+                    status_text = "No labels in this master"
+                source_code = next((raw for raw in ret_codes if (p := _ret_parts(raw)) and p[1:] == (master_id, label_id)), None)
+                if not source_code:
+                    source_code = next((raw for raw in ret_codes if (p := _ret_parts(raw)) and p[1] == master_id and not p[2]), code)
 
                 rows_return_found.append({
                     "code": code,
+                    "remove_code": source_code,
                     "created_at": getattr(rb, "created_at", None),
                     "shop": getattr(lb, "shop_name", "") if lb else "",
                     "address": getattr(lb, "ship_to_address", "") if lb else "",
@@ -946,8 +974,17 @@ def pp_delivery_create(request):
 
     return_batch_count = len(set(master_ids))
     total_count = shipment_delivery_count + return_batch_count
+    handover_shipments = sum(row["ok"] for row in rows_normal_found)
+    handover_returns = len(ready_return_bags)
+    review_issues = (len(rows_normal_notfound) + sum(not row["ok"] for row in rows_normal_found)
+                     + len(rows_return_notfound) + sum(not row["ok"] for row in rows_return_found))
 
     return render(request, "deliverpp/create.html", {
+        "handover_shipments": handover_shipments,
+        "handover_returns": handover_returns,
+        "handover_total": handover_shipments + handover_returns,
+        "handover_return_items": len(ready_return_items),
+        "review_issues": review_issues,
         "scan_value": scan_value,
         "total_count": total_count,
         "shipment_delivery_count": shipment_delivery_count,

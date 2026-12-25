@@ -16,7 +16,7 @@
     <div><small>{% ds_text "DS EXPRESS · LIVE SCAN" %}</small><h2 id="dsScanTitle">{% ds_text "Scanner station" %}</h2></div>
     <button type="button" id="dsScanClose" class="ds-dialog-close" aria-label="{% ds_text "Close scanner" %}">×</button>
   </div>
-  <p class="ds-dialog-description">{% ds_text "Keep this window open on the computer. Scan a barcode with an Enter suffix, or type a tracking number and press Send. Confirm from your phone using the same account and assignment page." %}</p>
+  <p class="ds-dialog-description">{% ds_text "Scan a barcode to add it immediately. Keep the scan field focused. Type a code and press Enter or Send. Confirm on your phone with the same account and assignment page." %}</p>
   <form id="dsScannerForm" data-no-loading>
     <label for="dsBarcodeInput">{% ds_text "Tracking / barcode" %}</label>
     <div class="ds-scan-input-row">
@@ -28,4 +28,4 @@
   <button id="dsScanRetry" type="button" class="ds-dialog-primary" hidden>{% ds_text "Retry pending scans" %}</button>
   <div id="dsScanPending" class="ds-scan-pending"></div>
 </dialog>
-<script defer src="{% static 'js/live_scan.js' %}?v=20261223"></script>
+<script defer src="{% static 'js/live_scan.js' %}?v=20261225v5"></script>

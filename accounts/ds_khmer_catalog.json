@@ -2746,5 +2746,21 @@
   "Stock Lack": "ស្តុកមិនគ្រប់",
   "Current = available + reserved. Available decreases when the order is prepared; delivery does not deduct it again.": "ស្តុកបច្ចុប្បន្ន = ស្តុកអាចប្រើបាន + ស្តុកបានកក់។ កាត់ស្តុកអាចប្រើបាននៅពេលត្រៀមអូឌ័រ ហើយមិនកាត់ម្តងទៀតនៅពេលដឹករួចទេ។",
   "Search by product name, SKU, shop or location, then select the exact item.": "ស្វែងរកតាមឈ្មោះទំនិញ SKU ហាង ឬទីតាំងស្តុក រួចជ្រើសទំនិញឱ្យត្រូវ។",
-  "Type product, SKU, shop or location…": "វាយឈ្មោះទំនិញ SKU ហាង ឬទីតាំង…"
+  "Type product, SKU, shop or location…": "វាយឈ្មោះទំនិញ SKU ហាង ឬទីតាំង…",
+  "Scan one barcode at a time. Each scan is added automatically and appears on the phone. Type a code and press Enter, or paste multiple lines and use Add Codes.": "ស្កេនលេខកូដម្តងមួយ។ លេខកូដនីមួយៗត្រូវបានបន្ថែមដោយស្វ័យប្រវត្តិ និងបង្ហាញលើទូរស័ព្ទ។ វាយលេខកូដ រួចចុច Enter ឬបិទភ្ជាប់ច្រើនបន្ទាត់ រួចចុចបន្ថែមលេខកូដ។",
+  "Scan a barcode to add it immediately. Keep the scan field focused. Type a code and press Enter or Send. Confirm on your phone with the same account and assignment page.": "ស្កេនលេខកូដដើម្បីបន្ថែមភ្លាមៗ។ រក្សាទីតាំងវាយនៅក្នុងប្រអប់ស្កេន។ វាយលេខកូដ រួចចុច Enter ឬផ្ញើ។ បញ្ជាក់លើទូរស័ព្ទដោយប្រើគណនី និងទំព័រដដែល។",
+  "Added to scan list:": "បានបន្ថែមទៅបញ្ជីស្កេន៖",
+  "Already in scan list:": "មានក្នុងបញ្ជីស្កេនរួចហើយ៖",
+  "Sending:": "កំពុងផ្ញើ៖",
+  "Wait for pending scans before confirming or clearing.": "សូមរង់ចាំការផ្ញើលេខកូដស្កេនសិន មុនបញ្ជាក់ ឬសម្អាតបញ្ជី។",
+  "Code is too long. Maximum 160 characters.": "លេខកូដវែងពេក។ អតិបរមា ១៦០ តួអក្សរ។",
+  "Add the code in the scan field before continuing.": "សូមបន្ថែមលេខកូដក្នុងប្រអប់ស្កេន មុននឹងបន្ត។",
+  "Return bags": "ថង់ទំនិញត្រឡប់",
+  "Shipments": "កញ្ចប់ដឹកជញ្ជូន",
+  "Total handover": "សរុបប្រគល់",
+  "orders inside return bags (not counted separately)": "កញ្ចប់ក្នុងថង់ត្រឡប់ (មិនរាប់បន្ថែម)",
+  "scans need review · not included in the handover total": "លេខកូដត្រូវពិនិត្យ · មិនរាប់ក្នុងចំនួនសរុបប្រគល់",
+  "Remove this source scan? A master scan may include multiple return bags.": "ដកលេខកូដស្កេននេះចេញ? លេខកូដមេអាចមានថង់ត្រឡប់ច្រើន។",
+  "Return code not found": "រកមិនឃើញលេខកូដត្រឡប់",
+  "No labels in this master": "មិនមានស្លាកក្នុងបាច់មេនេះទេ"
 }

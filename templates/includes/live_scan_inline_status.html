@@ -1,0 +1,5 @@
+{% load ds_language %}
+<p class="ds-inline-scan-hint" id="dsInlineScanHint">{% ds_text "Scan one barcode at a time. Each scan is added automatically and appears on the phone. Type a code and press Enter, or paste multiple lines and use Add Codes." %}</p>
+<div class="ds-scan-feedback ds-inline-scan-feedback" id="dsInlineScanFeedback" role="status" aria-live="polite">{% ds_text "Ready to scan" %}</div>
+<div id="dsInlineScanPending" class="ds-scan-pending" aria-live="polite"></div>
+<button id="dsInlineScanRetry" type="button" class="ds-dialog-primary" hidden>{% ds_text "Retry pending scans" %}</button>

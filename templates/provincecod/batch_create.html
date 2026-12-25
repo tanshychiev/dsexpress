@@ -66,22 +66,24 @@
       </form>
     </div>
 
-    <form method="post">
+    <form method="post" data-no-loading data-ds-inline-scan>
       {% csrf_token %}{% include "includes/live_scan_revision.html" %}
       <input type="hidden" name="action" value="scan_add">
 
-      <label class="province-label">{% ds_text "Scan tracking code" %}</label>
+      <label for="dsInlineBarcodeInput" class="province-label">{% ds_text "Scan tracking code" %}</label>
 
       <textarea
         name="scan_codes"
+        id="dsInlineBarcodeInput" rows="2"
+        autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-describedby="dsInlineScanHint"
         class="province-textarea"
-        autofocus
         placeholder="{% ds_text "Example: DS00001234 DS00001235 DS00001236" %}"
       ></textarea>
 
       <button class="province-btn province-btn-primary province-btn-full" type="submit">
         {% ds_text "+ Add Codes" %}
       </button>
+      {% include "includes/live_scan_inline_status.html" %}
     </form>
   </div>
 
@@ -129,29 +131,30 @@
       </div>
     </div>
 
+    {% include "includes/live_scan_review_controls.html" with review_key="cod" %}
     <div class="province-table-wrap">
-      <table data-live-table class="province-table">
+      <table data-live-table data-review-key="cod" class="province-table">
         <thead>
           <tr>
-            <th>N</th>
-            <th>{% ds_text "Tracking" %}</th>
-            <th>{% ds_text "Seller" %}</th>
-            <th>{% ds_text "Receiver Location" %}</th>
-            <th>{% ds_text "Customer" %}</th>
-            <th>{% ds_text "Phone" %}</th>
-            <th>COD</th>
-            <th>{% ds_text "Status" %}</th>
-            <th>{% ds_text "Action" %}</th>
+            <th data-review-cell="n">N</th>
+            <th data-review-cell="track">{% ds_text "Tracking" %}</th>
+            <th data-review-cell="shop">{% ds_text "Seller" %}</th>
+            <th data-review-cell="location">{% ds_text "Receiver Location" %}</th>
+            <th data-review-cell="extra">{% ds_text "Customer" %}</th>
+            <th data-review-cell="phone">{% ds_text "Phone" %}</th>
+            <th data-review-cell="cod">COD</th>
+            <th data-review-cell="status">{% ds_text "Status" %}</th>
+            <th data-review-cell="action">{% ds_text "Action" %}</th>
           </tr>
         </thead>
 
         <tbody>
           <!-- ERROR ROWS -->
           {% for r in rows_error %}
-            <tr class="row-error">
-              <td>{{ forloop.counter }}</td>
+            <tr data-review-row class="row-error">
+              <td data-review-cell="n">{{ forloop.counter }}</td>
 
-              <td>
+              <td data-review-cell="track">
                 <a href="{{ r.tracking_url }}" class="province-code error-code">
                   {{ r.tracking_no }}
                 </a>
@@ -160,17 +163,17 @@
                 {% endif %}
               </td>
 
-              <td>{{ r.seller_name }}</td>
-              <td class="text-left">{{ r.receiver_address }}</td>
-              <td>{{ r.receiver_name }}</td>
-              <td>{{ r.receiver_phone }}</td>
-              <td><strong>${{ r.cod|floatformat:2 }}</strong></td>
+              <td data-review-cell="shop">{{ r.seller_name }}</td>
+              <td data-review-cell="location" class="text-left">{{ r.receiver_address }}</td>
+              <td data-review-cell="extra">{{ r.receiver_name }}</td>
+              <td data-review-cell="phone">{{ r.receiver_phone }}</td>
+              <td data-review-cell="cod"><strong>${{ r.cod|floatformat:2 }}</strong></td>
 
-              <td>
+              <td data-review-cell="status">
                 <span class="province-badge bad">{% ds_text r.status %}</span>
               </td>
 
-              <td>
+              <td data-review-cell="action">
                 <form
                   method="post"
                   style="display:inline;"
@@ -188,26 +191,26 @@
           <!-- ALLOWED ROWS -->
           {% with offset=rows_error|length %}
             {% for r in rows_allowed %}
-              <tr>
-                <td>{{ forloop.counter|add:offset }}</td>
+              <tr data-review-row>
+                <td data-review-cell="n">{{ forloop.counter|add:offset }}</td>
 
-                <td>
+                <td data-review-cell="track">
                   <a href="{{ r.tracking_url }}" class="province-code">
                     {{ r.tracking_no }}
                   </a>
                 </td>
 
-                <td>{{ r.seller_name }}</td>
-                <td class="text-left">{{ r.receiver_address }}</td>
-                <td>{{ r.receiver_name }}</td>
-                <td>{{ r.receiver_phone }}</td>
-                <td><strong>${{ r.cod|floatformat:2 }}</strong></td>
+                <td data-review-cell="shop">{{ r.seller_name }}</td>
+                <td data-review-cell="location" class="text-left">{{ r.receiver_address }}</td>
+                <td data-review-cell="extra">{{ r.receiver_name }}</td>
+                <td data-review-cell="phone">{{ r.receiver_phone }}</td>
+                <td data-review-cell="cod"><strong>${{ r.cod|floatformat:2 }}</strong></td>
 
-                <td>
+                <td data-review-cell="status">
                   <span class="province-badge gray">{% ds_text r.status %}</span>
                 </td>
 
-                <td>
+                <td data-review-cell="action">
                   <input
                     type="checkbox"
                     class="province-check"

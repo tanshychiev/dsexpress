@@ -6,14 +6,15 @@
   const status = document.getElementById('dsLiveStatus');
   const dialog = document.getElementById('dsScanDialog');
   const input = document.getElementById('dsBarcodeInput');
-  const feedback = document.getElementById('dsScanFeedback');
-  const pending = document.getElementById('dsScanPending');
-  const retry = document.getElementById('dsScanRetry');
+  const feedbacks = ['dsScanFeedback','dsInlineScanFeedback'].map(id => document.getElementById(id)).filter(Boolean);
+  const pendings = ['dsScanPending','dsInlineScanPending'].map(id => document.getElementById(id)).filter(Boolean);
+  const retries = ['dsScanRetry','dsInlineScanRetry'].map(id => document.getElementById(id)).filter(Boolean);
+  const inline = document.getElementById('dsInlineBarcodeInput');
   const scanForm = document.querySelector('input[name="action"][value="scan_add"]')?.closest('form');
   const csrf = scanForm?.querySelector('[name="csrfmiddlewaretoken"]')?.value;
   const url = location.pathname;
   let revision = Number(panel.dataset.revision);
-  let polling = false, sending = false, failed = false;
+  let polling = false, refreshAgain = false, sending = false, failed = false;
   const queue = [];
 
   function connection(message, online) {
@@ -34,7 +35,46 @@
       });
     });
   }
+  const reviewModes = new Map();
+  function applyReviewModes() {
+    document.querySelectorAll('[data-review-key]').forEach(table => {
+      const key = table.dataset.reviewKey;
+      const mode = reviewModes.get(key) || {expanded:false, details:false};
+      const controls = document.querySelector('[data-review-controls="' + key + '"]');
+      if (!controls) return;
+      table.classList.toggle('ds-review-compact', !mode.details);
+      const rows = [...table.querySelectorAll('tbody tr[data-review-row]')];
+      const normalRows = rows.filter(row => !row.classList.contains('row-error'));
+      const hiddenCount = Math.max(0, normalRows.length - 5);
+      const older = new Set(normalRows.slice(0, hiddenCount));
+      for (const row of rows) {
+        // The latest five normal rows are visible by default. Errors and
+        // unknown-code rows are never hidden behind the expand button.
+        row.hidden = older.has(row) && !mode.expanded;
+      }
+      const expand = controls.querySelector('[data-review-expand]');
+      const details = controls.querySelector('[data-review-details]');
+      controls.hidden = !rows.length;
+      expand.hidden = hiddenCount === 0;
+      expand.textContent = mode.expanded ? t('See less') : t('See more') + ' (' + hiddenCount + ')';
+      expand.setAttribute('aria-expanded', String(mode.expanded));
+      details.hidden = !rows.length;
+      details.textContent = mode.details ? t('Hide details') : t('Show details');
+      details.setAttribute('aria-expanded', String(mode.details));
+    });
+  }
+  document.addEventListener('click', e => {
+    const button = e.target.closest?.('[data-review-expand], [data-review-details]');
+    if (!button) return;
+    const key = button.dataset.reviewExpand || button.dataset.reviewDetails;
+    const mode = reviewModes.get(key) || {expanded:false, details:false};
+    if (button.dataset.reviewExpand) mode.expanded = !mode.expanded;
+    else mode.details = !mode.details;
+    reviewModes.set(key, mode);
+    applyReviewModes();
+  });
   labelRows();
+  applyReviewModes();
   function refreshParts(doc) {
     const freshPanel = doc.getElementById('dsLivePanel');
     if (!freshPanel) throw Error('Session ended or page unavailable. Sign in again.');
@@ -56,9 +96,14 @@
     revision = newRevision;
     panel.dataset.revision = revision;
     document.querySelectorAll('input[name="live_scan_revision"]').forEach(el => el.value = revision);
+    applyReviewModes();
   }
-  async function poll() {
-    if (polling || document.hidden) return;
+  async function poll(urgent = false) {
+    if (document.hidden) return;
+    if (polling) {
+      if (urgent === true) refreshAgain = true;
+      return;
+    }
     polling = true;
     try {
       const res = await fetch(url + '?live_scan_state=1', {cache:'no-store', credentials:'same-origin', headers:{Accept:'application/json'}});
@@ -76,16 +121,30 @@
       connection('Live · synced to account', true);
     } catch (e) {
       connection('Not synced · reconnecting', false);
-    } finally { polling = false; }
+    } finally {
+      polling = false;
+      if (refreshAgain) {
+        refreshAgain = false;
+        poll();
+      }
+    }
   }
-  setInterval(poll, 1600);
+  setInterval(poll, 1200);
   document.addEventListener('visibilitychange', poll);
   window.addEventListener('focus', poll);
   poll();
 
+  function showFeedback(message, kind = '') {
+    for (const feedback of feedbacks) {
+      feedback.textContent = message;
+      feedback.classList.toggle('ds-scan-error', kind === 'error');
+      feedback.classList.toggle('ds-scan-duplicate', kind === 'duplicate');
+    }
+  }
   function updateQueue() {
-    pending.textContent = queue.length ? queue.length + ' ' + t('pending:') + ' ' + queue.slice(0, 4).join(', ') + (queue.length > 4 ? '…' : '') : '';
-    retry.hidden = !failed;
+    const text = queue.length ? queue.length + ' ' + t('pending:') + ' ' + queue.slice(0, 4).join(', ') + (queue.length > 4 ? '…' : '') : '';
+    pendings.forEach(node => node.textContent = text);
+    retries.forEach(button => button.hidden = !failed);
   }
   async function pump() {
     if (sending || failed || !queue.length) return;
@@ -94,44 +153,137 @@
       while(queue.length) {
         const code = queue[0];
         const body = new URLSearchParams({csrfmiddlewaretoken:csrf, action:'scan_add', scan_codes:code});
-        const res = await fetch(url, {
-          method:'POST', body, credentials:'same-origin', cache:'no-store',
-          headers:{'X-DS-Live-Scan':'1','X-Requested-With':'XMLHttpRequest','Accept':'application/json'}
-        });
-        if (!res.headers.get('content-type')?.includes('application/json')) throw Error('Sign in again before retrying.');
-        const result = await res.json();
-        if (!res.ok || !result.ok) throw Error(result.message || 'Scan could not be saved.');
+        if (!csrf) throw Error('Sign in again before retrying.');
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 15000);
+        let result;
+        try {
+          const res = await fetch(url, {
+            method:'POST', body, credentials:'same-origin', cache:'no-store', signal:controller.signal,
+            headers:{'X-DS-Live-Scan':'1','X-Requested-With':'XMLHttpRequest','Accept':'application/json'}
+          });
+          if (!res.headers.get('content-type')?.includes('application/json')) throw Error('Sign in again before retrying.');
+          result = await res.json();
+          if (!res.ok || !result.ok) throw Error(result.message || 'Scan could not be saved.');
+        } finally { clearTimeout(timeout); }
         queue.shift();
-        feedback.textContent = '✓ ' + t('Received:') + ' ' + code;
-        feedback.classList.remove('ds-scan-error');
+        if (result.added === 0) {
+          showFeedback('↻ ' + t('Already in scan list:') + ' ' + code, 'duplicate');
+        } else {
+          showFeedback('✓ ' + t('Added to scan list:') + ' ' + code);
+        }
         updateQueue();
-        poll();
+        // Acknowledged by the shared account draft, not just by this browser.
+        poll(true);
       }
     } catch(e) {
       failed = true;
-      feedback.textContent = t('Not sent.') + ' ' + t(e.message) + ' ' + t('Pending codes are kept here.');
-      feedback.classList.add('ds-scan-error');
+      showFeedback(t('Not sent.') + ' ' + t(e.message) + ' ' + t('Pending codes are kept here.'), 'error');
       updateQueue();
     } finally { sending = false; }
   }
+
+  function focusField(field) { field?.focus({preventScroll:true}); }
+  function bindScanner(field, form) {
+    if (!field || !form) return;
+    let timer, lastTime = 0, burst = 0, previous = field.value, shiftNewline = false;
+    const reset = () => { clearTimeout(timer); lastTime = 0; burst = 0; previous = field.value; };
+    function enqueue() {
+      reset();
+      const codes = field.value.split(/\r?\n/).map(code => code.trim()).filter(Boolean);
+      if (!codes.length) return;
+      if (codes.some(code => code.length > 160)) {
+        showFeedback(t('Code is too long. Maximum 160 characters.'), 'error');
+        return;
+      }
+      if (queue.length + codes.length > 200) {
+        showFeedback(t('Pending queue full. Retry before scanning more.'), 'error');
+        return;
+      }
+      queue.push(...codes);
+      field.value = '';
+      reset();
+      if (!failed && !sending) showFeedback(t('Sending:') + ' ' + codes[0]);
+      updateQueue();
+      focusField(field);
+      pump();
+    }
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      enqueue();
+    });
+    field.addEventListener('keydown', e => {
+      if (e.isComposing || e.keyCode === 229) return;
+      // Keyboard-wedge scanners normally end every code with Enter or Tab.
+      if (e.key === 'Enter' && e.shiftKey && field.tagName === 'TEXTAREA') {
+        shiftNewline = true;
+        clearTimeout(timer);
+        return;
+      }
+      if (e.key === 'Enter' || (e.key === 'Tab' && !e.shiftKey && field.value.trim())) {
+        e.preventDefault();
+        enqueue();
+      }
+    });
+    field.addEventListener('input', e => {
+      clearTimeout(timer);
+      if (e.isComposing) { reset(); return; }
+      const value = field.value;
+      if (value.endsWith('\n') && !shiftNewline &&
+          ['insertLineBreak','insertParagraph','insertText'].includes(e.inputType)) {
+        enqueue();
+        return;
+      }
+      shiftNewline = false;
+      const now = performance.now();
+      const appended = value.length === previous.length + 1 && value.startsWith(previous) &&
+        e.inputType === 'insertText';
+      burst = appended ? (now - lastTime <= 65 ? burst + 1 : 1) : 0;
+      lastTime = now;
+      previous = value;
+      // Fallback for fast scanners with NO suffix: only recognize complete DS
+      // tracking/return formats. Manual typing and paste retain Enter/Add Codes.
+      if (burst >= 5 && /^(?:DS\d{12,}|(?:RTS|RET)-\d+(?:-\d+)?)$/i.test(value)) {
+        timer = setTimeout(() => {
+          if (field.value === value) enqueue();
+        }, 200);
+      }
+    });
+    field.addEventListener('blur', reset);
+  }
+
+  bindScanner(inline, scanForm);
+  bindScanner(input, document.getElementById('dsScannerForm'));
   document.getElementById('dsLiveOpen').addEventListener('click', () => {
     dialog.showModal();
-    input.focus();
+    focusField(input);
   });
   document.getElementById('dsScanClose').addEventListener('click', () => dialog.close());
-  document.getElementById('dsScannerForm').addEventListener('submit', e => {
-    e.preventDefault();
-    const code = input.value.trim();
-    if (!code) return;
-    if (queue.length >= 200) { feedback.textContent = t('Pending queue full. Retry before scanning more.'); return; }
-    queue.push(code);
-    input.value = '';
-    updateQueue();
-    input.focus();
-    pump();
-  });
-  retry.addEventListener('click', () => { failed = false; updateQueue(); pump(); input.focus(); });
+  const desktop = matchMedia('(pointer:fine) and (hover:hover)').matches;
+  dialog.addEventListener('close', () => { if (desktop) focusField(inline); });
+  if (desktop && document.activeElement === document.body) focusField(inline);
+  retries.forEach(button => button.addEventListener('click', () => {
+    failed = false; updateQueue(); pump(); focusField(dialog.open ? input : inline);
+  }));
+  // Prevent this browser from finalizing or clearing while its own scans have
+  // not reached the shared draft. The server still checks the revision.
+  document.addEventListener('submit', e => {
+    const action = e.target.querySelector?.('input[name="action"]')?.value;
+    if (!['confirm_create','confirm_sent','scan_clear','remove_scan'].includes(action)) return;
+    if (queue.length) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      showFeedback(t('Wait for pending scans before confirming or clearing.'), 'error');
+      return;
+    }
+    if (inline?.value.trim() || input?.value.trim()) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      showFeedback(t('Add the code in the scan field before continuing.'), 'error');
+      focusField(dialog.open ? input : inline);
+    }
+  }, true);
   window.addEventListener('beforeunload', e => {
-    if (queue.length) { e.preventDefault(); e.returnValue = ''; }
+    if (queue.length || inline?.value.trim() || input?.value.trim()) { e.preventDefault(); e.returnValue = ''; }
   });
 })();

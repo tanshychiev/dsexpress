@@ -1,0 +1,12 @@
+{% load ds_language %}
+<div class="ds-handover">
+  <div class="ds-handover-equation" aria-label="{% ds_text "Total handover" %}">
+    <div class="ds-handover-box"><strong>{{ handover_shipments }}</strong><span>{% ds_text "Shipments" %}</span></div>
+    <span class="ds-handover-sign" aria-hidden="true">+</span>
+    <div class="ds-handover-box"><strong>{{ handover_returns }}</strong><span>{% ds_text "Return bags" %}</span></div>
+    <span class="ds-handover-sign" aria-hidden="true">=</span>
+    <div class="ds-handover-box ds-handover-result"><strong>{{ handover_total }}</strong><span>{% ds_text "Total handover" %}</span></div>
+  </div>
+  {% if handover_returns %}<p class="ds-handover-note">{{ handover_return_items }} {% ds_text "orders inside return bags (not counted separately)" %}</p>{% endif %}
+  {% if review_issues %}<p class="ds-handover-warning" role="status">{{ review_issues }} {% ds_text "scans need review · not included in the handover total" %}</p>{% endif %}
+</div>

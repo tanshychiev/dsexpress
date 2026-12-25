@@ -78,6 +78,7 @@ def live_scan(workflow):
                     if not locked.update(revision=F("revision") + 1):
                         return error("The scan list changed on another device. Review the latest list and try again.")
                     draft.refresh_from_db()
+                    before_count = sum(len(v) for v in draft.data.values() if isinstance(v, list))
                     request.live_scan_data = draft.data
                     request.live_scan_revision = draft.revision
                     request.live_scan_ajax = ajax
@@ -89,7 +90,8 @@ def live_scan(workflow):
                         raise ScanLimit
                     draft.save(update_fields=["data", "updated_at"])
                     if ajax:
-                        return response_json({"ok": True, "revision": draft.revision})
+                        return response_json({"ok": True, "revision": draft.revision,
+                                              "added": max(0, sum(len(v) for v in draft.data.values() if isinstance(v, list)) - before_count)})
                     add_never_cache_headers(response)
                     return response
             except ScanLimit:

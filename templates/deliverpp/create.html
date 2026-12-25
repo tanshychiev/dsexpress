@@ -18,22 +18,8 @@
       </p>
     </div>
 
-    <div class="pp-hero-stats">
-      <div class="pp-stat">
-        <span>{% ds_text "Total" %}</span>
-        <strong>{{ total_count }}</strong>
-      </div>
+    {% include "includes/live_scan_handover_totals.html" %}
 
-      <div class="pp-stat">
-        <span>{% ds_text "Shipment" %}</span>
-        <strong>{{ shipment_delivery_count }}</strong>
-      </div>
-
-      <div class="pp-stat">
-        <span>{% ds_text "Return" %}</span>
-        <strong>{{ return_batch_count }}</strong>
-      </div>
-    </div>
   </div>
 
   {% include "includes/live_scan_panel.html" %}
@@ -55,14 +41,16 @@
       </form>
     </div>
 
-    <form method="post">
+    <form method="post" data-no-loading data-ds-inline-scan>
       {% csrf_token %}{% include "includes/live_scan_revision.html" %}
       <input type="hidden" name="action" value="scan_add">
 
-      <label class="pp-label">{% ds_text "Scan tracking OR return code" %}</label>
+      <label for="dsInlineBarcodeInput" class="pp-label">{% ds_text "Scan tracking OR return code" %}</label>
 
       <textarea
         name="scan_codes"
+        id="dsInlineBarcodeInput" rows="2"
+        autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" aria-describedby="dsInlineScanHint"
         class="pp-textarea"
         placeholder="{% ds_text "Example: DS00001234 RTS-17 RTS-17-58" %}"
       ></textarea>
@@ -70,108 +58,8 @@
       <button class="pp-btn pp-btn-primary pp-btn-full" type="submit">
         {% ds_text "+ Add Codes" %}
       </button>
+      {% include "includes/live_scan_inline_status.html" %}
     </form>
-  </div>
-
-  <!-- RETURN PREVIEW -->
-  <div class="pp-card" data-live-part="returns">
-    <div class="pp-section-head">
-      <div>
-        <h3>{% ds_text "Return Batch Preview" %}</h3>
-        <p>{% ds_text "All scanned return batch codes will show here." %}</p>
-      </div>
-
-      <div class="pp-mini-badge blue">
-        {{ return_batch_count }} {% ds_text "Return" %}{{ return_batch_count|pluralize }}
-      </div>
-    </div>
-
-    <div class="pp-table-wrap">
-      <table data-live-table class="pp-table pp-return-table">
-        <thead>
-          <tr>
-            <th>N</th>
-            <th>{% ds_text "Return Code" %}</th>
-            <th>{% ds_text "Create Date" %}</th>
-            <th>{% ds_text "Seller" %}</th>
-            <th>{% ds_text "Location" %}</th>
-            <th>{% ds_text "Phone" %}</th>
-            <th>{% ds_text "Total PC" %}</th>
-            <th>COD</th>
-            <th>{% ds_text "Status" %}</th>
-            <th>{% ds_text "Action" %}</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          {% for r in rows_return_found %}
-            <tr{% if not r.ok %} class="row-error"{% endif %}>
-              <td>{{ forloop.counter }}</td>
-
-              <td>
-                <span class="pp-code blue">{{ r.code }}</span>
-              </td>
-
-              <td>
-                {% if r.created_at %}
-                  {{ r.created_at|date:"Y-m-d H:i" }}
-                {% else %}
-                  -
-                {% endif %}
-              </td>
-
-              <td>{{ r.shop|default:"-" }}</td>
-              <td class="text-left">{{ r.address|default:"-" }}</td>
-              <td>{{ r.phone|default:"-" }}</td>
-              <td><strong>{{ r.total_pc }}</strong></td>
-              <td><strong>{{ r.cod }}</strong></td>
-
-              <td>
-                {% if r.ok %}
-                  <span class="pp-badge ok">{% ds_text "OK" %}</span>
-                {% else %}
-                  <span class="pp-badge bad">{% ds_text "NOT ALLOWED" %}</span>
-                  <div class="pp-reason">{{ r.why }}</div>
-                {% endif %}
-              </td>
-
-              <td>
-                <form method="post" onsubmit="return confirm((window.dsUI||((v)=>v))('Remove this code?'));">
-                  {% csrf_token %}{% include "includes/live_scan_revision.html" %}
-                  <input type="hidden" name="action" value="remove_scan">
-                  <input type="hidden" name="code" value="{{ r.code }}">
-                  <button class="pp-trash" type="submit" title="{% ds_text "Remove" %}">🗑</button>
-                </form>
-              </td>
-            </tr>
-          {% empty %}
-            <tr>
-              <td colspan="10">
-                <div class="pp-empty">
-                  <div class="pp-empty-icon">↩</div>
-                  <strong>{% ds_text "No return codes." %}</strong>
-                  <span>{% ds_text "Scan return batch code to preview here." %}</span>
-                </div>
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-
-    {% if rows_return_notfound %}
-      <div class="pp-alert">
-        <strong>{% ds_text "Return not found:" %}</strong>
-        {% for code in rows_return_notfound %}
-          <form method="post" class="ds-unknown-code">
-            {% csrf_token %}{% include "includes/live_scan_revision.html" %}
-            <input type="hidden" name="action" value="remove_scan">
-            <input type="hidden" name="code" value="{{ code }}">
-            <span>{{ code }}</span><button type="submit" aria-label="Remove {{ code }}">×</button>
-          </form>
-        {% endfor %}
-      </div>
-    {% endif %}
   </div>
 
   <!-- PP DELIVERY PREVIEW -->
@@ -183,39 +71,40 @@
       </div>
 
       <div class="pp-mini-badge green">
-        {{ shipment_delivery_count }} {% ds_text "Shipment" %}{{ shipment_delivery_count|pluralize }}
+        {{ handover_shipments }} {% ds_text "Shipments" %}
       </div>
     </div>
 
+    {% include "includes/live_scan_review_controls.html" with review_key="shipments" %}
     <div class="pp-table-wrap">
-      <table data-live-table class="pp-table pp-delivery-table">
+      <table data-live-table data-review-key="shipments" class="pp-table pp-delivery-table">
         <thead>
           <tr>
-            <th>N</th>
-            <th>{% ds_text "Tracking" %}</th>
-            <th>{% ds_text "Shop" %}</th>
-            <th>{% ds_text "Code" %}</th>
-            <th>{% ds_text "Location" %}</th>
-            <th>{% ds_text "Receiver" %}</th>
-            <th>{% ds_text "Phone" %}</th>
-            <th>{% ds_text "Price" %}</th>
-            <th>COD</th>
-            <th>{% ds_text "Status" %}</th>
-            <th>{% ds_text "Action" %}</th>
+            <th data-review-cell="n">N</th>
+            <th data-review-cell="track">{% ds_text "Tracking" %}</th>
+            <th data-review-cell="shop">{% ds_text "Shop" %}</th>
+            <th data-review-cell="extra">{% ds_text "Code" %}</th>
+            <th data-review-cell="location">{% ds_text "Location" %}</th>
+            <th data-review-cell="extra">{% ds_text "Receiver" %}</th>
+            <th data-review-cell="phone">{% ds_text "Phone" %}</th>
+            <th data-review-cell="extra">{% ds_text "Price" %}</th>
+            <th data-review-cell="cod">COD</th>
+            <th data-review-cell="status">{% ds_text "Status" %}</th>
+            <th data-review-cell="action">{% ds_text "Action" %}</th>
           </tr>
         </thead>
 
         <tbody>
           {% for row in rows_normal_found %}
             {% with o=row.order %}
-              <tr{% if not row.ok %} class="row-error"{% endif %}>
-                <td>{{ forloop.counter }}</td>
+              <tr data-review-row{% if not row.ok %} class="row-error"{% endif %}>
+                <td data-review-cell="n">{{ forloop.counter }}</td>
 
-                <td>
+                <td data-review-cell="track">
                   <span class="pp-code green">{{ o.tracking_no }}</span>
                 </td>
 
-                <td>
+                <td data-review-cell="shop">
                   {% if o.seller %}
                     {{ o.seller.name }}
                   {% else %}
@@ -223,14 +112,14 @@
                   {% endif %}
                 </td>
 
-                <td>{{ o.seller_code|default:"-" }}</td>
-                <td class="text-left">{% firstof o.receiver_address "-" %}</td>
-                <td>{% firstof o.receiver_name "-" %}</td>
-                <td>{% firstof o.receiver_phone "-" %}</td>
-                <td>{{ o.price|default:"-" }}</td>
-                <td><strong>{{ o.cod|default:"0" }}</strong></td>
+                <td data-review-cell="extra">{{ o.seller_code|default:"-" }}</td>
+                <td data-review-cell="location" class="text-left">{% firstof o.receiver_address "-" %}</td>
+                <td data-review-cell="extra">{% firstof o.receiver_name "-" %}</td>
+                <td data-review-cell="phone">{% firstof o.receiver_phone "-" %}</td>
+                <td data-review-cell="extra">{{ o.price|default:"-" }}</td>
+                <td data-review-cell="cod"><strong>{{ o.cod|default:"0" }}</strong></td>
 
-                <td>
+                <td data-review-cell="status">
                   {% if row.ok %}
                     <span class="pp-badge ok">{% ds_text o.status %}</span>
                   {% else %}
@@ -239,7 +128,7 @@
                   {% endif %}
                 </td>
 
-                <td>
+                <td data-review-cell="action">
                   <form method="post" onsubmit="return confirm((window.dsUI||((v)=>v))('Remove this code?'));">
                     {% csrf_token %}{% include "includes/live_scan_revision.html" %}
                     <input type="hidden" name="action" value="remove_scan">
@@ -279,6 +168,108 @@
     {% endif %}
   </div>
 
+  <!-- RETURN PREVIEW -->
+  <div class="pp-card" data-live-part="returns">
+    <div class="pp-section-head">
+      <div>
+        <h3>{% ds_text "Return Batch Preview" %}</h3>
+        <p>{% ds_text "All scanned return batch codes will show here." %}</p>
+      </div>
+
+      <div class="pp-mini-badge blue">
+        {{ handover_returns }} {% ds_text "Return bags" %}
+      </div>
+    </div>
+
+    {% include "includes/live_scan_review_controls.html" with review_key="returns" %}
+    <div class="pp-table-wrap">
+      <table data-live-table data-review-key="returns" class="pp-table pp-return-table">
+        <thead>
+          <tr>
+            <th data-review-cell="n">N</th>
+            <th data-review-cell="track">{% ds_text "Return Code" %}</th>
+            <th data-review-cell="extra">{% ds_text "Create Date" %}</th>
+            <th data-review-cell="shop">{% ds_text "Seller" %}</th>
+            <th data-review-cell="location">{% ds_text "Location" %}</th>
+            <th data-review-cell="phone">{% ds_text "Phone" %}</th>
+            <th data-review-cell="pc">{% ds_text "Total PC" %}</th>
+            <th data-review-cell="cod">COD</th>
+            <th data-review-cell="status">{% ds_text "Status" %}</th>
+            <th data-review-cell="action">{% ds_text "Action" %}</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {% for r in rows_return_found %}
+            <tr data-review-row{% if not r.ok %} class="row-error"{% endif %}>
+              <td data-review-cell="n">{{ forloop.counter }}</td>
+
+              <td data-review-cell="track">
+                <span class="pp-code blue">{{ r.code }}</span>
+              </td>
+
+              <td data-review-cell="extra">
+                {% if r.created_at %}
+                  {{ r.created_at|date:"Y-m-d H:i" }}
+                {% else %}
+                  -
+                {% endif %}
+              </td>
+
+              <td data-review-cell="shop">{{ r.shop|default:"-" }}</td>
+              <td data-review-cell="location" class="text-left">{{ r.address|default:"-" }}</td>
+              <td data-review-cell="phone">{{ r.phone|default:"-" }}</td>
+              <td data-review-cell="pc"><strong>{{ r.total_pc }}</strong></td>
+              <td data-review-cell="cod"><strong>{{ r.cod }}</strong></td>
+
+              <td data-review-cell="status">
+                {% if r.ok %}
+                  <span class="pp-badge ok">{% ds_text "OK" %}</span>
+                {% else %}
+                  <span class="pp-badge bad">{% ds_text "NOT ALLOWED" %}</span>
+                  <div class="pp-reason">{{ r.why }}</div>
+                {% endif %}
+              </td>
+
+              <td data-review-cell="action">
+                <form method="post" onsubmit="return confirm((window.dsUI||((v)=>v))('Remove this source scan? A master scan may include multiple return bags.'));">
+                  {% csrf_token %}{% include "includes/live_scan_revision.html" %}
+                  <input type="hidden" name="action" value="remove_scan">
+                  <input type="hidden" name="code" value="{{ r.remove_code }}">
+                  <button class="pp-trash" type="submit" title="{% ds_text "Remove" %}">🗑</button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="10">
+                <div class="pp-empty">
+                  <div class="pp-empty-icon">↩</div>
+                  <strong>{% ds_text "No return codes." %}</strong>
+                  <span>{% ds_text "Scan return batch code to preview here." %}</span>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    {% if rows_return_notfound %}
+      <div class="pp-alert">
+        <strong>{% ds_text "Return not found:" %}</strong>
+        {% for code in rows_return_notfound %}
+          <form method="post" class="ds-unknown-code">
+            {% csrf_token %}{% include "includes/live_scan_revision.html" %}
+            <input type="hidden" name="action" value="remove_scan">
+            <input type="hidden" name="code" value="{{ code }}">
+            <span>{{ code }}</span><button type="submit" aria-label="Remove {{ code }}">×</button>
+          </form>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+
   <!-- SAVE -->
   <div class="pp-card pp-save-card">
     <div class="pp-section-head">
@@ -288,6 +279,9 @@
       </div>
     </div>
 
+    <div class="ds-review-confirm-totals" data-live-part="handover-confirm">
+      {% include "includes/live_scan_handover_totals.html" %}
+    </div>
     <form method="post" class="pp-save-form">
       {% csrf_token %}{% include "includes/live_scan_revision.html" %}
       <input type="hidden" name="action" value="confirm_create">

@@ -107,3 +107,65 @@
   .ds-mobile-table-scroll {overflow:visible!important}
 }
 body.print-mode .ds-quick-open,body.print-mode .ds-live-panel {display:none!important}
+
+/* V5: shared feedback on the ordinary scan field and scanner station. */
+.ds-inline-scan-hint {font-size:13px;line-height:1.6;color:#53665b;margin:10px 0 5px}
+.ds-inline-scan-feedback {margin:8px 0 4px}
+.ds-scan-duplicate {background:#fff7df;color:#825300}
+.ds-scan-error {background:#fff0f0;color:#a11f2b}
+#dsInlineScanRetry {margin-top:8px;min-height:42px}
+
+/* Compact account-assignment review: one logical row per shipment/bag. */
+.ds-handover{min-width:0;flex:1;max-width:660px;position:relative;z-index:1}
+.ds-handover-equation{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr) 18px minmax(0,1fr);gap:5px;align-items:center;width:100%}
+.ds-handover-box{border-radius:13px;padding:12px 5px;background:#ffffff22;border:1px solid #ffffff35;text-align:center;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.ds-handover-box strong{font-size:clamp(29px,5vw,46px);line-height:1;font-weight:900;font-variant-numeric:tabular-nums}
+.ds-handover-box span{font-size:11px;font-weight:750;line-height:1.35;overflow-wrap:anywhere}
+.ds-handover-sign{font-size:20px;font-weight:800;text-align:center}
+.ds-handover-result{background:#fff;color:#075b35;border-color:#fff}
+.ds-handover-note,.ds-handover-warning{font-size:12px!important;line-height:1.5!important;margin:7px 0 0!important}
+.ds-handover-warning{background:#fff1e1;color:#8f2d09;padding:7px 9px;border-radius:8px;font-weight:750}
+.ds-review-confirm-totals{margin:0 0 14px;background:#edf8f1;color:#0b6139;border:1px solid #c2e1cd;border-radius:14px;padding:11px}
+.ds-review-confirm-totals .ds-handover{max-width:none}
+.ds-review-confirm-totals .ds-handover-box{background:white;border-color:#cce6d5}
+.ds-review-confirm-totals .ds-handover-result{background:#087643;color:white;border-color:#087643}
+.ds-review-controls{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:7px;margin:4px 0 9px}
+.ds-review-controls button{background:#f0f7f3;color:#075d37;border:1px solid #d0e8d9;border-radius:9px;font-size:12px;font-weight:750;min-height:38px;padding:7px 12px;cursor:pointer}
+[data-review-key].ds-review-compact [data-review-cell="extra"]{display:none!important}
+[data-review-key] tr[data-review-row][hidden]{display:none!important}
+.province-hero-stats .province-stat strong,.province-summary-item strong{font-size:30px!important;font-variant-numeric:tabular-nums}
+@media screen and (max-width:768px){
+ .pp-hero .ds-handover{flex-basis:100%;max-width:none}
+ .ds-handover-equation{grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr) 14px minmax(0,1fr);gap:3px}
+ .ds-handover-box{padding:9px 4px;min-height:68px}
+ .ds-handover-box strong{font-size:34px}
+ .ds-handover-box span{font-size:11px}
+ [data-review-key].ds-review-compact tbody{gap:0!important}
+ [data-review-key].ds-review-compact tbody tr[data-review-row]{display:grid!important;grid-template-columns:16px minmax(0,1fr) minmax(0,1.04fr) minmax(66px,.83fr) 36px;grid-template-areas:"n track track cod action" "n shop location phone action";gap:4px 5px!important;align-items:start;padding:9px 3px!important;border:0!important;border-bottom:1px solid #dbe8df!important;border-radius:0!important;margin:0!important}
+ [data-review-key].ds-review-compact tbody tr[data-review-row].row-error{grid-template-areas:"n track track cod action" "n shop location phone action" ". status status status action";background:#fff3f3!important}
+ [data-review-key="returns"].ds-review-compact tbody tr[data-review-row]{grid-template-areas:"n track track cod action" "n shop location phone action" ". pc pc status action"}
+ [data-review-key="returns"].ds-review-compact tbody tr[data-review-row].row-error{grid-template-areas:"n track track cod action" "n shop location phone action" ". pc pc pc action" ". status status status action"}
+ [data-review-key].ds-review-compact tbody tr[data-review-row][hidden]{display:none!important}
+ [data-review-key].ds-review-compact tr[data-review-row] td[data-review-cell]{display:block!important;padding:0!important;gap:0;border:none!important;font-size:12px!important;text-align:left!important;line-height:1.45;word-break:normal;overflow-wrap:anywhere;min-width:0}
+ [data-review-key].ds-review-compact tr[data-review-row] td[data-review-cell]:before{content:none!important;display:none!important}
+ [data-review-key].ds-review-compact tr[data-review-row] td[data-review-cell="extra"]{display:none!important}
+ [data-review-key].ds-review-compact td[data-review-cell="n"]{grid-area:n;font-size:11px!important;color:#637568;display:block!important}
+ [data-review-key].ds-review-compact td[data-review-cell="track"]{grid-area:track;font-weight:800;align-self:center}
+ [data-review-key].ds-review-compact td[data-review-cell="track"] .pp-code,[data-review-key].ds-review-compact td[data-review-cell="track"] .province-code{white-space:normal;font-size:12px!important;padding:2px 4px!important}
+ [data-review-key].ds-review-compact td[data-review-cell="shop"]{grid-area:shop;font-weight:700;color:#234e36}
+ [data-review-key].ds-review-compact td[data-review-cell="location"]{grid-area:location;color:#36483c}
+ [data-review-key].ds-review-compact td[data-review-cell="phone"]{grid-area:phone;color:#244a35;font-variant-numeric:tabular-nums}
+ [data-review-key].ds-review-compact td[data-review-cell="cod"]{grid-area:cod;font-size:13px!important;font-weight:800;color:#075d37;align-self:center}
+ [data-review-key].ds-review-compact td[data-review-cell="cod"]:before{content:"COD "!important;display:inline!important;font-size:10px;color:#596b5b}
+ [data-review-key].ds-review-compact td[data-review-cell="status"]{grid-area:status}
+ [data-review-key].ds-review-compact tr:not(.row-error) td[data-review-cell="status"]{display:none!important}
+ [data-review-key].ds-review-compact td[data-review-cell="pc"]{grid-area:pc;color:#415c4b}
+ [data-review-key].ds-review-compact td[data-review-cell="pc"]:before{content:attr(data-label) " "!important;display:inline!important;font-size:11px}
+ [data-review-key].ds-review-compact td[data-review-cell="action"]{grid-area:action;align-self:center;text-align:center!important}
+ [data-review-key].ds-review-compact td[data-review-cell="action"] .pp-trash,[data-review-key].ds-review-compact td[data-review-cell="action"] .province-trash{width:36px!important;min-width:36px!important;height:40px!important;min-height:40px!important;padding:0!important}
+ body:has(#dsLivePanel) .ds-quick-open{min-height:42px;padding:0 11px!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;right:8px;max-width:48px;overflow:hidden;white-space:nowrap}
+ body:has(#dsLivePanel) .ds-quick-open .ds-plus{min-width:24px}
+}
+
+#dsInlineBarcodeInput{min-height:52px!important;height:58px;margin-bottom:5px!important;font-size:16px!important}
+@media screen and (max-width:768px){body:has(#dsLivePanel) .ds-quick-open{font-size:0;gap:0;justify-content:center;width:46px;height:46px}body:has(#dsLivePanel) .ds-quick-open .ds-plus{font-size:28px}}

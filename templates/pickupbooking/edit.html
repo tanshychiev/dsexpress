@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% load ds_language %}
 
-{% block title %}Edit Pickup / Booking | DS Express{% endblock %}
-{% block page_title %}Edit Pickup / Booking{% endblock %}
-{% block page_subtitle %}Adjust method, COD, fees and reason with audit history{% endblock %}
+{% block title %}{% ds_text "Edit Pickup / Booking | DS Express" %}{% endblock %}
+{% block page_title %}{% ds_text "Edit Pickup / Booking" %}{% endblock %}
+{% block page_subtitle %}{% ds_text "Adjust method, COD, fees and reason with audit history" %}{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -471,8 +472,8 @@
 <div class="pbe-page">
 
   <div class="pbe-tabs">
-    <a class="pbe-tab" href="{% url 'pickupbooking:home' %}">Pickup / Booking</a>
-    <a class="pbe-tab active" href="{% url 'pickupbooking:history' %}">History</a>
+    <a class="pbe-tab" href="{% url 'pickupbooking:home' %}">{% ds_text "Pickup / Booking" %}</a>
+    <a class="pbe-tab active" href="{% url 'pickupbooking:history' %}">{% ds_text "History" %}</a>
   </div>
 
   <section class="pbe-card">
@@ -485,29 +486,29 @@
       </div>
 
       <div class="pbe-complete">
-        Completed {{ booking.completed_at|date:"d M Y H:i" }}
+        {% ds_text "Completed" %} {{ booking.completed_at|date:"d M Y H:i" }}
       </div>
     </div>
 
     <div class="pbe-body">
       <div class="pbe-info-grid">
         <div class="pbe-info">
-          <b>Receiver</b>
+          <b>{% ds_text "Receiver" %}</b>
           <span>{{ booking.order.receiver_name|default:"-" }}</span>
         </div>
 
         <div class="pbe-info">
-          <b>Phone</b>
+          <b>{% ds_text "Phone" %}</b>
           <span>{{ booking.order.receiver_phone|default:"-" }}</span>
         </div>
 
         <div class="pbe-info">
-          <b>Seller Order Code</b>
+          <b>{% ds_text "Seller Order Code" %}</b>
           <span>{{ booking.order.seller_order_code|default:"-" }}</span>
         </div>
 
         <div class="pbe-info">
-          <b>Completed By</b>
+          <b>{% ds_text "Completed By" %}</b>
           <span>{{ booking.completed_by.username|default:"-" }}</span>
         </div>
       </div>
@@ -515,11 +516,11 @@
       <form method="post" autocomplete="off">
         {% csrf_token %}
 
-        <h3 class="pbe-section-title">Edit Pickup / Booking Details</h3>
+        <h3 class="pbe-section-title">{% ds_text "Edit Pickup / Booking Details" %}</h3>
 
         <div class="pbe-form-grid">
           <div class="pbe-field">
-            <label>Pickup Method</label>
+            <label>{% ds_text "Pickup Method" %}</label>
             <select class="pbe-select" name="method" required>
               {% for value,label in method_choices %}
                 <option value="{{ value }}" {% if booking.method == value %}selected{% endif %}>
@@ -546,7 +547,7 @@
           </div>
 
           <div class="pbe-field">
-            <label>Delivery Fee</label>
+            <label>{% ds_text "Delivery Fee" %}</label>
             <div class="pbe-money">
               <span>$</span>
               <input
@@ -562,7 +563,7 @@
           </div>
 
           <div class="pbe-field">
-            <label>Additional Fee</label>
+            <label>{% ds_text "Additional Fee" %}</label>
             <div class="pbe-money">
               <span>$</span>
               <input
@@ -579,7 +580,7 @@
         </div>
 
         <div class="pbe-summary">
-          <span>Current Total Fee</span>
+          <span>{% ds_text "Current Total Fee" %}</span>
           <strong>
             ${{ booking.delivery_fee|add:booking.additional_fee|floatformat:2 }}
           </strong>
@@ -588,17 +589,17 @@
         <div class="pbe-divider"></div>
 
         <div class="pbe-field">
-          <label>Reason / Note</label>
+          <label>{% ds_text "Reason / Note" %}</label>
           <textarea
             class="pbe-textarea"
             name="reason"
-            placeholder="Optional reason or note"
+            placeholder="{% ds_text "Optional reason or note" %}"
           >{{ booking.reason|default:"" }}</textarea>
         </div>
 
         <div class="pbe-actions">
           <a class="pbe-btn pbe-btn-ghost" href="{% url 'pickupbooking:history' %}">
-            Cancel
+            {% ds_text "Cancel" %}
           </a>
 
           <button
@@ -606,7 +607,7 @@
             type="submit"
             onclick="return confirm('Save these Pickup / Booking changes?');"
           >
-            Save Changes
+            {% ds_text "Save Changes" %}
           </button>
         </div>
       </form>
@@ -615,19 +616,19 @@
 
   <section class="pbe-card">
     <div class="pbe-card-head">
-      <h3>Audit Log</h3>
-      <p>Every change to method, COD, fees and reason is recorded here.</p>
+      <h3>{% ds_text "Audit Log" %}</h3>
+      <p>{% ds_text "Every change to method, COD, fees and reason is recorded here." %}</p>
     </div>
 
     <div class="pbe-audit-wrap">
       <table class="pbe-audit">
         <thead>
           <tr>
-            <th>Time</th>
-            <th>User</th>
-            <th>Action</th>
-            <th>Old</th>
-            <th>New</th>
+            <th>{% ds_text "Time" %}</th>
+            <th>{% ds_text "User" %}</th>
+            <th>{% ds_text "Action" %}</th>
+            <th>{% ds_text "Old" %}</th>
+            <th>{% ds_text "New" %}</th>
           </tr>
         </thead>
 
@@ -642,7 +643,7 @@
             </tr>
           {% empty %}
             <tr>
-              <td colspan="5" class="pbe-audit-empty">No audit records yet.</td>
+              <td colspan="5" class="pbe-audit-empty">{% ds_text "No audit records yet." %}</td>
             </tr>
           {% endfor %}
         </tbody>

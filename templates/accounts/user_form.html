@@ -1,11 +1,12 @@
 {% extends "base.html" %}
+{% load ds_language %}
 
 {% block page_title %}
-  {% if mode == "edit" %}Edit User{% else %}Create User{% endif %}
+  {% if mode == "edit" %}{% ds_text "Edit User" %}{% else %}{% ds_text "Create User" %}{% endif %}
 
 {% endblock %}
 
-{% block page_subtitle %}User account + role{% endblock %}
+{% block page_subtitle %}{% ds_text "User account + role" %}{% endblock %}
 
 {% block content %}
 <style>
@@ -114,10 +115,10 @@
 
     {% if form.non_field_errors %}
       <div class="errbox">
-        <div>Please fix:</div>
+        <div>{% ds_text "Please fix:" %}</div>
         <ul class="errlist">
           {% for e in form.non_field_errors %}
-            <li>{{ e }}</li>
+            <li>{% ds_text e %}</li>
           {% endfor %}
         </ul>
       </div>
@@ -126,11 +127,11 @@
     <div class="form-head">
       <div>
         <h2 class="form-title">
-          {% if mode == "edit" %}Edit User{% else %}Create User{% endif %}
+          {% if mode == "edit" %}{% ds_text "Edit User" %}{% else %}{% ds_text "Create User" %}{% endif %}
         </h2>
-        <div class="muted">User account + role</div>
+        <div class="muted">{% ds_text "User account + role" %}</div>
       </div>
-      <a class="btnx" href="{% url 'user_list' %}">Back</a>
+      <a class="btnx" href="{% url 'user_list' %}">{% ds_text "Back" %}</a>
     </div>
 
     <div style="height:16px;"></div>
@@ -140,78 +141,78 @@
 
       <div class="grid">
         <div>
-          <label for="{{ form.username.id_for_label }}">Username</label>
+          <label for="{{ form.username.id_for_label }}">{% ds_text "Username" %}</label>
           {{ form.username }}
           {% if form.username.errors %}
             <ul class="errlist">
               {% for e in form.username.errors %}
-                <li>{{ e }}</li>
+                <li>{% ds_text e %}</li>
               {% endfor %}
             </ul>
           {% endif %}
         </div>
 
         <div>
-          <label for="{{ form.email.id_for_label }}">Email</label>
+          <label for="{{ form.email.id_for_label }}">{% ds_text "Email" %}</label>
           {{ form.email }}
           {% if form.email.errors %}
             <ul class="errlist">
               {% for e in form.email.errors %}
-                <li>{{ e }}</li>
+                <li>{% ds_text e %}</li>
               {% endfor %}
             </ul>
           {% endif %}
         </div>
 
         <div>
-          <label for="{{ form.first_name.id_for_label }}">First name</label>
+          <label for="{{ form.first_name.id_for_label }}">{% ds_text "First name" %}</label>
           {{ form.first_name }}
           {% if form.first_name.errors %}
             <ul class="errlist">
               {% for e in form.first_name.errors %}
-                <li>{{ e }}</li>
+                <li>{% ds_text e %}</li>
               {% endfor %}
             </ul>
           {% endif %}
         </div>
 
         <div>
-          <label for="{{ form.last_name.id_for_label }}">Last name</label>
+          <label for="{{ form.last_name.id_for_label }}">{% ds_text "Last name" %}</label>
           {{ form.last_name }}
           {% if form.last_name.errors %}
             <ul class="errlist">
               {% for e in form.last_name.errors %}
-                <li>{{ e }}</li>
+                <li>{% ds_text e %}</li>
               {% endfor %}
             </ul>
           {% endif %}
         </div>
 
         <div>
-          <label for="{{ form.account_type.id_for_label }}">Account Type</label>
-          {{ form.account_type }}
+          <label for="{{ form.account_type.id_for_label }}">{% ds_text "Account Type" %}</label>
+          {% ds_widget form.account_type %}
           <div class="hint" style="margin-top:6px;">
-            Choose Staff, Seller, or Shipper.
+            {% ds_text "Choose Staff, Seller, or Shipper." %}
           </div>
           {% if form.account_type.errors %}
             <ul class="errlist">
               {% for e in form.account_type.errors %}
-                <li>{{ e }}</li>
+                <li>{% ds_text e %}</li>
               {% endfor %}
             </ul>
           {% endif %}
         </div>
 
         <div id="statusWrap">
-          <label>Status</label>
+          <label>{% ds_text "Status" %}</label>
           <div class="check">
-            {{ form.is_active }}
-            <div style="font-weight:900;">Active</div>
+            {% ds_widget form.is_active %}
+            <div style="font-weight:900;">{% ds_text "Active" %}</div>
           </div>
           {% if form.is_active.errors %}
             <ul class="errlist">
               {% for e in form.is_active.errors %}
-                <li>{{ e }}</li>
+                <li>{% ds_text e %}</li>
               {% endfor %}
             </ul>
           {% endif %}
@@ -220,38 +221,38 @@
 
           <div class="row">
             {% if mode == "edit" %}
-              <a class="btnx btnx-sm" href="{% url 'user_change_password' form.instance.pk %}">Change Password</a>
+              <a class="btnx btnx-sm" href="{% url 'user_change_password' form.instance.pk %}">{% ds_text "Change Password" %}</a>
             {% else %}
-              <div class="hint">Password will be asked below for new user</div>
+              <div class="hint">{% ds_text "Password will be asked below for new user" %}</div>
             {% endif %}
           </div>
         </div>
 
         <div id="sellerWrap">
-          <label for="{{ form.seller.id_for_label }}">Seller</label>
-          {{ form.seller }}
+          <label for="{{ form.seller.id_for_label }}">{% ds_text "Seller" %}</label>
+          {% ds_widget form.seller %}
           <div class="hint" style="margin-top:6px;">
-            Required when account type is Seller.
+            {% ds_text "Required when account type is Seller." %}
           </div>
           {% if form.seller.errors %}
             <ul class="errlist">
               {% for e in form.seller.errors %}
-                <li>{{ e }}</li>
+                <li>{% ds_text e %}</li>
               {% endfor %}
             </ul>
           {% endif %}
         </div>
 
         <div id="shipperWrap">
-          <label for="{{ form.shipper.id_for_label }}">Shipper</label>
-          {{ form.shipper }}
+          <label for="{{ form.shipper.id_for_label }}">{% ds_text "Shipper" %}</label>
+          {% ds_widget form.shipper %}
           <div class="hint" style="margin-top:6px;">
-            Required when account type is Shipper.
+            {% ds_text "Required when account type is Shipper." %}
           </div>
           {% if form.shipper.errors %}
             <ul class="errlist">
               {% for e in form.shipper.errors %}
-                <li>{{ e }}</li>
+                <li>{% ds_text e %}</li>
               {% endfor %}
             </ul>
           {% endif %}
@@ -259,24 +260,24 @@
 
         <div id="roleWrap">
           <div class="role-head">
-            <label for="{{ form.groups.id_for_label }}" style="margin-bottom:0;">Role</label>
+            <label for="{{ form.groups.id_for_label }}" style="margin-bottom:0;">{% ds_text "Role" %}</label>
             <div class="row">
-              <a class="btnx btnx-sm" href="{% url 'role_list' %}">Permissions</a>
+              <a class="btnx btnx-sm" href="{% url 'role_list' %}">{% ds_text "Permissions" %}</a>
             </div>
           </div>
 
           <div style="height:6px;"></div>
 
-          {{ form.groups }}
+          {% ds_widget form.groups %}
 
           <div class="hint" style="margin-top:6px;">
-            Required when account type is Staff.
+            {% ds_text "Required when account type is Staff." %}
           </div>
 
           {% if form.groups.errors %}
             <ul class="errlist">
               {% for e in form.groups.errors %}
-                <li>{{ e }}</li>
+                <li>{% ds_text e %}</li>
               {% endfor %}
             </ul>
           {% endif %}
@@ -285,18 +286,18 @@
 
       <div class="signature-card">
         <div style="margin-bottom:10px;">
-          <label style="margin-bottom:3px;">User Signature</label>
-          <div class="hint">Upload once. This signature will appear automatically on stock receiving receipts created by this user.</div>
+          <label style="margin-bottom:3px;">{% ds_text "User Signature" %}</label>
+          <div class="hint">{% ds_text "Upload once. This signature will appear automatically on stock receiving receipts created by this user." %}</div>
         </div>
         <div class="signature-grid">
           <div id="signatureDrop" class="signature-drop" tabindex="0">
             <input id="signatureInput" type="file" name="signature" accept="image/png,image/jpeg,image/webp" hidden>
-            <div><strong>Drag, paste, or click to upload signature</strong><small>PNG / JPG / WEBP • transparent PNG works best</small></div>
+            <div><strong>{% ds_text "Drag, paste, or click to upload signature" %}</strong><small>{% ds_text "PNG / JPG / WEBP • transparent PNG works best" %}</small></div>
           </div>
           <div class="signature-preview">
-            <img id="signaturePreview" {% if mode == "edit" and u.account.signature %}src="{{ u.account.signature.url }}"{% else %}style="display:none"{% endif %} alt="Signature preview">
-            <div id="signatureEmpty" class="signature-empty" {% if mode == "edit" and u.account.signature %}style="display:none"{% endif %}>No signature uploaded</div>
-            <button id="signatureRemove" class="signature-remove" type="button" {% if not mode == "edit" or not u.account.signature %}style="display:none"{% endif %}>Remove</button>
+            <img id="signaturePreview" {% if mode == "edit" and u.account.signature %}src="{{ u.account.signature.url }}"{% else %}style="display:none"{% endif %} alt="{% ds_text "Signature preview" %}">
+            <div id="signatureEmpty" class="signature-empty" {% if mode == "edit" and u.account.signature %}style="display:none"{% endif %}>{% ds_text "No signature uploaded" %}</div>
+            <button id="signatureRemove" class="signature-remove" type="button" {% if not mode == "edit" or not u.account.signature %}style="display:none"{% endif %}>{% ds_text "Remove" %}</button>
           </div>
         </div>
         <input id="removeSignature" type="hidden" name="remove_signature" value="0">
@@ -307,30 +308,30 @@
 
         <div class="grid">
           <div>
-            <label for="{{ form.password1.id_for_label }}">Password (min 6 chars)</label>
+            <label for="{{ form.password1.id_for_label }}">{% ds_text "Password (min 6 chars)" %}</label>
             <div class="row">
-              {{ form.password1 }}
-              <button type="button" class="btnx" onclick="togglePw('{{ form.password1.id_for_label }}', this)">Show</button>
+              {% ds_widget form.password1 %}
+              <button type="button" class="btnx" onclick="togglePw('{{ form.password1.id_for_label }}', this)">{% ds_text "Show" %}</button>
             </div>
             {% if form.password1.errors %}
               <ul class="errlist">
                 {% for e in form.password1.errors %}
-                  <li>{{ e }}</li>
+                  <li>{% ds_text e %}</li>
                 {% endfor %}
               </ul>
             {% endif %}
           </div>
 
           <div>
-            <label for="{{ form.password2.id_for_label }}">Confirm Password</label>
+            <label for="{{ form.password2.id_for_label }}">{% ds_text "Confirm Password" %}</label>
             <div class="row">
-              {{ form.password2 }}
-              <button type="button" class="btnx" onclick="togglePw('{{ form.password2.id_for_label }}', this)">Show</button>
+              {% ds_widget form.password2 %}
+              <button type="button" class="btnx" onclick="togglePw('{{ form.password2.id_for_label }}', this)">{% ds_text "Show" %}</button>
             </div>
             {% if form.password2.errors %}
               <ul class="errlist">
                 {% for e in form.password2.errors %}
-                  <li>{{ e }}</li>
+                  <li>{% ds_text e %}</li>
                 {% endfor %}
               </ul>
             {% endif %}
@@ -341,8 +342,8 @@
       <div style="height:16px;"></div>
 
       <div class="row">
-        <button class="btnx btnx-primary" type="submit">Save</button>
-        <a class="btnx" href="{% url 'user_list' %}">Cancel</a>
+        <button class="btnx btnx-primary" type="submit">{% ds_text "Save" %}</button>
+        <a class="btnx" href="{% url 'user_list' %}">{% ds_text "Cancel" %}</a>
       </div>
     </form>
   </div>

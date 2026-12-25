@@ -1,398 +1,111 @@
 {% extends "inventory/base_inventory.html" %}
-{% block title %}Inventory History - DS Express{% endblock %}
-
+{% load static ds_language %}
+{% block title %}{% ds_text "Inventory History - DS Express" %}{% endblock %}
 {% block inventory_content %}
-<div class="inv-head">
-  <div>
-    <h1 class="inv-title">Inventory History</h1>
-    <div class="inv-sub">Internal only. Customers cannot see this page.</div>
+<link rel="stylesheet" href="{% static 'css/inventory_history_v4.css' %}?v=20261225v4">
+<div class="ih" id="inventory-history">
+  <div class="ih-heading">
+    <div><h1>{% ds_text "Inventory History" %}</h1><p>{% ds_text "Find a stock item and trace every recorded movement." %}</p></div>
+    <div class="ih-heading-actions">
+      <a class="btn-soft" href="{% url 'inventory:list' %}">{% ds_text "Current stock" %}</a>
+      {% if ready %}<a class="btn-green ih-export" href="{% url 'inventory:history_export' %}?{{ filter_query }}">↓ {% ds_text "Download Excel" %}</a>{% endif %}
+    </div>
   </div>
-
-  <button type="button" class="btn-soft" id="toggleSearchBtn">
-    Show / Hide Search
-  </button>
-</div>
-
-<div class="inv-card" id="historySearchBox" style="display:none;">
-  <form method="get" class="inv-filter" id="historyFilterForm">
-    <input type="hidden" name="search" value="1">
-
-    <div>
-      <label class="muted">From Date</label>
-      <input
-        class="ds-input"
-        type="date"
-        name="from_date"
-        value="{{ from_date }}"
-      >
-    </div>
-
-    <div>
-      <label class="muted">To Date</label>
-      <input
-        class="ds-input"
-        type="date"
-        name="to_date"
-        value="{{ to_date }}"
-      >
-    </div>
-
-    <div class="seller-search-wrap">
-      <label class="muted">Shop / Seller</label>
-
-      <input
-        class="ds-input"
-        id="history_seller_search"
-        type="text"
-        name="seller_search_display"
-        value="{{ selected_seller_display|default:'' }}"
-        placeholder="Type seller name / code / phone..."
-        autocomplete="off"
-      >
-
-      <input
-        type="hidden"
-        id="history_seller_id"
-        name="seller_id"
-        value="{{ selected_seller_id|default:'' }}"
-      >
-
-      <div id="history_seller_dropdown" class="seller-dropdown"></div>
-    </div>
-
-    <div>
-      <label class="muted">Tracking No</label>
-      <input
-        class="ds-input"
-        name="tracking"
-        value="{{ tracking }}"
-        placeholder="DS2026..."
-      >
-    </div>
-
-    <div>
-      <label class="muted">Search</label>
-      <input
-        class="ds-input"
-        name="q"
-        value="{{ q }}"
-        placeholder="Shop / product / SKU / note"
-      >
-    </div>
-
-    <div>
-      <button class="btn-green" type="submit">Search</button>
-      <a class="btn-soft" href="{% url 'inventory:history' %}">Reset</a>
-    </div>
-  </form>
-</div>
-
-<div class="inv-card">
-  <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
-    <div>
-      <strong>History Result</strong>
-      <div class="muted">
-        Default date is today. Use search to filter by date, shop, product, SKU, tracking, or note.
+  <div class="ih-search-card">
+    <form method="get" id="ih-filter" action="{% url 'inventory:history' %}">
+      <div class="ih-search-heading"><span class="ih-search-icon" aria-hidden="true">⌕</span><div><h2>{% ds_text "Find inventory" %}</h2><p>{% ds_text "Search by product name, SKU, shop or location, then select the exact item." %}</p></div></div>
+      <div class="ih-main-filter">
+        <div class="ih-field"><label for="ih-seller">{% ds_text "Shop / Seller" %}</label><select class="ds-input" id="ih-seller" name="seller_id"><option value="">{% ds_text "All sellers" %}</option>{% for s in sellers %}<option value="{{ s.pk }}" {% if seller.pk == s.pk %}selected{% endif %}>{{ s.name }}{% if s.code %} · {{ s.code }}{% endif %}{% if not s.is_active %} · {% ds_text "Inactive" %}{% endif %}</option>{% endfor %}</select></div>
+        <div class="ih-field ih-product-wrap"><label for="ih-product">{% ds_text "Search inventory" %}</label>
+          <input class="ds-input" id="ih-product" name="product_search" value="{{ product_display }}" placeholder="{% ds_text 'Type product, SKU, shop or location…' %}" autocomplete="off" aria-controls="ih-product-results" aria-expanded="false" data-url="{% url 'inventory:history_products' %}">
+          <input type="hidden" id="ih-product-id" name="product_id" value="{{ selected_product_id }}">
+          <div class="ih-suggestions" id="ih-product-results" hidden aria-label="{% ds_text 'Matching inventory' %}" data-empty="{% ds_text 'No matching stock products.' %}" data-error="{% ds_text 'Search unavailable. Try submitting the form.' %}" data-inactive="{% ds_text 'Inactive' %}"></div>
+        </div>
+        <button class="btn-green ih-find" type="submit">{% ds_text "Find stock" %}</button>
       </div>
-    </div>
-
-    <div class="muted">
-      {{ from_date }} → {{ to_date }}
-    </div>
+      {% if product %}
+        <div class="ih-selected"><span><b>{{ product.seller.name }}</b> · {{ product.name }} · {{ product.sku }}</span><a href="?{{ clear_product_query }}">{% ds_text "Change product" %} ×</a></div>
+      {% endif %}
+      {% if order %}<div class="ih-selected"><span>{% ds_text "Order timeline" %}: <b>{{ order.tracking_no }}</b></span><a href="?{{ clear_order_query }}">{% ds_text "Clear order" %} ×</a></div><input type="hidden" name="order_id" value="{{ selected_order_id }}">{% endif %}
+      <div class="ih-secondary-filter">
+        <div class="ih-field"><label for="ih-tracking">{% ds_text "Tracking No" %}</label><input class="ds-input" id="ih-tracking" name="tracking" value="{{ tracking }}" placeholder="DS2026..." maxlength="100"></div>
+        <div class="ih-field"><label for="ih-period">{% ds_text "Date period" %}</label><select class="ds-input" id="ih-period" name="period"><option value="all" {% if period == 'all' %}selected{% endif %}>{% ds_text "All dates" %}</option><option value="today" {% if period == 'today' %}selected{% endif %}>{% ds_text "Today" %}</option><option value="week" {% if period == 'week' %}selected{% endif %}>{% ds_text "Last 7 days" %}</option><option value="month" {% if period == 'month' %}selected{% endif %}>{% ds_text "Last 30 days" %}</option><option value="custom" {% if period == 'custom' %}selected{% endif %}>{% ds_text "Custom dates" %}</option></select></div>
+        <div class="ih-field"><label for="ih-from">{% ds_text "From Date" %}</label><input class="ds-input" id="ih-from" type="date" name="from_date" value="{{ from_date }}"></div>
+        <div class="ih-field"><label for="ih-to">{% ds_text "To Date" %}</label><input class="ds-input" id="ih-to" type="date" name="to_date" value="{{ to_date }}"></div>
+      </div>
+      <details class="ih-advanced" {% if event != 'all' or actor or q or direction != 'all' or sort == 'old' %}open{% endif %}>
+        <summary>{% ds_text "More filters" %}</summary>
+        <div class="ih-advanced-grid">
+          <div class="ih-field"><label for="ih-event">{% ds_text "Movement" %}</label><select class="ds-input" id="ih-event" name="event"><option value="all">{% ds_text "All movements" %}</option><optgroup label="{% ds_text 'Movement groups' %}">{% for key,label in event_groups %}<option value="{{ key }}" {% if event == key %}selected{% endif %}>{% ds_text label %}</option>{% endfor %}</optgroup><optgroup label="{% ds_text 'Movement type' %}">{% for key,label in movement_types %}<option value="{{ key }}" {% if event == key %}selected{% endif %}>{% ds_text label %}</option>{% endfor %}</optgroup></select></div>
+          <div class="ih-field"><label for="ih-direction">{% ds_text "Quantity effect" %}</label><select class="ds-input" id="ih-direction" name="direction"><option value="all">{% ds_text "All quantities" %}</option><option value="increase" {% if direction == 'increase' %}selected{% endif %}>{% ds_text "Increase (+)" %}</option><option value="decrease" {% if direction == 'decrease' %}selected{% endif %}>{% ds_text "Decrease (−)" %}</option><option value="zero" {% if direction == 'zero' %}selected{% endif %}>{% ds_text "No quantity change" %}</option></select></div>
+          <div class="ih-field"><label for="ih-actor">{% ds_text "Staff" %}</label><select class="ds-input" id="ih-actor" name="actor"><option value="">{% ds_text "All staff" %}</option><option value="system" {% if actor == 'system' %}selected{% endif %}>{% ds_text "System / unknown" %}</option>{% for u in actors %}<option value="{{ u.pk }}" {% if actor == u.pk|stringformat:"s" %}selected{% endif %}>{{ u.username }}</option>{% endfor %}</select></div>
+          <div class="ih-field"><label for="ih-q">{% ds_text "Search notes" %}</label><input class="ds-input" id="ih-q" name="q" value="{{ q }}" placeholder="{% ds_text 'Note / staff / reference' %}" maxlength="255"></div>
+          <div class="ih-field"><label for="ih-sort">{% ds_text "Sort" %}</label><select class="ds-input" id="ih-sort" name="sort"><option value="new">{% ds_text "Newest first" %}</option><option value="old" {% if sort == 'old' %}selected{% endif %}>{% ds_text "Oldest first" %}</option></select></div>
+        </div>
+      </details>
+      <div class="ih-form-footer"><button class="btn-green" type="submit">{% ds_text "Apply filters" %}</button><a class="btn-soft" href="{% url 'inventory:history' %}">{% ds_text "Reset" %}</a></div>
+    </form>
+    {% if errors %}<div class="ih-error" role="alert">{% for error in errors %}<div>{% ds_text error %}</div>{% endfor %}</div>{% endif %}
   </div>
 
-  <div class="inv-table-wrap">
-    <table class="inv-table">
-      <thead>
-        <tr>
-          <th>Time</th>
-          <th>Seller</th>
-          <th>Product</th>
-          <th>Type</th>
-          <th>Qty</th>
-          <th>Order</th>
-          <th>Staff</th>
-          <th>Note</th>
-        </tr>
-      </thead>
-
-      <tbody>
-        {% for m in page_obj %}
-          <tr>
-            <td>{{ m.created_at|date:"d-m-Y H:i" }}</td>
-
-            <td>
-              <strong>{{ m.seller.name }}</strong>
-              <div class="muted">{{ m.seller.code }}</div>
-            </td>
-
-            <td>
-              {% if m.product %}
-                <strong>{{ m.product.name }}</strong>
-                <div class="muted">{{ m.product.sku|default:"-" }}</div>
-              {% else %}
-                <span class="muted">-</span>
-              {% endif %}
-            </td>
-
-            <td>
-              <span class="badge badge-gray">{{ m.get_movement_type_display }}</span>
-            </td>
-
-            <td>
-              {% if m.qty_delta > 0 %}
-                <span class="badge badge-green">+{{ m.qty_delta }}</span>
-              {% elif m.qty_delta < 0 %}
-                <span class="badge badge-red">{{ m.qty_delta }}</span>
-              {% else %}
-                <span class="badge badge-gray">0</span>
-              {% endif %}
-            </td>
-
-            <td>
-              {% if m.order %}
-                {{ m.order.tracking_no }}
-              {% else %}
-                <span class="muted">-</span>
-              {% endif %}
-            </td>
-
-            <td>
-              {% if m.created_by %}
-                {{ m.created_by.username }}
-              {% else %}
-                <span class="muted">-</span>
-              {% endif %}
-            </td>
-
-            <td>{{ m.note|default:"-" }}</td>
-          </tr>
-        {% empty %}
-          <tr>
-            <td colspan="8">
-              <div class="muted">No inventory history found for this filter.</div>
-            </td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-
-  {% if page_obj.has_other_pages %}
-    <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;">
-      {% if page_obj.has_previous %}
-        <a class="btn-soft" href="?page={{ page_obj.previous_page_number }}&from_date={{ from_date }}&to_date={{ to_date }}&seller_id={{ selected_seller_id }}&q={{ q }}&tracking={{ tracking }}&search=1">Previous</a>
-      {% endif %}
-
-      <span class="btn-soft">
-        Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
-      </span>
-
-      {% if page_obj.has_next %}
-        <a class="btn-soft" href="?page={{ page_obj.next_page_number }}&from_date={{ from_date }}&to_date={{ to_date }}&seller_id={{ selected_seller_id }}&q={{ q }}&tracking={{ tracking }}&search=1">Next</a>
-      {% endif %}
+  {% if not ready %}
+    {% if candidates %}
+      <section class="ih-panel ih-candidate-panel"><h2>{% ds_text "Choose your inventory" %}</h2><div class="ih-candidates">
+        {% for c in candidates %}<a class="ih-candidate" href="?{{ c.query }}">{% if c.item.photo %}<img src="{{ c.item.photo.url }}" loading="lazy" alt="">{% else %}<span class="ih-candidate-icon" aria-hidden="true">▧</span>{% endif %}<span><strong>{{ c.item.name }}</strong><small>{{ c.item.seller.name }} · {{ c.item.sku }}</small>{% if c.item.location %}<small>{{ c.item.location }}</small>{% endif %}{% if not c.item.is_active %}<small>{% ds_text "Inactive" %}</small>{% endif %}</span><span class="ih-chevron" aria-hidden="true">›</span></a>{% endfor %}
+      </div>{% if more_candidates %}<p class="ih-muted">{% ds_text "Showing the first 30 matches. Narrow your search." %}</p>{% endif %}</section>
+    {% elif not errors and product_search or not errors and seller %}
+      <section class="ih-empty"><strong>{% ds_text "No matching stock products." %}</strong><p>{% ds_text "Try another product name, SKU or shop." %}</p></section>
+    {% else %}
+      <section class="ih-empty"><span class="ih-empty-icon" aria-hidden="true">⌕</span><h2>{% ds_text "Choose inventory to see history" %}</h2><p>{% ds_text "No stock history is loaded until you select a product or search a tracking number." %}</p></section>
+    {% endif %}
+  {% else %}
+    {% if ledger %}
+    <section class="ih-ledger ih-panel">
+      <div class="ih-ledger-head"><div>{% if product.photo %}<img class="ih-ledger-photo" src="{{ product.photo.url }}" alt="" loading="lazy">{% endif %}<div><span class="ih-muted">{{ product.seller.name }} · {{ product.sku }}</span><h2>{{ product.name }}</h2>{% if product.location %}<p class="ih-muted">{% ds_text "Location" %}: {{ product.location }}</p>{% endif %}</div></div><div class="ih-current"><span>{% ds_text "Available now" %}</span><strong class="{% if ledger.available < 0 %}ih-red{% endif %}">{{ ledger.available }}</strong><small>{% ds_text "Reserved now" %}: {{ ledger.reserved }}</small></div></div>
+      <div class="ih-ledger-line">
+        <div><span>{% ds_text "Opening available" %}</span><b>{{ ledger.opening }}</b></div>
+        <div><span>{% ds_text "All product movements" %}</span><b class="{% if ledger.net < 0 %}ih-red{% elif ledger.net > 0 %}ih-green{% endif %}">{% if ledger.net > 0 %}+{% endif %}{{ ledger.net }}</b></div>
+        <div><span>{% ds_text "Closing available" %}</span><b>{{ ledger.closing }}</b></div>
+      </div>
+      <p class="ih-muted">{% ds_text "Product balances include all events in the selected date period, even when movement filters are applied." %}</p>
+      {% if ledger.snapshot %}<p class="ih-muted">{% ds_text "Last Confirmed" %}: {{ ledger.snapshot.confirmed_at|date:"d/m/Y H:i" }} · {{ ledger.snapshot.confirmed_qty }}</p>{% endif %}
+      {% if ledger.reset_difference %}<div class="ih-warning">{% ds_text "Snapshot reconciliation difference" %}: {% if ledger.reset_difference > 0 %}+{% endif %}{{ ledger.reset_difference }}. {% ds_text "Saved stock counts reset available balance." %}</div>{% endif %}
+    </section>
+    {% endif %}
+    <div class="ih-period-row"><div class="ih-pills">{% for t in date_tabs %}<a href="?{{ t.query }}" class="ih-pill {% if period == t.key %}active{% endif %}" {% if period == t.key %}aria-current="page"{% endif %}>{% ds_text t.label %}</a>{% endfor %}</div><span class="ih-muted">{% if period == 'all' %}{% ds_text "All dates" %}{% else %}{{ from_date }} → {{ to_date }}{% endif %}</span></div>
+    <div class="ih-metrics">
+      <div class="ih-metric"><span>{% ds_text "Stock receipts" %}</span><strong class="ih-green">{{ summary.receipts }}</strong><small>{% ds_text "Received units" %}</small></div>
+      <div class="ih-metric"><span>{% ds_text "Available increases" %}</span><strong class="ih-green">+{{ summary.increase }}</strong><small>{% ds_text "All positive changes" %}</small></div>
+      <div class="ih-metric"><span>{% ds_text "Available decreases" %}</span><strong class="ih-red">{% if summary.decrease %}−{% endif %}{{ summary.decrease }}</strong><small>{% ds_text "All negative changes" %}</small></div>
+      <div class="ih-metric"><span>{% ds_text "Net available movement" %}</span><strong class="{% if summary.net < 0 %}ih-red{% else %}ih-green{% endif %}">{% if summary.net > 0 %}+{% endif %}{{ summary.net }}</strong><small>{% ds_text "Filtered period" %}</small></div>
+      <div class="ih-metric"><span>{% ds_text "Delivery confirmations" %}</span><strong>{{ summary.delivered }}</strong><small>{% ds_text "Events, not units" %}</small></div>
+      <div class="ih-metric ih-issue-metric"><span>{% ds_text "Exceptions" %}</span><strong>{{ summary.issues }}</strong><small>{% ds_text "Recorded issue events" %}</small></div>
     </div>
+    <section class="ih-panel ih-results">
+      <div class="ih-results-head"><div><h2>{% ds_text "Movement timeline" %}</h2><p class="ih-muted">{{ summary.count }} {% ds_text "movement records" %} · {% ds_text "Available-stock movements, not physical shipments. Delivery is not deducted twice." %}</p></div><a class="btn-soft" href="{% url 'inventory:history_export' %}?{{ filter_query }}">↓ {% ds_text "Excel" %}</a></div>
+      <div class="ih-tabs">{% for tab in tabs %}<a class="ih-tab {% if event == tab.key %}active{% endif %}" href="?{{ tab.query }}" {% if event == tab.key %}aria-current="page"{% endif %}>{% ds_text tab.label %}<span>{{ tab.count }}</span></a>{% endfor %}</div>
+      <div class="ih-table-wrap">
+        <table class="ih-table">
+          <thead><tr><th>{% ds_text "Time" %}</th><th>{% ds_text "Product / Shop" %}</th><th>{% ds_text "Movement" %}</th><th class="ih-right">{% ds_text "Qty change" %}</th>{% if ledger %}<th class="ih-right">{% ds_text "Available after" %}</th>{% endif %}<th>{% ds_text "Reference" %}</th><th>{% ds_text "Staff" %}</th><th>{% ds_text "Details" %}</th></tr></thead>
+          <tbody>
+          {% for m in page_obj %}
+            <tr class="{% if m.is_exception %}ih-issue-row{% endif %}">
+              <td class="ih-time"><span class="ih-cell-label">{% ds_text "Time" %}</span><b>{{ m.created_at|date:"d/m/Y" }}</b><small>{{ m.created_at|date:"H:i:s" }}</small></td>
+              <td class="ih-product"><span class="ih-cell-label">{% ds_text "Product / Shop" %}</span>{% if m.product %}<a class="ih-product-link" href="?product_id={{ m.product_id }}&amp;period=all">{{ m.product.name }}</a><small>{{ m.product.sku }}</small>{% else %}<b>{% ds_text "Unmatched / no product" %}</b>{% endif %}<small>{{ m.seller.name }} · {{ m.seller.code }}</small></td>
+              <td class="ih-event"><span class="ih-cell-label">{% ds_text "Movement" %}</span><span class="ih-event-badge {% if m.is_exception %}issue{% elif m.qty_delta > 0 %}positive{% elif m.qty_delta < 0 %}negative{% else %}neutral{% endif %}">{% ds_text m.event_label %}</span></td>
+              <td class="ih-qty"><span class="ih-cell-label">{% ds_text "Qty change" %}</span><strong class="{% if m.qty_delta > 0 %}ih-green{% elif m.qty_delta < 0 %}ih-red{% else %}ih-muted{% endif %}">{% if m.qty_delta > 0 %}+{% endif %}{{ m.qty_delta }}</strong></td>
+              {% if ledger %}<td class="ih-after"><span class="ih-cell-label">{% ds_text "Available after" %}</span><b class="{% if m.balance_after < 0 %}ih-red{% endif %}">{{ m.balance_after|default_if_none:"—" }}</b></td>{% endif %}
+              <td class="ih-ref"><span class="ih-cell-label">{% ds_text "Reference" %}</span>{% if m.order %}<a href="?order_id={{ m.order_id }}&amp;period=all" class="ih-ref-link">{{ m.order.tracking_no }}</a><small>{% ds_text "Order timeline" %}</small>{% elif m.receipt_ref %}<a href="{% url 'inventory:stock_in_receipt' m.receipt_ref %}" class="ih-ref-link">{{ m.receipt_ref }}</a><small>{% ds_text "Receipt" %}</small>{% else %}<small>#{{ m.pk }}</small>{% endif %}</td>
+              <td class="ih-staff"><span class="ih-cell-label">{% ds_text "Staff" %}</span>{% if m.created_by %}{{ m.created_by.username }}{% else %}<span class="ih-muted">{% ds_text "System / unknown" %}</span>{% endif %}</td>
+              <td class="ih-detail"><details><summary>{% ds_text "View details" %}</summary><div class="ih-detail-body"><p>{% ds_text m.explanation %}</p>{% if m.clean_note %}<p class="ih-note">{{ m.clean_note }}</p>{% endif %}<div class="ih-muted">#{{ m.pk }}</div>{% if m.order and not m.order.is_deleted %}<a href="{% url 'order_detail' m.order_id %}">{% ds_text "Open order" %} →</a>{% endif %}</div></details></td>
+            </tr>
+          {% empty %}<tr><td colspan="{% if ledger %}8{% else %}7{% endif %}"><div class="ih-empty"><strong>{% ds_text "No matching movements." %}</strong><p>{% ds_text "Try a different date period or movement filter." %}</p></div></td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="ih-pagination"><span class="ih-muted">{% if summary.count %}{{ page_obj.start_index }}–{{ page_obj.end_index }} / {{ summary.count }}{% else %}0{% endif %}</span><div>{% if page_obj.has_previous %}<a class="btn-soft" href="?{{ previous_query }}">‹ {% ds_text "Previous" %}</a>{% endif %}<span>{% ds_text "Page" %} {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>{% if page_obj.has_next %}<a class="btn-soft" href="?{{ next_query }}">{% ds_text "Next" %} ›</a>{% endif %}</div></div>
+    </section>
   {% endif %}
 </div>
-
-<style>
-  .seller-search-wrap{
-    position:relative;
-  }
-
-  .seller-dropdown{
-    display:none;
-    position:absolute;
-    top:calc(100% + 6px);
-    left:0;
-    right:0;
-    z-index:99999;
-    max-height:280px;
-    overflow-y:auto;
-    background:#fff;
-    border:1px solid #d1d5db;
-    border-radius:12px;
-    box-shadow:0 14px 34px rgba(15,23,42,.16);
-  }
-
-  .seller-dd-item{
-    padding:10px 12px;
-    cursor:pointer;
-    border-bottom:1px solid #f1f5f9;
-    font-size:13px;
-    font-weight:850;
-    color:#0f172a;
-  }
-
-  .seller-dd-item:hover{
-    background:#f0fdf4;
-  }
-
-  .seller-dd-name{
-    font-weight:950;
-  }
-
-  .seller-dd-code{
-    color:#64748b;
-    font-size:12px;
-    font-weight:800;
-    margin-top:2px;
-  }
-</style>
-
-<script>
-(function(){
-  const searchBox = document.getElementById("historySearchBox");
-  const toggleBtn = document.getElementById("toggleSearchBtn");
-
-  if (searchBox && toggleBtn){
-    const urlParams = new URLSearchParams(window.location.search);
-    const hasSearch = urlParams.get("search") === "1";
-
-    if (hasSearch){
-      searchBox.style.display = "block";
-      toggleBtn.textContent = "Hide Search";
-    }
-
-    toggleBtn.addEventListener("click", function(){
-      if (searchBox.style.display === "none"){
-        searchBox.style.display = "block";
-        toggleBtn.textContent = "Hide Search";
-      } else {
-        searchBox.style.display = "none";
-        toggleBtn.textContent = "Show Search";
-      }
-    });
-  }
-})();
-
-(function(){
-  const form = document.getElementById("historyFilterForm");
-  const input = document.getElementById("history_seller_search");
-  const hidden = document.getElementById("history_seller_id");
-  const box = document.getElementById("history_seller_dropdown");
-
-  if (!form || !input || !hidden || !box) return;
-
-  let timer = null;
-
-  function escapeHtml(text){
-    return String(text || "")
-      .replaceAll("&", "&amp;")
-      .replaceAll("<", "&lt;")
-      .replaceAll(">", "&gt;")
-      .replaceAll('"', "&quot;")
-      .replaceAll("'", "&#039;");
-  }
-
-  function hideBox(){
-    box.style.display = "none";
-    box.innerHTML = "";
-  }
-
-  function normalizeResponse(data){
-    if (Array.isArray(data)) return data;
-    if (data && Array.isArray(data.items)) return data.items;
-    if (data && Array.isArray(data.results)) return data.results;
-    return [];
-  }
-
-  function addAllSellerOption(){
-    const all = document.createElement("div");
-    all.className = "seller-dd-item";
-    all.innerHTML = `
-      <div class="seller-dd-name">All sellers</div>
-      <div class="seller-dd-code">Show all history</div>
-    `;
-
-    all.addEventListener("click", function(){
-      input.value = "";
-      hidden.value = "";
-      hideBox();
-    });
-
-    box.appendChild(all);
-  }
-
-  function renderItems(items){
-    box.innerHTML = "";
-    addAllSellerOption();
-
-    items.forEach(function(item){
-      const id = item.id || "";
-      const name = item.name || "";
-      const code = item.code || "";
-      const phone = item.phone || "";
-
-      const div = document.createElement("div");
-      div.className = "seller-dd-item";
-      div.innerHTML = `
-        <div class="seller-dd-name">${escapeHtml(name)}</div>
-        <div class="seller-dd-code">${escapeHtml(code)}${phone ? " · " + escapeHtml(phone) : ""}</div>
-      `;
-
-      div.addEventListener("click", function(){
-        input.value = `${name}${code ? " - " + code : ""}`;
-        hidden.value = id;
-        hideBox();
-      });
-
-      box.appendChild(div);
-    });
-
-    box.style.display = "block";
-  }
-
-  function searchSeller(q){
-    q = (q || "").trim();
-
-    if (!q){
-      hidden.value = "";
-      box.innerHTML = "";
-      addAllSellerOption();
-      box.style.display = "block";
-      return;
-    }
-
-    fetch(`/api/sellers/autocomplete/?q=${encodeURIComponent(q)}`, {
-      headers: {"Accept":"application/json"}
-    })
-      .then(resp => resp.json())
-      .then(data => {
-        const items = normalizeResponse(data);
-        renderItems(items);
-      })
-      .catch(() => hideBox());
-  }
-
-  input.addEventListener("input", function(){
-    hidden.value = "";
-    clearTimeout(timer);
-    timer = setTimeout(function(){
-      searchSeller(input.value);
-    }, 150);
-  });
-
-  input.addEventListener("focus", function(){
-    searchSeller(input.value);
-  });
-
-  input.addEventListener("keydown", function(e){
-    if (e.key === "Enter"){
-      e.preventDefault();
-      form.submit();
-    }
-
-    if (e.key === "Escape"){
-      hideBox();
-    }
-  });
-
-  document.addEventListener("click", function(e){
-    if (!box.contains(e.target) && e.target !== input){
-      hideBox();
-    }
-  });
-})();
-</script>
+<script defer src="{% static 'js/inventory_history_v4.js' %}?v=20261225v4"></script>
 {% endblock %}

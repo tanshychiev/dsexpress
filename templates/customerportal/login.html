@@ -1,4 +1,5 @@
 {% extends "customerportal/base.html" %}
+{% load ds_language %}
 {% load static %}
 
 {% block title %}DS EXPRESS{% endblock %}
@@ -59,7 +60,7 @@
 
         <div>
           <div class="app-name">DS EXPRESS</div>
-          <div class="app-sub">Seller Portal</div>
+          <div class="app-sub">{% ds_text "Seller Portal" %}</div>
         </div>
       </div>
 
@@ -67,11 +68,11 @@
         <a
           href="{% url 'portal:computer_login' %}"
           class="desktop-mode-btn"
-          aria-label="Switch to desktop mode"
-          title="Switch to desktop mode"
+          aria-label="{% ds_text "Switch to desktop mode" %}"
+          title="{% ds_text "Switch to desktop mode" %}"
         >
           <span class="desktop-mode-icon">🖥️</span>
-          <span class="desktop-mode-text">Desktop</span>
+          <span class="desktop-mode-text">{% ds_text "Desktop" %}</span>
         </a>
 
         <div class="app-chip">COD</div>
@@ -79,15 +80,15 @@
     </div>
 
     <div class="welcome-block">
-      <div class="welcome-pill">Welcome back</div>
-      <h1>Login to your seller account</h1>
-      <p>Track parcels, request pickup, and review COD from your phone.</p>
+      <div class="welcome-pill">{% ds_text "Welcome back" %}</div>
+      <h1>{% ds_text "Login to your seller account" %}</h1>
+      <p>{% ds_text "Track parcels, request pickup, and review COD from your phone." %}</p>
     </div>
 
     <div class="quick-stats">
       <div class="quick-stat">
         <span>📦</span>
-        <strong>Track</strong>
+        <strong>{% ds_text "Track" %}</strong>
       </div>
 
       <div class="quick-stat">
@@ -97,7 +98,7 @@
 
       <div class="quick-stat">
         <span>🚚</span>
-        <strong>Pickup</strong>
+        <strong>{% ds_text "Pickup" %}</strong>
       </div>
     </div>
 
@@ -105,8 +106,8 @@
       {% csrf_token %}
 
       <div class="form-title">
-        <h2>Seller Login</h2>
-        <p>Use your seller username and password.</p>
+        <h2>{% ds_text "Seller Login" %}</h2>
+        <p>{% ds_text "Use your seller username and password." %}</p>
       </div>
 
       {% if form.non_field_errors %}
@@ -116,7 +117,7 @@
       {% endif %}
 
       <div class="form-group">
-        <label for="id_username">Username</label>
+        <label for="id_username">{% ds_text "Username" %}</label>
 
         <div class="field-box">
           <span class="field-icon">👤</span>
@@ -125,7 +126,7 @@
             type="text"
             name="username"
             id="id_username"
-            placeholder="Enter username"
+            placeholder="{% ds_text "Enter username" %}"
             value="{{ form.username.value|default:'' }}"
             autocomplete="username"
             required
@@ -140,7 +141,7 @@
       </div>
 
       <div class="form-group">
-        <label for="id_password">Password</label>
+        <label for="id_password">{% ds_text "Password" %}</label>
 
         <div class="field-box password-box">
           <span class="field-icon">🔒</span>
@@ -149,7 +150,7 @@
             type="password"
             name="password"
             id="id_password"
-            placeholder="Enter password"
+            placeholder="{% ds_text "Enter password" %}"
             autocomplete="current-password"
             required
           >
@@ -158,9 +159,9 @@
             type="button"
             class="toggle-password"
             onclick="togglePassword()"
-            aria-label="Show password"
+            aria-label="{% ds_text "Show password" %}"
           >
-            Show
+            {% ds_text "Show" %}
           </button>
         </div>
 
@@ -174,21 +175,21 @@
       <div class="form-row">
         <label class="remember-me">
           <input type="checkbox" name="remember_me">
-          <span>Remember me</span>
+          <span>{% ds_text "Remember me" %}</span>
         </label>
 
-        <a href="#" class="forgot-link">Forgot?</a>
+        <a href="#" class="forgot-link">{% ds_text "Forgot?" %}</a>
       </div>
 
       <button type="submit" class="login-btn">
-        <span>Login</span>
+        <span>{% ds_text "Login" %}</span>
         <span>→</span>
       </button>
 
       <div class="request-line">
-        <span>Need a seller account?</span>
+        <span>{% ds_text "Need a seller account?" %}</span>
         <a href="{% url 'portal:booking_public' %}">
-          Request Pickup
+          {% ds_text "Request Pickup" %}
         </a>
       </div>
     </form>

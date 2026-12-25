@@ -1,13 +1,16 @@
+{% load ds_language %}
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{% ds_lang %}">
 <head>
+{% include "includes/ds_language_head.html" %}
+
   <meta charset="UTF-8">
   <meta
     name="viewport"
-    content="width=device-width, initial-scale=1.0, maximum-scale=1.0"
+    content="width=device-width, initial-scale=1.0"
   >
-  <title>My Stock - DS Express</title>
+  <title>{% ds_text "My Stock - DS Express" %}</title>
 
   <style>
     *{
@@ -662,18 +665,22 @@
       .stock-number span{font-size:7px;}
     }
   </style>
+
+<link rel="stylesheet" href="{% static 'css/mobile_refresh.css' %}?v=20261223">
+<script defer src="{% static 'js/mobile_refresh.js' %}?v=20261223"></script>
 </head>
 <body>
   <div class="phone-wrap">
     <div class="top-header">
 <div class="top-row">
         <div class="left-top">
-          <a href="/portal/dashboard/" class="top-btn" aria-label="Back">‹</a>
+          <a href="/portal/dashboard/" class="top-btn" aria-label="{% ds_text "Back" %}">‹</a>
           <img src="{% static 'img/ds-logo.png' %}" alt="DS Express" class="logo">
-          <div class="page-title">My Stock</div>
+          <div class="page-title">{% ds_text "My Stock" %}</div>
         </div>
 
-        <a href="#" class="top-btn" aria-label="Notifications">🔔</a>
+        {% include "includes/ds_language_switch.html" %}
+        <a href="#" class="top-btn" aria-label="{% ds_text "Notifications" %}">🔔</a>
       </div>
     </div>
 
@@ -682,14 +689,14 @@
         <div class="summary-left">
           <div class="stock-icon">📦</div>
           <div>
-            <h1 class="summary-title">Warehouse Stock</h1>
-            <p class="summary-sub">Current DS Express warehouse stock only.</p>
+            <h1 class="summary-title">{% ds_text "Warehouse Stock" %}</h1>
+            <p class="summary-sub">{% ds_text "Current DS Express warehouse stock only." %}</p>
           </div>
         </div>
 
         <div class="count-pill">
           <strong>{{ stock_rows|length }}</strong>
-          <span>Items</span>
+          <span>{% ds_text "Items" %}</span>
         </div>
       </section>
 
@@ -699,7 +706,7 @@
           id="stockSearch"
           class="search-input"
           type="search"
-          placeholder="Search product or SKU"
+          placeholder="{% ds_text "Search product or SKU" %}"
           autocomplete="off"
         >
       </div>
@@ -714,12 +721,12 @@
               {% if row.photo_url %}
                 <img class="stock-photo" src="{{ row.photo_url }}" alt="{{ row.name }}">
               {% else %}
-                <div class="no-photo">NO PHOTO</div>
+                <div class="no-photo">{% ds_text "NO PHOTO" %}</div>
               {% endif %}
             </div>
 
             <div class="stock-body">
-              <div class="live-pill">Live</div>
+              <div class="live-pill">{% ds_text "Live" %}</div>
 
               <div class="stock-top">
                 <h2 class="stock-name">{{ row.name|default:"Unnamed product" }}</h2>
@@ -728,18 +735,18 @@
 
               <div class="stock-numbers">
                 <div class="stock-number available">
-                  <span>Available</span>
+                  <span>{% ds_text "Available" %}</span>
                   <strong>{{ row.available_qty|default:0 }}</strong>
-                  <small>Ready to sell</small>
+                  <small>{% ds_text "Ready to sell" %}</small>
                 </div>
 
                 <div class="stock-number current">
-                  <span>Current stock</span>
+                  <span>{% ds_text "Current stock" %}</span>
                   <strong>{{ row.current_qty|default:0 }}</strong>
                 </div>
 
                 <div class="stock-number reserved">
-                  <span>Reserved</span>
+                  <span>{% ds_text "Reserved" %}</span>
                   <strong>{{ row.reserved_qty|default:0 }}</strong>
                 </div>
               </div>
@@ -749,7 +756,7 @@
           <div class="empty-box">
             <div class="empty-icon">📦</div>
             <strong>No stock product yet</strong>
-            <div>Your current warehouse stock will show here after products are added.</div>
+            <div>{% ds_text "Your current warehouse stock will show here after products are added." %}</div>
           </div>
         {% endfor %}
       </section>

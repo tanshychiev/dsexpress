@@ -1,6 +1,7 @@
 from datetime import datetime, time, timedelta
 from decimal import Decimal
 
+from accounts.live_scan import live_scan
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
@@ -408,6 +409,7 @@ def batch_list(request):
 
 
 @login_required
+@live_scan("cod")
 def batch_create(request):
     session_key = _scan_session_key()
 
@@ -434,7 +436,7 @@ def batch_create(request):
                 )
 
             existing = list(
-                request.session.get(
+                request.live_scan_data.get(
                     session_key,
                     [],
                 )
@@ -448,20 +450,21 @@ def batch_create(request):
                     seen.add(code)
                     added += 1
 
-            request.session[session_key] = existing
-            request.session.modified = True
+            request.live_scan_data[session_key] = existing
+            
 
-            messages.success(
-                request,
-                f"Added {added} tracking code(s).",
-            )
+            if not request.live_scan_ajax:
+                messages.success(
+                    request,
+                    f"Added {added} tracking code(s).",
+                )
             return redirect(
                 "provincecod:batch_create"
             )
 
         if action == "scan_clear":
-            request.session[session_key] = []
-            request.session.modified = True
+            request.live_scan_data[session_key] = []
+            
 
             messages.success(
                 request,
@@ -477,18 +480,18 @@ def batch_create(request):
             ).strip()
 
             existing = list(
-                request.session.get(
+                request.live_scan_data.get(
                     session_key,
                     [],
                 )
             )
 
-            request.session[session_key] = [
+            request.live_scan_data[session_key] = [
                 value
                 for value in existing
                 if value != code
             ]
-            request.session.modified = True
+            
 
             return redirect(
                 "provincecod:batch_create"
@@ -541,7 +544,7 @@ def batch_create(request):
                 )
 
             scanned_codes = list(
-                request.session.get(
+                request.live_scan_data.get(
                     session_key,
                     [],
                 )
@@ -644,8 +647,7 @@ def batch_create(request):
                     "provincecod:batch_create"
                 )
 
-            request.session[session_key] = []
-            request.session.modified = True
+            request.live_scan_data[session_key] = [c for c in scanned_codes if c not in {o.tracking_no for o in selected_orders}]
 
             messages.success(
                 request,
@@ -663,7 +665,7 @@ def batch_create(request):
             )
 
     scanned_codes = list(
-        request.session.get(
+        request.live_scan_data.get(
             session_key,
             [],
         )

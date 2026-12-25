@@ -1,7 +1,8 @@
 {% extends "base.html" %}
+{% load ds_language %}
 
 {% block page_title %}
-  {% if mode == "edit" %}Edit Shipper{% else %}New Shipper{% endif %}
+  {% if mode == "edit" %}{% ds_text "Edit Shipper" %}{% else %}{% ds_text "New Shipper" %}{% endif %}
 
 <script>
 (function(){
@@ -307,14 +308,14 @@
 <div class="shipper-page">
 
   {% if error %}
-    <div class="shipper-alert">{{ error }}</div>
+    <div class="shipper-alert">{% ds_text error %}</div>
   {% endif %}
 
   <section class="shipper-card">
     <header class="shipper-card-head">
       <div>
         <h2 class="shipper-card-title">
-          {% if mode == "edit" %}Edit Shipper{% else %}Create Shipper{% endif %}
+          {% if mode == "edit" %}{% ds_text "Edit Shipper" %}{% else %}{% ds_text "Create Shipper" %}{% endif %}
         </h2>
         <div class="shipper-card-sub">
           Add or update a DS Express delivery driver / logistics partner.
@@ -330,17 +331,17 @@
       <form method="post" novalidate>
         {% csrf_token %}
 
-        <h3 class="shipper-section-title">Shipper Information</h3>
+        <h3 class="shipper-section-title">{% ds_text "Shipper Information" %}</h3>
 
         <div class="shipper-form-grid">
           <div class="shipper-field">
-            <label for="shipper_name">Name</label>
+            <label for="shipper_name">{% ds_text "Name" %}</label>
             <input
               id="shipper_name"
               class="shipper-input"
               name="name"
               value="{{ row.name|default:'' }}"
-              placeholder="Shipper / partner name"
+              placeholder="{% ds_text "Shipper / partner name" %}"
               autocomplete="off"
               required
               autofocus
@@ -348,23 +349,23 @@
           </div>
 
           <div class="shipper-field">
-            <label for="shipper_phone">Phone</label>
+            <label for="shipper_phone">{% ds_text "Phone" %}</label>
             <input
               id="shipper_phone"
               class="shipper-input"
               name="phone"
               value="{{ row.phone|default:'' }}"
-              placeholder="Phone number"
+              placeholder="{% ds_text "Phone number" %}"
               autocomplete="off"
             >
           </div>
 
           <div class="shipper-field">
-            <label for="shipper_type">Type</label>
+            <label for="shipper_type">{% ds_text "Type" %}</label>
             <select id="shipper_type" class="shipper-select" name="shipper_type">
-              <option value="DELIVERY" {% if row.shipper_type == "DELIVERY" %}selected{% endif %}>Delivery</option>
-              <option value="PROVINCE" {% if row.shipper_type == "PROVINCE" %}selected{% endif %}>Province</option>
-              <option value="RETURN" {% if row.shipper_type == "RETURN" %}selected{% endif %}>Return</option>
+              <option value="DELIVERY" {% if row.shipper_type == "DELIVERY" %}selected{% endif %}>{% ds_text "Delivery" %}</option>
+              <option value="PROVINCE" {% if row.shipper_type == "PROVINCE" %}selected{% endif %}>{% ds_text "Province" %}</option>
+              <option value="RETURN" {% if row.shipper_type == "RETURN" %}selected{% endif %}>{% ds_text "Return" %}</option>
             </select>
             <div class="shipper-hint">
               Delivery = Phnom Penh driver · Province = carrier / partner · Return = return handling.
@@ -372,9 +373,9 @@
           </div>
 
           <div class="shipper-field">
-            <label>Status</label>
+            <label>{% ds_text "Status" %}</label>
             <div class="shipper-check">
-              <span>Shipper status</span>
+              <span>{% ds_text "Shipper status" %}</span>
 
               <input
                 type="checkbox"
@@ -384,20 +385,20 @@
                 {% if row.is_active %}checked{% endif %}
               >
 
-              <div class="shipper-status-switch" role="group" aria-label="Shipper status">
+              <div class="shipper-status-switch" role="group" aria-label="{% ds_text "Shipper status" %}">
                 <button
                   type="button"
                   id="shipperStatusActive"
                   class="shipper-status-btn active-choice {% if row.is_active %}is-selected{% endif %}"
                 >
-                  Active
+                  {% ds_text "Active" %}
                 </button>
                 <button
                   type="button"
                   id="shipperStatusInactive"
                   class="shipper-status-btn inactive-choice {% if not row.is_active %}is-selected{% endif %}"
                 >
-                  Inactive
+                  {% ds_text "Inactive" %}
                 </button>
               </div>
             </div>
@@ -405,7 +406,7 @@
 
           {% if mode == "edit" %}
             <div class="shipper-field full">
-              <label>Shipper Code</label>
+              <label>{% ds_text "Shipper Code" %}</label>
               <input class="shipper-input" value="{{ row.code|default:'-' }}" disabled>
             </div>
           {% endif %}
@@ -414,7 +415,7 @@
         {% if portal_data %}
           <div class="shipper-divider"></div>
 
-          <h3 class="shipper-section-title">Shipper Portal Login</h3>
+          <h3 class="shipper-section-title">{% ds_text "Shipper Portal Login" %}</h3>
 
           <div class="shipper-form-grid">
             <div class="shipper-field full">
@@ -426,7 +427,7 @@
                   value="1"
                   {% if portal_data.portal_enabled %}checked{% endif %}
                 >
-                <span>Enable shipper portal login</span>
+                <span>{% ds_text "Enable shipper portal login" %}</span>
               </label>
               <div class="shipper-hint">
                 Enable this if the shipper needs their own DS Express account.
@@ -434,20 +435,20 @@
             </div>
 
             <div class="shipper-field portal-field">
-              <label for="portal_username">Username</label>
+              <label for="portal_username">{% ds_text "Username" %}</label>
               <input
                 id="portal_username"
                 class="shipper-input portal-input"
                 name="portal_username"
                 value="{{ portal_data.portal_username|default:'' }}"
-                placeholder="Shipper username"
+                placeholder="{% ds_text "Shipper username" %}"
                 autocomplete="off"
               >
             </div>
 
             <div class="shipper-field portal-field">
               <label for="portal_password">
-                {% if mode == "edit" %}Reset / New Password{% else %}Password{% endif %}
+                {% if mode == "edit" %}{% ds_text "Reset / New Password" %}{% else %}{% ds_text "Password" %}{% endif %}
               </label>
               <input
                 id="portal_password"
@@ -464,10 +465,10 @@
 
         <div class="shipper-actions">
           <a class="shipper-btn shipper-btn-ghost" href="{% url 'shipper_list' %}">
-            Cancel
+            {% ds_text "Cancel" %}
           </a>
           <button class="shipper-btn shipper-btn-primary" type="submit">
-            {% if mode == "edit" %}Save Changes{% else %}Create Shipper{% endif %}
+            {% if mode == "edit" %}{% ds_text "Save Changes" %}{% else %}{% ds_text "Create Shipper" %}{% endif %}
           </button>
         </div>
       </form>

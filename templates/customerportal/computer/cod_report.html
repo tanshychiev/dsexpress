@@ -1,6 +1,7 @@
 {% extends "customerportal/computer/base.html" %}
+{% load ds_language %}
 
-{% block title %}Province COD | DS EXPRESS Computer Portal{% endblock %}
+{% block title %}{% ds_text "Province COD | DS EXPRESS Computer Portal" %}{% endblock %}
 {% block nav_cod_report %}active{% endblock %}
 
 {% block extra_css %}
@@ -115,15 +116,15 @@
 <div class="pc-wrap">
   <div class="pc-head">
     <div>
-      <div class="pc-title">Province COD Orders</div>
-      <div class="pc-sub">Province COD report for {{ seller.name }}. Customer view is locked to this seller only.</div>
+      <div class="pc-title">{% ds_text "Province COD Orders" %}</div>
+      <div class="pc-sub">{% ds_text "Province COD report for" %} {{ seller.name }}{% ds_text ". Customer view is locked to this seller only." %}</div>
     </div>
 
     <div class="pc-user-card">
       <b>{{ seller.name|slice:":1" }}</b>
       <span>
         <strong>{{ seller.name }}</strong>
-        <small>Seller account</small>
+        <small>{% ds_text "Seller account" %}</small>
       </span>
     </div>
   </div>
@@ -131,40 +132,40 @@
   <div class="pc-card pc-filter-card">
     <form method="get" class="pc-filter">
       <div class="pc-field">
-        <label>Date From</label>
+        <label>{% ds_text "Date From" %}</label>
         <input class="pc-input" type="date" name="date_from" value="{{ date_from }}">
       </div>
 
       <div class="pc-field">
-        <label>Date To</label>
+        <label>{% ds_text "Date To" %}</label>
         <input class="pc-input" type="date" name="date_to" value="{{ date_to }}">
       </div>
 
       <div class="pc-field">
-        <label>COD Status</label>
+        <label>{% ds_text "COD Status" %}</label>
         <select class="pc-input" name="status">
-          <option value="">All</option>
-          <option value="PENDING" {% if status == "PENDING" %}selected{% endif %}>Pending / Not Sent</option>
-          <option value="SENT" {% if status == "SENT" %}selected{% endif %}>Sent</option>
-          <option value="RECEIVED" {% if status == "RECEIVED" %}selected{% endif %}>Received</option>
-          <option value="PAID" {% if status == "PAID" %}selected{% endif %}>Paid</option>
-          <option value="RETURNED" {% if status == "RETURNED" %}selected{% endif %}>Returned</option>
+          <option value="">{% ds_text "All" %}</option>
+          <option value="PENDING" {% if status == "PENDING" %}selected{% endif %}>{% ds_text "Pending / Not Sent" %}</option>
+          <option value="SENT" {% if status == "SENT" %}selected{% endif %}>{% ds_text "Sent" %}</option>
+          <option value="RECEIVED" {% if status == "RECEIVED" %}selected{% endif %}>{% ds_text "Received" %}</option>
+          <option value="PAID" {% if status == "PAID" %}selected{% endif %}>{% ds_text "Paid" %}</option>
+          <option value="RETURNED" {% if status == "RETURNED" %}selected{% endif %}>{% ds_text "Returned" %}</option>
         </select>
       </div>
 
       <div class="pc-field">
-        <label>Seller Settlement</label>
+        <label>{% ds_text "Seller Settlement" %}</label>
         <select class="pc-input" name="settlement">
-          <option value="">All</option>
-          <option value="UNSETTLED" {% if settlement == "UNSETTLED" %}selected{% endif %}>Unsettled</option>
-          <option value="SETTLED" {% if settlement == "SETTLED" %}selected{% endif %}>Settled</option>
+          <option value="">{% ds_text "All" %}</option>
+          <option value="UNSETTLED" {% if settlement == "UNSETTLED" %}selected{% endif %}>{% ds_text "Unsettled" %}</option>
+          <option value="SETTLED" {% if settlement == "SETTLED" %}selected{% endif %}>{% ds_text "Settled" %}</option>
         </select>
       </div>
 
       <div class="pc-field">
-        <label>Carrier</label>
+        <label>{% ds_text "Carrier" %}</label>
         <select class="pc-input" name="shipper">
-          <option value="">All</option>
+          <option value="">{% ds_text "All" %}</option>
           {% for shipper in shippers %}
             <option value="{{ shipper.id }}" {% if shipper_id|stringformat:"s" == shipper.id|stringformat:"s" %}selected{% endif %}>{{ shipper.name }}</option>
           {% endfor %}
@@ -172,31 +173,31 @@
       </div>
 
       <div class="pc-field" style="min-width:240px">
-        <label>Search</label>
-        <input class="pc-input" name="q" value="{{ q }}" placeholder="Tracking, phone, receiver, reference...">
+        <label>{% ds_text "Search" %}</label>
+        <input class="pc-input" name="q" value="{{ q }}" placeholder="{% ds_text "Tracking, phone, receiver, reference..." %}">
       </div>
 
       <input type="hidden" name="sort" value="{{ sort }}">
       <input type="hidden" name="direction" value="{{ direction }}">
 
-      <button class="pc-btn pc-dark" type="submit">Search</button>
-      <a class="pc-btn pc-soft" href="{% url 'portal:computer_cod_report' %}">Show Today</a>
+      <button class="pc-btn pc-dark" type="submit">{% ds_text "Search" %}</button>
+      <a class="pc-btn pc-soft" href="{% url 'portal:computer_cod_report' %}">{% ds_text "Show Today" %}</a>
     </form>
   </div>
 
   <div class="pc-grid pc-grid-four">
-    <div class="pc-stat"><span>Total Orders</span><strong>{{ summary.count }}</strong></div>
-    <div class="pc-stat"><span>Received</span><strong>{{ summary.received }}</strong></div>
-    <div class="pc-stat"><span>Returned</span><strong>{{ summary.returned }}</strong></div>
-    <div class="pc-stat"><span>Pending</span><strong>{{ summary.pending }}</strong></div>
-    <div class="pc-stat"><span>Average Done Rate</span><strong>{{ summary.done_rate|floatformat:1 }}%</strong></div>
+    <div class="pc-stat"><span>{% ds_text "Total Orders" %}</span><strong>{{ summary.count }}</strong></div>
+    <div class="pc-stat"><span>{% ds_text "Received" %}</span><strong>{{ summary.received }}</strong></div>
+    <div class="pc-stat"><span>{% ds_text "Returned" %}</span><strong>{{ summary.returned }}</strong></div>
+    <div class="pc-stat"><span>{% ds_text "Pending" %}</span><strong>{{ summary.pending }}</strong></div>
+    <div class="pc-stat"><span>{% ds_text "Average Done Rate" %}</span><strong>{{ summary.done_rate|floatformat:1 }}%</strong></div>
   </div>
 
   <div class="pc-summary-card">
     <div class="pc-summary-head">
       <div>
-        <h2>COD List Summary</h2>
-        <p>Grouped by original sent date. Later received, settled and returned results stay on the same sent-date row.</p>
+        <h2>{% ds_text "COD List Summary" %}</h2>
+        <p>{% ds_text "Grouped by original sent date. Later received, settled and returned results stay on the same sent-date row." %}</p>
       </div>
       <div class="pc-summary-badge">{{ date_from }} → {{ date_to }}</div>
     </div>
@@ -206,13 +207,13 @@
         <table class="pc-summary-table">
           <thead>
             <tr>
-              <th style="width:105px">Date</th>
-              <th>Sent<br>Orders</th>
-              <th>Sent<br>COD</th>
-              <th>Received<br>Orders</th>
-              <th>Settled<br>Orders</th>
-              <th>Returned<br>Orders</th>
-              <th>Done<br>Rate</th>
+              <th style="width:105px">{% ds_text "Date" %}</th>
+              <th>{% ds_text "Sent" %}<br>{% ds_text "Orders" %}</th>
+              <th>{% ds_text "Sent" %}<br>COD</th>
+              <th>{% ds_text "Received" %}<br>{% ds_text "Orders" %}</th>
+              <th>{% ds_text "Settled" %}<br>{% ds_text "Orders" %}</th>
+              <th>{% ds_text "Returned" %}<br>{% ds_text "Orders" %}</th>
+              <th>{% ds_text "Done" %}<br>{% ds_text "Rate" %}</th>
             </tr>
           </thead>
           <tbody>
@@ -228,7 +229,7 @@
               </tr>
             {% empty %}
               <tr>
-                <td colspan="7" class="pc-empty">No COD summary data.</td>
+                <td colspan="7" class="pc-empty">{% ds_text "No COD summary data." %}</td>
               </tr>
             {% endfor %}
           </tbody>
@@ -242,17 +243,17 @@
       <div class="pc-report-title">
         <div class="pc-report-icon">$</div>
         <div>
-          <h2>Province COD Report</h2>
+          <h2>{% ds_text "Province COD Report" %}</h2>
           <p>{{ date_from }} → {{ date_to }}</p>
         </div>
       </div>
 
       <div class="pc-top-actions">
         <a class="pc-btn pc-blue" href="{% if current_query %}?{{ current_query }}&action=export{% else %}?action=export{% endif %}">
-          Download Excel
+          {% ds_text "Download Excel" %}
         </a>
         <button class="pc-btn pc-primary" type="button" onclick="window.print()">
-          Print / PDF
+          {% ds_text "Print / PDF" %}
         </button>
       </div>
     </div>
@@ -263,19 +264,19 @@
           <thead>
             <tr>
               <th style="width:58px"><a href="{{ sort_urls.id }}">ID <span class="sort-mark">{% if sort == "id" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-              <th style="width:100px"><a href="{{ sort_urls.sent_date }}">Date <span class="sort-mark">{% if sort == "sent_date" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-                            <th style="width:138px"><a href="{{ sort_urls.tracking }}">Tracking <span class="sort-mark">{% if sort == "tracking" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-              <th style="width:135px" class="no-sort">Order Code</th>
-              <th style="width:110px" class="no-sort">Seller Name</th>
-                            <th style="width:120px"><a href="{{ sort_urls.receiver }}">Receiver <span class="sort-mark">{% if sort == "receiver" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-              <th style="width:100px"><a href="{{ sort_urls.phone }}">Phone <span class="sort-mark">{% if sort == "phone" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-              <th style="width:230px" class="no-sort">Address</th>
-              <th style="width:95px"><a href="{{ sort_urls.original_cod }}">Original COD <span class="sort-mark">{% if sort == "original_cod" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-              <th style="width:90px"><a href="{{ sort_urls.province_fee }}">Province Fee <span class="sort-mark">{% if sort == "province_fee" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-              <th style="width:95px"><a href="{{ sort_urls.status }}">Status <span class="sort-mark">{% if sort == "status" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-              <th style="width:90px"><a href="{{ sort_urls.net_cod }}">Net COD <span class="sort-mark">{% if sort == "net_cod" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-              <th style="width:85px"><a href="{{ sort_urls.settled }}">Settled <span class="sort-mark">{% if sort == "settled" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-              <th style="width:190px" class="no-sort">Reason / Note</th>
+              <th style="width:100px"><a href="{{ sort_urls.sent_date }}">{% ds_text "Date" %} <span class="sort-mark">{% if sort == "sent_date" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+                            <th style="width:138px"><a href="{{ sort_urls.tracking }}">{% ds_text "Tracking" %} <span class="sort-mark">{% if sort == "tracking" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+              <th style="width:135px" class="no-sort">{% ds_text "Order Code" %}</th>
+              <th style="width:110px" class="no-sort">{% ds_text "Seller Name" %}</th>
+                            <th style="width:120px"><a href="{{ sort_urls.receiver }}">{% ds_text "Receiver" %} <span class="sort-mark">{% if sort == "receiver" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+              <th style="width:100px"><a href="{{ sort_urls.phone }}">{% ds_text "Phone" %} <span class="sort-mark">{% if sort == "phone" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+              <th style="width:230px" class="no-sort">{% ds_text "Address" %}</th>
+              <th style="width:95px"><a href="{{ sort_urls.original_cod }}">{% ds_text "Original COD" %} <span class="sort-mark">{% if sort == "original_cod" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+              <th style="width:90px"><a href="{{ sort_urls.province_fee }}">{% ds_text "Province Fee" %} <span class="sort-mark">{% if sort == "province_fee" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+              <th style="width:95px"><a href="{{ sort_urls.status }}">{% ds_text "Status" %} <span class="sort-mark">{% if sort == "status" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+              <th style="width:90px"><a href="{{ sort_urls.net_cod }}">{% ds_text "Net COD" %} <span class="sort-mark">{% if sort == "net_cod" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+              <th style="width:85px"><a href="{{ sort_urls.settled }}">{% ds_text "Settled" %} <span class="sort-mark">{% if sort == "settled" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+              <th style="width:190px" class="no-sort">{% ds_text "Reason / Note" %}</th>
             </tr>
           </thead>
 
@@ -299,10 +300,10 @@
                 <td class="right"><span class="pc-net">${{ item.net_cod|floatformat:2 }}</span></td>
                 <td class="center">
                   {% if item.seller_settled %}
-                    <span class="pc-pill paid">YES</span>
+                    <span class="pc-pill paid">{% ds_text "YES" %}</span>
                     <span class="pc-small">{{ item.seller_settled_at|date:"Y-m-d" }}</span>
                   {% else %}
-                    <span class="pc-pill pending">NO</span>
+                    <span class="pc-pill pending">{% ds_text "NO" %}</span>
                   {% endif %}
                 </td>
                 <td class="pc-address">
@@ -322,8 +323,8 @@
                 <td colspan="14" class="pc-empty">
                   <div class="pc-empty-box">
                     <div class="pc-empty-icon">$</div>
-                    <div class="pc-empty-title">No Province COD orders found</div>
-                    <div class="pc-empty-sub">Try another date range or status filter.</div>
+                    <div class="pc-empty-title">{% ds_text "No Province COD orders found" %}</div>
+                    <div class="pc-empty-sub">{% ds_text "Try another date range or status filter." %}</div>
                   </div>
                 </td>
               </tr>

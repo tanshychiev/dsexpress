@@ -1,6 +1,7 @@
 {% extends "base.html" %}
+{% load ds_language %}
 
-{% block page_title %}Seller Portal Report{% endblock %}
+{% block page_title %}{% ds_text "Seller Portal Report" %}{% endblock %}
 {% block page_subtitle %}{{ row.name }} user activity and login history{% endblock %}
 
 {% block content %}
@@ -66,13 +67,13 @@
     <div>
       <h1>{{ row.name }}</h1>
       <p>
-        Seller {{ row.code }} · {{ start_date|date:"d M Y" }} to {{ end_date|date:"d M Y" }}
+        {% ds_text "Seller" %} {{ row.code }} · {{ start_date|date:"d M Y" }} {% ds_text "to" %} {{ end_date|date:"d M Y" }}
       </p>
     </div>
 
     <div class="spr-actions">
-      <a class="spr-btn" href="{% url 'seller_edit' row.id %}">Edit Seller</a>
-      <a class="spr-btn" href="{% url 'seller_list' %}?search=1">Seller List</a>
+      <a class="spr-btn" href="{% url 'seller_edit' row.id %}">{% ds_text "Edit Seller" %}</a>
+      <a class="spr-btn" href="{% url 'seller_list' %}?search=1">{% ds_text "Seller List" %}</a>
     </div>
   </section>
 
@@ -80,28 +81,28 @@
     <div class="spr-card-body">
       <form method="get" class="spr-filter">
         <div class="spr-field">
-          <label>Period</label>
+          <label>{% ds_text "Period" %}</label>
           <select class="spr-input" name="period" id="sprPeriod">
-            <option value="today" {% if period == "today" %}selected{% endif %}>Today</option>
-            <option value="last_7_days" {% if period == "last_7_days" %}selected{% endif %}>Last 7 Days</option>
-            <option value="last_30_days" {% if period == "last_30_days" %}selected{% endif %}>Last 30 Days</option>
-            <option value="this_month" {% if period == "this_month" %}selected{% endif %}>This Month</option>
-            <option value="custom" {% if period == "custom" %}selected{% endif %}>Custom</option>
+            <option value="today" {% if period == "today" %}selected{% endif %}>{% ds_text "Today" %}</option>
+            <option value="last_7_days" {% if period == "last_7_days" %}selected{% endif %}>{% ds_text "Last 7 Days" %}</option>
+            <option value="last_30_days" {% if period == "last_30_days" %}selected{% endif %}>{% ds_text "Last 30 Days" %}</option>
+            <option value="this_month" {% if period == "this_month" %}selected{% endif %}>{% ds_text "This Month" %}</option>
+            <option value="custom" {% if period == "custom" %}selected{% endif %}>{% ds_text "Custom" %}</option>
           </select>
         </div>
 
         <div class="spr-field">
-          <label>From</label>
+          <label>{% ds_text "From" %}</label>
           <input class="spr-input spr-custom-date" type="date" name="from" value="{{ start_date|date:'Y-m-d' }}">
         </div>
 
         <div class="spr-field">
-          <label>To</label>
+          <label>{% ds_text "To" %}</label>
           <input class="spr-input spr-custom-date" type="date" name="to" value="{{ end_date|date:'Y-m-d' }}">
         </div>
 
         <div class="spr-filter-actions">
-          <button class="spr-filter-btn" type="submit">Run Report</button>
+          <button class="spr-filter-btn" type="submit">{% ds_text "Run Report" %}</button>
         </div>
       </form>
     </div>
@@ -109,41 +110,41 @@
 
   <section class="spr-stat-grid">
     <article class="spr-stat">
-      <span>Active Hours</span>
+      <span>{% ds_text "Active Hours" %}</span>
       <strong>{{ totals.active_hours }}</strong>
-      <small>{{ totals.active_minutes }} minutes</small>
+      <small>{{ totals.active_minutes }} {% ds_text "minutes" %}</small>
     </article>
     <article class="spr-stat">
-      <span>Page Views</span>
+      <span>{% ds_text "Page Views" %}</span>
       <strong>{{ totals.page_views }}</strong>
-      <small>Portal page requests</small>
+      <small>{% ds_text "Portal page requests" %}</small>
     </article>
     <article class="spr-stat">
-      <span>Active Users</span>
+      <span>{% ds_text "Active Users" %}</span>
       <strong>{{ totals.active_users }}</strong>
-      <small>Unique users in range</small>
+      <small>{% ds_text "Unique users in range" %}</small>
     </article>
     <article class="spr-stat">
-      <span>Active Days</span>
+      <span>{% ds_text "Active Days" %}</span>
       <strong>{{ totals.active_days }}</strong>
-      <small>Days with activity</small>
+      <small>{% ds_text "Days with activity" %}</small>
     </article>
     <article class="spr-stat">
-      <span>Linked Accounts</span>
+      <span>{% ds_text "Linked Accounts" %}</span>
       <strong>{{ account_summary.total_linked_accounts }}</strong>
       <small>{{ account_summary.active_additional_count }} active additional</small>
     </article>
     <article class="spr-stat">
-      <span>Online Now</span>
+      <span>{% ds_text "Online Now" %}</span>
       <strong>{{ account_summary.online_count }}</strong>
-      <small>Active within 5 minutes</small>
+      <small>{% ds_text "Active within 5 minutes" %}</small>
     </article>
   </section>
 
   <section class="spr-card">
     <header class="spr-card-head">
       <div>
-        <h2>Usage by User</h2>
+        <h2>{% ds_text "Usage by User" %}</h2>
         <p>Measured active time, page views and active days.</p>
       </div>
     </header>
@@ -152,13 +153,13 @@
       <table class="spr-table">
         <thead>
           <tr>
-            <th>User</th>
-            <th>Username</th>
-            <th>Active Hours</th>
-            <th>Active Minutes</th>
-            <th>Page Views</th>
-            <th>Active Days</th>
-            <th>Last Seen</th>
+            <th>{% ds_text "User" %}</th>
+            <th>{% ds_text "Username" %}</th>
+            <th>{% ds_text "Active Hours" %}</th>
+            <th>{% ds_text "Active Minutes" %}</th>
+            <th>{% ds_text "Page Views" %}</th>
+            <th>{% ds_text "Active Days" %}</th>
+            <th>{% ds_text "Last Seen" %}</th>
           </tr>
         </thead>
         <tbody>
@@ -169,7 +170,7 @@
                   <span class="spr-avatar">{{ item.user__username|slice:":1" }}</span>
                   <span>
                     <strong>{{ item.display_name }}</strong>
-                    <small>Seller portal user</small>
+                    <small>{% ds_text "Seller portal user" %}</small>
                   </span>
                 </div>
               </td>
@@ -194,7 +195,7 @@
     <section class="spr-card">
       <header class="spr-card-head">
         <div>
-          <h2>Most Used Pages</h2>
+          <h2>{% ds_text "Most Used Pages" %}</h2>
           <p>Ranked by active time and page views.</p>
         </div>
       </header>
@@ -205,9 +206,9 @@
               <div class="spr-list-row">
                 <div class="spr-list-main">
                   <strong>{{ page.page_name|default:page.page_key }}</strong>
-                  <small>{{ page.page_views }} views · {{ page.page_key }}</small>
+                  <small>{{ page.page_views }} {% ds_text "views ·" %} {{ page.page_key }}</small>
                 </div>
-                <div class="spr-list-value">{{ page.active_minutes }} min</div>
+                <div class="spr-list-value">{{ page.active_minutes }} {% ds_text "min" %}</div>
               </div>
             {% endfor %}
           </div>
@@ -220,7 +221,7 @@
     <section class="spr-card">
       <header class="spr-card-head">
         <div>
-          <h2>Daily Usage</h2>
+          <h2>{% ds_text "Daily Usage" %}</h2>
           <p>Combined shop activity for each day.</p>
         </div>
       </header>
@@ -231,9 +232,9 @@
               <div class="spr-list-row">
                 <div class="spr-list-main">
                   <strong>{{ day.usage_date|date:"d M Y" }}</strong>
-                  <small>{{ day.active_users }} users · {{ day.page_views }} views</small>
+                  <small>{{ day.active_users }} {% ds_text "users ·" %} {{ day.page_views }} {% ds_text "views" %}</small>
                 </div>
-                <div class="spr-list-value">{{ day.active_minutes }} min</div>
+                <div class="spr-list-value">{{ day.active_minutes }} {% ds_text "min" %}</div>
               </div>
             {% endfor %}
           </div>
@@ -247,7 +248,7 @@
   <section class="spr-card">
     <header class="spr-card-head">
       <div>
-        <h2>Login Sessions</h2>
+        <h2>{% ds_text "Login Sessions" %}</h2>
         <p>Latest 100 sessions in the selected period.</p>
       </div>
     </header>
@@ -255,14 +256,14 @@
       <table class="spr-table">
         <thead>
           <tr>
-            <th>User</th>
-            <th>Login</th>
-            <th>Last Activity</th>
-            <th>Logout</th>
-            <th>Active Minutes</th>
-            <th>Last Page</th>
+            <th>{% ds_text "User" %}</th>
+            <th>{% ds_text "Login" %}</th>
+            <th>{% ds_text "Last Activity" %}</th>
+            <th>{% ds_text "Logout" %}</th>
+            <th>{% ds_text "Active Minutes" %}</th>
+            <th>{% ds_text "Last Page" %}</th>
             <th>IP</th>
-            <th>Status</th>
+            <th>{% ds_text "Status" %}</th>
           </tr>
         </thead>
         <tbody>
@@ -277,9 +278,9 @@
               <td>{{ session.ip_address|default:"-" }}</td>
               <td>
                 {% if session.logout_at %}
-                  <span class="spr-status closed">Closed</span>
+                  <span class="spr-status closed">{% ds_text "Closed" %}</span>
                 {% else %}
-                  <span class="spr-status open">Open</span>
+                  <span class="spr-status open">{% ds_text "Open" %}</span>
                 {% endif %}
               </td>
             </tr>
@@ -294,7 +295,7 @@
   <section class="spr-card">
     <header class="spr-card-head">
       <div>
-        <h2>User & Role Audit History</h2>
+        <h2>{% ds_text "User & Role Audit History" %}</h2>
         <p>Latest 100 user, password and role management actions.</p>
       </div>
     </header>
@@ -302,11 +303,11 @@
       <table class="spr-table">
         <thead>
           <tr>
-            <th>Date</th>
-            <th>Action</th>
-            <th>Performed By</th>
-            <th>Target User</th>
-            <th>Description</th>
+            <th>{% ds_text "Date" %}</th>
+            <th>{% ds_text "Action" %}</th>
+            <th>{% ds_text "Performed By" %}</th>
+            <th>{% ds_text "Target User" %}</th>
+            <th>{% ds_text "Description" %}</th>
             <th>IP</th>
           </tr>
         </thead>

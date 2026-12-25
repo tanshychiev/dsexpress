@@ -1,7 +1,8 @@
 {% extends "base.html" %}
+{% load ds_language %}
 
-{% block page_title %}Orders{% endblock %}
-{% block page_subtitle %}Search, manage, print, and update orders{% endblock %}
+{% block page_title %}{% ds_text "Orders" %}{% endblock %}
+{% block page_subtitle %}{% ds_text "Search, manage, print, and update orders" %}{% endblock %}
 
 {% block content %}
 <style>
@@ -944,13 +945,13 @@
     <div class="orders-head">
       <div class="orders-title-wrap">
         <div class="orders-eyebrow">DS EXPRESS</div>
-        <h1 class="orders-title">Orders</h1>
-        <div class="orders-title-note">Search and manage delivery orders</div>
+        <h1 class="orders-title">{% ds_text "Orders" %}</h1>
+        <div class="orders-title-note">{% ds_text "Search and manage delivery orders" %}</div>
       </div>
 
       <div class="orders-toggle-wrap">
-        <button class="orders-btn" type="button" id="toggleSearch">Hide filters</button>
-        <button class="orders-btn" type="button" id="toggleMore">Hide details</button>
+        <button class="orders-btn" type="button" id="toggleSearch">{% ds_text "Hide filters" %}</button>
+        <button class="orders-btn" type="button" id="toggleMore">{% ds_text "Hide details" %}</button>
       </div>
     </div>
 
@@ -964,37 +965,37 @@
 
         <div class="orders-search-grid">
           <div class="orders-field">
-            <label class="orders-label">From date</label>
+            <label class="orders-label">{% ds_text "From date" %}</label>
             <input class="orders-input" type="date" name="from_date" value="{{ request.GET.from_date|default:'' }}">
           </div>
 
           <div class="orders-field">
-            <label class="orders-label">From time</label>
+            <label class="orders-label">{% ds_text "From time" %}</label>
             <input class="orders-input" type="time" name="from_time" value="{{ request.GET.from_time|default:'' }}">
           </div>
 
           <div class="orders-field">
-            <label class="orders-label">To date</label>
+            <label class="orders-label">{% ds_text "To date" %}</label>
             <input class="orders-input" type="date" name="to_date" value="{{ request.GET.to_date|default:'' }}">
           </div>
 
           <div class="orders-field">
-            <label class="orders-label">To time</label>
+            <label class="orders-label">{% ds_text "To time" %}</label>
             <input class="orders-input" type="time" name="to_time" value="{{ request.GET.to_time|default:'' }}">
           </div>
 
           <div class="orders-field mobile-full">
-            <label class="orders-label">Tracking number</label>
+            <label class="orders-label">{% ds_text "Tracking number" %}</label>
             <input class="orders-input" type="text" name="tracking" value="{{ request.GET.tracking|default:'' }}" placeholder="DS2026...">
           </div>
 
           <div class="orders-field mobile-full">
-            <label class="orders-label">Order code</label>
-            <input class="orders-input" type="text" name="order_code" value="{{ request.GET.order_code|default:'' }}" placeholder="Seller order code">
+            <label class="orders-label">{% ds_text "Order code" %}</label>
+            <input class="orders-input" type="text" name="order_code" value="{{ request.GET.order_code|default:'' }}" placeholder="{% ds_text "Seller order code" %}">
           </div>
 
           <div class="orders-field mobile-full">
-            <label class="orders-label">Shop</label>
+            <label class="orders-label">{% ds_text "Shop" %}</label>
             <input
               class="orders-input"
               type="text"
@@ -1014,29 +1015,29 @@
           </div>
 
           <div class="orders-field mobile-full">
-            <label class="orders-label">Receiver name</label>
-            <input class="orders-input" type="text" name="receiver_name" value="{{ request.GET.receiver_name|default:'' }}" placeholder="Receiver name">
+            <label class="orders-label">{% ds_text "Receiver name" %}</label>
+            <input class="orders-input" type="text" name="receiver_name" value="{{ request.GET.receiver_name|default:'' }}" placeholder="{% ds_text "Receiver name" %}">
           </div>
 
           <div class="orders-field mobile-full">
-            <label class="orders-label">Receiver phone</label>
-            <input class="orders-input" type="tel" inputmode="tel" name="receiver_phone" value="{{ request.GET.receiver_phone|default:'' }}" placeholder="Receiver phone">
+            <label class="orders-label">{% ds_text "Receiver phone" %}</label>
+            <input class="orders-input" type="tel" inputmode="tel" name="receiver_phone" value="{{ request.GET.receiver_phone|default:'' }}" placeholder="{% ds_text "Receiver phone" %}">
           </div>
 
           <div class="orders-field mobile-full">
-            <label class="orders-label">Status</label>
+            <label class="orders-label">{% ds_text "Status" %}</label>
             <select class="orders-select" name="status">
-              <option value="">All status</option>
-              <option value="DONE" {% if request.GET.status == 'DONE' %}selected{% endif %}>DONE</option>
-              <option value="PENDING" {% if request.GET.status == 'PENDING' %}selected{% endif %}>PENDING</option>
+              <option value="">{% ds_text "All status" %}</option>
+              <option value="DONE" {% if request.GET.status == 'DONE' %}selected{% endif %}>{% ds_text "DONE" %}</option>
+              <option value="PENDING" {% if request.GET.status == 'PENDING' %}selected{% endif %}>{% ds_text "PENDING" %}</option>
             </select>
           </div>
 
           <div class="orders-field search-action-field">
-            <label class="orders-label">Actions</label>
+            <label class="orders-label">{% ds_text "Actions" %}</label>
             <div class="orders-search-actions">
-              <button class="orders-btn orders-btn-primary" type="submit">Search</button>
-              <a class="orders-btn" href="{{ request.path }}">Clear</a>
+              <button class="orders-btn orders-btn-primary" type="submit">{% ds_text "Search" %}</button>
+              <a class="orders-btn" href="{{ request.path }}">{% ds_text "Clear" %}</a>
             </div>
           </div>
         </div>
@@ -1044,7 +1045,7 @@
         <div class="search-note">
           <span class="search-note-icon">i</span>
           <span>
-            Search and Download Excel require at least one field. When From date is selected and To date is empty, the system searches through today.
+            {% ds_text "Search and Download Excel require at least one field. When From date is selected and To date is empty, the system searches through today." %}
           </span>
         </div>
       </form>
@@ -1052,36 +1053,36 @@
 
     <div class="orders-toolbar">
       <div class="orders-toolbar-left">
-        <a class="orders-btn" href="{% url 'download_orders_excel' %}?{{ params }}" id="downloadExcelBtn">Download Excel</a>
-        <a class="orders-btn" href="{% url 'import_orders' %}">Upload</a>
-        <a class="orders-btn" href="{% url 'bulk_update' %}">Bulk Update</a>
-        <a class="orders-btn" href="{% url 'order_trash' %}">Trash</a>
-        <a class="orders-btn" href="{% url 'audit_log_list' %}">Audit Logs</a>
-        <a class="orders-btn orders-btn-primary" href="{% url 'receive_invoice_list' %}">Receive Invoice</a>
+        <a class="orders-btn" href="{% url 'download_orders_excel' %}?{{ params }}" id="downloadExcelBtn">{% ds_text "Download Excel" %}</a>
+        <a class="orders-btn" href="{% url 'import_orders' %}">{% ds_text "Upload" %}</a>
+        <a class="orders-btn" href="{% url 'bulk_update' %}">{% ds_text "Bulk Update" %}</a>
+        <a class="orders-btn" href="{% url 'order_trash' %}">{% ds_text "Trash" %}</a>
+        <a class="orders-btn" href="{% url 'audit_log_list' %}">{% ds_text "Audit Logs" %}</a>
+        <a class="orders-btn orders-btn-primary" href="{% url 'receive_invoice_list' %}">{% ds_text "Receive Invoice" %}</a>
       </div>
 
       <div class="orders-toolbar-right">
-        <button class="orders-btn orders-btn-success" type="button" id="btnPrint">Print</button>
-        <button class="orders-btn orders-btn-danger" type="button" id="btnDelete">Delete</button>
-        <button class="orders-btn" type="button" id="check_all">Check All</button>
-        <button class="orders-btn" type="button" id="uncheck_all">Uncheck All</button>
+        <button class="orders-btn orders-btn-success" type="button" id="btnPrint">{% ds_text "Print" %}</button>
+        <button class="orders-btn orders-btn-danger" type="button" id="btnDelete">{% ds_text "Delete" %}</button>
+        <button class="orders-btn" type="button" id="check_all">{% ds_text "Check All" %}</button>
+        <button class="orders-btn" type="button" id="uncheck_all">{% ds_text "Uncheck All" %}</button>
       </div>
     </div>
 
     <div class="orders-summary">
       <div class="orders-summary-main">
         {% if request.GET.search %}
-          Total result: {{ total_results|default:0 }} order{{ total_results|default:0|pluralize }}
+          {% ds_text "Total result:" %} {{ total_results|default:0 }} {% ds_text "order" %}{{ total_results|default:0|pluralize }}
         {% else %}
-          Please search first.
+          {% ds_text "Please search first." %}
         {% endif %}
       </div>
 
       <div class="orders-summary-note">
         {% if page_obj and page_obj.object_list %}
-          Showing {{ page_obj.start_index }}-{{ page_obj.end_index }} of {{ total_results|default:0 }}
+          {% ds_text "Showing" %} {{ page_obj.start_index }}-{{ page_obj.end_index }} {% ds_text "of" %} {{ total_results|default:0 }}
         {% else %}
-          No orders displayed
+          {% ds_text "No orders displayed" %}
         {% endif %}
       </div>
     </div>
@@ -1094,22 +1095,22 @@
         <table class="orders-table">
           <thead>
             <tr>
-              <th style="width:55px;">No.</th>
-              <th style="width:150px;">Tracking</th>
-              <th class="orders-more-col" style="width:150px;">Create Date</th>
-              <th style="width:150px;">Shop</th>
-              <th class="orders-more-col" style="width:150px;">Order Code</th>
-              <th style="width:240px;">Receiver Location</th>
-              <th style="width:140px;">Receiver Phone</th>
-              <th style="width:140px;">Receiver Name</th>
-              <th class="orders-more-col" style="width:90px;">Price</th>
+              <th style="width:55px;">{% ds_text "No." %}</th>
+              <th style="width:150px;">{% ds_text "Tracking" %}</th>
+              <th class="orders-more-col" style="width:150px;">{% ds_text "Create Date" %}</th>
+              <th style="width:150px;">{% ds_text "Shop" %}</th>
+              <th class="orders-more-col" style="width:150px;">{% ds_text "Order Code" %}</th>
+              <th style="width:240px;">{% ds_text "Receiver Location" %}</th>
+              <th style="width:140px;">{% ds_text "Receiver Phone" %}</th>
+              <th style="width:140px;">{% ds_text "Receiver Name" %}</th>
+              <th class="orders-more-col" style="width:90px;">{% ds_text "Price" %}</th>
               <th class="orders-more-col" style="width:90px;">COD</th>
-              <th style="width:120px;">Status</th>
-              <th style="width:150px;">Complete Date</th>
-              <th style="width:150px;">Shipper</th>
-              <th style="width:200px;">Reason</th>
-              <th style="width:70px;" class="orders-center">Printed</th>
-              <th style="width:55px;" class="orders-center">Select</th>
+              <th style="width:120px;">{% ds_text "Status" %}</th>
+              <th style="width:150px;">{% ds_text "Complete Date" %}</th>
+              <th style="width:150px;">{% ds_text "Shipper" %}</th>
+              <th style="width:200px;">{% ds_text "Reason" %}</th>
+              <th style="width:70px;" class="orders-center">{% ds_text "Printed" %}</th>
+              <th style="width:55px;" class="orders-center">{% ds_text "Select" %}</th>
             </tr>
           </thead>
 
@@ -1159,7 +1160,7 @@
                   <td class="orders-more-col" data-label="COD">${{ o.cod|default:0 }}</td>
 
                   <td class="order-status" data-label="Status">
-                    <span class="status-pill status-{{ o.status|lower }}">{{ o.status }}</span>
+                    <span class="status-pill status-{{ o.status|lower }}">{% ds_text o.status %}</span>
                   </td>
 
                   <td data-label="Complete Date">
@@ -1177,9 +1178,9 @@
                   <td data-label="Shipper">
                     {% if o.pickup_booking %}
                       {% if o.pickup_booking.method == "CUSTOMER_PICKUP" %}
-                        Customer Pickup
+                        {% ds_text "Customer Pickup" %}
                       {% elif o.pickup_booking.method == "GRAB" %}
-                        Grab / External Rider
+                        {% ds_text "Grab / External Rider" %}
                       {% else %}
                         {{ o.pickup_booking.get_method_display }}
                       {% endif %}
@@ -1219,18 +1220,18 @@
       {% if page_obj and page_obj.paginator.num_pages > 1 %}
         <div class="orders-pager">
           {% if page_obj.has_previous %}
-            <a href="?{{ params }}&page=1">First</a>
-            <a href="?{{ params }}&page={{ page_obj.previous_page_number }}">Previous</a>
+            <a href="?{{ params }}&page=1">{% ds_text "First" %}</a>
+            <a href="?{{ params }}&page={{ page_obj.previous_page_number }}">{% ds_text "Previous" %}</a>
           {% endif %}
 
           <span>
-            Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
-            · {{ page_obj.start_index }}-{{ page_obj.end_index }} of {{ total_results|default:0 }}
+            {% ds_text "Page" %} {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+            · {{ page_obj.start_index }}-{{ page_obj.end_index }} {% ds_text "of" %} {{ total_results|default:0 }}
           </span>
 
           {% if page_obj.has_next %}
-            <a href="?{{ params }}&page={{ page_obj.next_page_number }}">Next</a>
-            <a href="?{{ params }}&page={{ page_obj.paginator.num_pages }}">Last</a>
+            <a href="?{{ params }}&page={{ page_obj.next_page_number }}">{% ds_text "Next" %}</a>
+            <a href="?{{ params }}&page={{ page_obj.paginator.num_pages }}">{% ds_text "Last" %}</a>
           {% endif %}
         </div>
       {% endif %}
@@ -1238,39 +1239,39 @@
   </div>
 </div>
 
-<div class="mobile-action-bar" aria-label="Selected order actions">
+<div class="mobile-action-bar" aria-label="{% ds_text "Selected order actions" %}">
   <div class="mobile-selected-count">
     <strong id="mobileSelectedCount">0</strong>
-    selected
+    {% ds_text "selected" %}
   </div>
-  <button class="orders-btn orders-btn-success" type="button" id="mobilePrint">Print</button>
-  <button class="orders-btn orders-btn-danger" type="button" id="mobileDelete">Delete</button>
-  <button class="orders-btn mobile-select-all" type="button" id="mobileSelectAll" aria-label="Select all">✓</button>
+  <button class="orders-btn orders-btn-success" type="button" id="mobilePrint">{% ds_text "Print" %}</button>
+  <button class="orders-btn orders-btn-danger" type="button" id="mobileDelete">{% ds_text "Delete" %}</button>
+  <button class="orders-btn mobile-select-all" type="button" id="mobileSelectAll" aria-label="{% ds_text "Select all" %}">✓</button>
 </div>
 
 <div class="orders-loading" id="ordersLoading" aria-hidden="true">
   <div class="orders-loading-card">
     <div class="orders-loading-logo">DS</div>
-    <div class="orders-loading-text">Loading orders...</div>
+    <div class="orders-loading-text">{% ds_text "Loading orders..." %}</div>
   </div>
 </div>
 
 <div class="lock-download-modal" id="lockDownloadModal" aria-hidden="true">
   <div class="lock-download-backdrop" id="lockDownloadBackdrop"></div>
   <div class="lock-download-card">
-    <h3>Download Excel</h3>
-    <p>Do you want to lock DS Express while you edit this downloaded file?</p>
+    <h3>{% ds_text "Download Excel" %}</h3>
+    <p>{% ds_text "Do you want to lock DS Express while you edit this downloaded file?" %}</p>
 
     <form method="post" action="{% url 'system_lock_and_download' %}" id="lockDownloadForm">
       {% csrf_token %}
       <input type="hidden" name="next_url" id="lockDownloadNextUrl" value="">
-      <label class="lock-reason-label" for="lockReason">Reason for locking system *</label>
+      <label class="lock-reason-label" for="lockReason">{% ds_text "Reason for locking system *" %}</label>
       <textarea class="lock-reason-input" id="lockReason" name="lock_reason" required placeholder="Example: Updating downloaded orders / Correcting bulk data"></textarea>
-      <div class="lock-note">While locked, staff can search and view data, but cannot create, edit, delete, change reason/notes, or perform other data-changing actions.</div>
+      <div class="lock-note">{% ds_text "While locked, staff can search and view data, but cannot create, edit, delete, change reason/notes, or perform other data-changing actions." %}</div>
       <div class="lock-download-actions">
-        <button class="orders-btn" type="button" id="lockDownloadCancel">Cancel</button>
-        <button class="orders-btn" type="button" id="downloadWithoutLock">Download Only</button>
-        <button class="orders-btn orders-btn-success" type="submit">Download &amp; Lock System</button>
+        <button class="orders-btn" type="button" id="lockDownloadCancel">{% ds_text "Cancel" %}</button>
+        <button class="orders-btn" type="button" id="downloadWithoutLock">{% ds_text "Download Only" %}</button>
+        <button class="orders-btn orders-btn-success" type="submit">{% ds_text "Download & Lock System" %}</button>
       </div>
     </form>
   </div>

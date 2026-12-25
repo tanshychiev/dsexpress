@@ -1,3 +1,4 @@
+{% load ds_language %}
 {# Global DS loader: internal + phone portal + computer portal. #}
 <style>
   :root{
@@ -153,7 +154,7 @@
   id="dsGlobalLoader"
   aria-hidden="true"
   aria-live="polite"
-  aria-label="Page is loading"
+  aria-label="{% ds_text "Page is loading" %}"
 >
   <div class="ds-loader-card" role="status">
     <div class="ds-loader-icon" aria-hidden="true">
@@ -161,8 +162,8 @@
       <div class="ds-loader-logo">DS</div>
     </div>
 
-    <div class="ds-loader-title">Loading</div>
-    <div class="ds-loader-note">Please wait a moment...</div>
+    <div class="ds-loader-title">{% ds_text "Loading" %}</div>
+    <div class="ds-loader-note">{% ds_text "Please wait a moment..." %}</div>
   </div>
 </div>
 
@@ -191,7 +192,7 @@
   function paintLoaderNow(note){
     clearTimers();
     const noteEl = loader.querySelector('.ds-loader-note');
-    if (noteEl) noteEl.textContent = note || 'Please wait a moment...';
+    if (noteEl) noteEl.textContent = note || window.dsUI('Please wait a moment...');
     document.documentElement.classList.add("ds-loading");
     document.body.classList.add("ds-loading");
     loader.classList.add("is-visible");
@@ -269,7 +270,7 @@
     if (!url) return;
 
     const downloading = link.hasAttribute('download') || link.hasAttribute('data-download') || isDownloadUrl(url);
-    paintLoaderNow(downloading ? 'Preparing your file...' : undefined);
+    paintLoaderNow(downloading ? window.dsUI('Preparing your file...') : undefined);
 
     if (downloading){
       // File responses normally keep the current page alive, so always clear
@@ -303,12 +304,12 @@
 
     if (form.dataset.dsLoaderSubmitting === "1"){
       delete form.dataset.dsLoaderSubmitting;
-      paintLoaderNow(downloading ? 'Preparing your file...' : undefined);
+      paintLoaderNow(downloading ? window.dsUI('Preparing your file...') : undefined);
       if (downloading) scheduleDownloadHide();
       return;
     }
 
-    paintLoaderNow(downloading ? 'Preparing your file...' : undefined);
+    paintLoaderNow(downloading ? window.dsUI('Preparing your file...') : undefined);
     if (downloading) scheduleDownloadHide();
     if (!touchDevice) return;
 

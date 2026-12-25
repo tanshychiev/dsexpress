@@ -1,8 +1,11 @@
+{% load ds_language %}
 <!doctype html>
-<html>
+<html lang="{% ds_lang %}">
 <head>
+{% include "includes/ds_language_head.html" %}
+
 <meta charset="utf-8" />
-<title>Label</title>
+<title>{% ds_text "Label" %}</title>
 
 <style>
 @page{
@@ -361,31 +364,31 @@ body{
       <div class="top-left">
         <div class="brand-row">
           <div class="brand">DS EXPRESS</div>
-          <div class="print-date">PRINT : {% now "d/m/Y H:i" %}</div>
+          <div class="print-date">{% ds_text "PRINT :" %} {% now "d/m/Y H:i" %}</div>
         </div>
 
         <div class="tracking-box">
-          Tracking: {{ sn }}
+          {% ds_text "Tracking:" %} {{ sn }}
         </div>
 
         <div class="mini-row">
-          <div class="label-text">Shop:</div>
+          <div class="label-text">{% ds_text "Shop:" %}</div>
           <div class="value shop-value">{{ order.seller.name|default:"" }}</div>
 
-          <div class="label-text seller-label">Seller:</div>
+          <div class="label-text seller-label">{% ds_text "Seller:" %}</div>
           <div class="value seller-value">{{ order.seller_name|default:"" }}</div>
         </div>
 
         <div class="mini-row">
-          <div class="label-text">Code:</div>
+          <div class="label-text">{% ds_text "Code:" %}</div>
           <div class="value code-value">{{ order.seller_order_code|default:"-" }}</div>
 
-          <div class="label-text qty-label">Qty:</div>
+          <div class="label-text qty-label">{% ds_text "Qty:" %}</div>
           <div class="value qty-value">{{ order.quantity|default:"-" }}</div>
         </div>
 
         <div class="mini-row item-row">
-          <div class="label-text">Item:</div>
+          <div class="label-text">{% ds_text "Item:" %}</div>
           <div class="value item-value">{{ order.product_desc|default:"-"|truncatechars:150 }}</div>
         </div>
       </div>
@@ -395,7 +398,7 @@ body{
           {% if qr_src %}
             <img src="{{ qr_src }}" alt="QR">
           {% else %}
-            <div>No QR</div>
+            <div>{% ds_text "No QR" %}</div>
           {% endif %}
         </div>
       </div>
@@ -405,18 +408,18 @@ body{
     <div class="middle">
 
       <div class="middle-row">
-        <div class="label-text">Location:</div>
+        <div class="label-text">{% ds_text "Location:" %}</div>
         <div class="value">{{ order.receiver_address|default:"-" }}</div>
       </div>
 
       <div class="middle-row">
-        <div class="label-text">Phone:</div>
+        <div class="label-text">{% ds_text "Phone:" %}</div>
         <div class="value">{{ order.receiver_phone|default:"-" }}</div>
       </div>
 
       <div class="bottom-row">
         <div class="bottom-block">
-          <div class="small-label">Customer</div>
+          <div class="small-label">{% ds_text "Customer" %}</div>
           <div class="value">{{ order.receiver_name|default:"-" }}</div>
         </div>
       </div>
@@ -433,7 +436,7 @@ body{
           <div class="money-value">{{ cod_usd|floatformat:2 }}</div>
         </div>
 
-        <div class="or-text">or</div>
+        <div class="or-text">{% ds_text "or" %}</div>
 
         <div class="money-block">
           <div class="money-currency">៛</div>
@@ -447,7 +450,7 @@ body{
 </div>
 
 <div class="printBtn">
-  <button onclick="window.print()">Print</button>
+  <button onclick="window.print()">{% ds_text "Print" %}</button>
 </div>
 
 </body>

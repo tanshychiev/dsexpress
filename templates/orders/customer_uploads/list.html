@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% load ds_language %}
 
-{% block title %}Customer Uploads{% endblock %}
-{% block page_title %}Customer Uploads{% endblock %}
-{% block page_subtitle %}Review seller Excel uploads before creating real orders{% endblock %}
+{% block title %}{% ds_text "Customer Uploads" %}{% endblock %}
+{% block page_title %}{% ds_text "Customer Uploads" %}{% endblock %}
+{% block page_subtitle %}{% ds_text "Review seller Excel uploads before creating real orders" %}{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -27,14 +28,14 @@
   <div class="cu-card">
     <div style="display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;">
       <div>
-        <h2 style="margin:0;font-size:22px;font-weight:950;">Customer Upload Approval</h2>
-        <div style="color:var(--muted);font-size:12px;font-weight:750;margin-top:5px;">Pending uploads: {{ pending_count }}</div>
+        <h2 style="margin:0;font-size:22px;font-weight:950;">{% ds_text "Customer Upload Approval" %}</h2>
+        <div style="color:var(--muted);font-size:12px;font-weight:750;margin-top:5px;">{% ds_text "Pending uploads:" %} {{ pending_count }}</div>
       </div>
       <div class="cu-actions">
-        <a class="cu-btn {% if status == 'PENDING' %}active{% endif %}" href="?status=PENDING">Pending</a>
-        <a class="cu-btn {% if status == 'IMPORTED' %}active{% endif %}" href="?status=IMPORTED">Imported</a>
-        <a class="cu-btn {% if status == 'REJECTED' %}active{% endif %}" href="?status=REJECTED">Rejected</a>
-        <a class="cu-btn {% if status == 'ALL' %}active{% endif %}" href="?status=ALL">All</a>
+        <a class="cu-btn {% if status == 'PENDING' %}active{% endif %}" href="?status=PENDING">{% ds_text "Pending" %}</a>
+        <a class="cu-btn {% if status == 'IMPORTED' %}active{% endif %}" href="?status=IMPORTED">{% ds_text "Imported" %}</a>
+        <a class="cu-btn {% if status == 'REJECTED' %}active{% endif %}" href="?status=REJECTED">{% ds_text "Rejected" %}</a>
+        <a class="cu-btn {% if status == 'ALL' %}active{% endif %}" href="?status=ALL">{% ds_text "All" %}</a>
       </div>
     </div>
   </div>
@@ -44,18 +45,18 @@
       <table>
         <thead>
           <tr>
-            <th>Batch</th>
-            <th>Shop</th>
-            <th>File Name</th>
-            <th>Upload Remark</th>
-            <th>Status</th>
-            <th>Total</th>
-            <th>Valid</th>
-            <th>Error</th>
-            <th>Duplicate</th>
-            <th>Imported</th>
-            <th>Uploaded By</th>
-            <th>Time</th>
+            <th>{% ds_text "Batch" %}</th>
+            <th>{% ds_text "Shop" %}</th>
+            <th>{% ds_text "File Name" %}</th>
+            <th>{% ds_text "Upload Remark" %}</th>
+            <th>{% ds_text "Status" %}</th>
+            <th>{% ds_text "Total" %}</th>
+            <th>{% ds_text "Valid" %}</th>
+            <th>{% ds_text "Error" %}</th>
+            <th>{% ds_text "Duplicate" %}</th>
+            <th>{% ds_text "Imported" %}</th>
+            <th>{% ds_text "Uploaded By" %}</th>
+            <th>{% ds_text "Time" %}</th>
             <th></th>
           </tr>
         </thead>
@@ -66,7 +67,7 @@
             <td>{{ batch.seller.name }}</td>
             <td class="file-cell">{{ batch.display_filename|default:batch.original_filename|default:"-" }}</td>
             <td class="remark-cell">{{ batch.display_upload_remark|default:batch.upload_remark|default:"-" }}</td>
-            <td><span class="status {{ batch.status }}">{{ batch.status }}</span></td>
+            <td><span class="status {{ batch.status }}">{% ds_text batch.status %}</span></td>
             <td>{{ batch.total_rows }}</td>
             <td>{{ batch.valid_rows }}</td>
             <td>{{ batch.error_rows }}</td>
@@ -74,10 +75,10 @@
             <td>{{ batch.imported_count }}</td>
             <td>{{ batch.uploaded_by.username|default:"-" }}</td>
             <td>{{ batch.created_at|date:"d-M-Y H:i" }}</td>
-            <td><a class="cu-btn" href="{% url 'staff_customer_upload_detail' batch.id %}">Review</a></td>
+            <td><a class="cu-btn" href="{% url 'staff_customer_upload_detail' batch.id %}">{% ds_text "Review" %}</a></td>
           </tr>
           {% empty %}
-          <tr><td colspan="13" style="text-align:center;color:var(--muted);padding:24px;">No uploads found.</td></tr>
+          <tr><td colspan="13" style="text-align:center;color:var(--muted);padding:24px;">{% ds_text "No uploads found." %}</td></tr>
           {% endfor %}
         </tbody>
       </table>

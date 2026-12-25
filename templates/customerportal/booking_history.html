@@ -1,7 +1,8 @@
 {% extends "customerportal/base.html" %}
+{% load ds_language %}
 {% load static %}
 
-{% block title %}Booking History{% endblock %}
+{% block title %}{% ds_text "Booking History" %}{% endblock %}
 
 {% block extra_css %}
 <link
@@ -102,20 +103,20 @@
         <a
           href="{% url 'portal:booking_seller' %}"
           class="header-icon history-back-btn"
-          aria-label="Back to booking"
+          aria-label="{% ds_text "Back to booking" %}"
         >
           ‹
         </a>
 
         <div class="history-brand">
           <div class="history-logo">DS</div>
-          <h1>Booking History</h1>
+          <h1>{% ds_text "Booking History" %}</h1>
         </div>
 
         <a
           href="{% url 'portal:dashboard' %}"
           class="header-icon history-home-btn"
-          aria-label="Go to dashboard"
+          aria-label="{% ds_text "Go to dashboard" %}"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M3 10.5 12 3l9 7.5"></path>
@@ -133,42 +134,42 @@
             <article class="history-card">
               <div class="history-card-top">
                 <div>
-                  <h3>Booking #{{ booking.id }}</h3>
+                  <h3>{% ds_text "Booking #" %}{{ booking.id }}</h3>
                   <p>{{ booking.created_at|date:"d/m/Y H:i" }}</p>
                 </div>
 
                 <span class="status-badge status-{{ booking.status|lower }}">
-                  {{ booking.get_status_display }}
+                  {% ds_text booking.get_status_display %}
                 </span>
               </div>
 
               <div class="history-info-grid">
                 <div class="info-box">
-                  <span>Phone</span>
+                  <span>{% ds_text "Phone" %}</span>
                   <strong>{{ booking.sender_phone }}</strong>
                 </div>
 
                 <div class="info-box">
-                  <span>Total Package</span>
+                  <span>{% ds_text "Total Package" %}</span>
                   <strong>{{ booking.total_pc }}</strong>
                 </div>
               </div>
 
               <div class="info-box full-box">
-                <span>Pickup Address</span>
+                <span>{% ds_text "Pickup Address" %}</span>
                 <strong>{{ booking.sender_address }}</strong>
               </div>
 
               {% if booking.remark %}
                 <div class="info-box full-box">
-                  <span>Remark</span>
+                  <span>{% ds_text "Remark" %}</span>
                   <strong>{{ booking.remark }}</strong>
                 </div>
               {% endif %}
 
               <div class="timeline-row">
                 <div class="time-card">
-                  <span>Est. Pick Up</span>
+                  <span>{% ds_text "Est. Pick Up" %}</span>
                   <strong>{{ booking.pickup_date|date:"d/m/Y" }}</strong>
                   <p>{{ booking.pickup_time }}</p>
                 </div>
@@ -176,7 +177,7 @@
                 <div class="time-sep" aria-hidden="true">→</div>
 
                 <div class="time-card">
-                  <span>Est. Arrive</span>
+                  <span>{% ds_text "Est. Arrive" %}</span>
                   <strong>{{ booking.arrive_date|date:"d/m/Y" }}</strong>
                   <p>{{ booking.arrive_time }}</p>
                 </div>
@@ -187,14 +188,14 @@
       {% else %}
         <div class="empty-history">
           <div class="empty-icon" aria-hidden="true">📦</div>
-          <h3>No booking yet</h3>
-          <p>Your booking history will appear here.</p>
+          <h3>{% ds_text "No booking yet" %}</h3>
+          <p>{% ds_text "Your booking history will appear here." %}</p>
 
           <a
             href="{% url 'portal:booking_seller' %}"
             class="new-booking-btn"
           >
-            Create Booking
+            {% ds_text "Create Booking" %}
           </a>
         </div>
       {% endif %}

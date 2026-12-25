@@ -1,19 +1,20 @@
 {% extends "base.html" %}
+{% load ds_language %}
 {% block page_title %}{{ title }}{% endblock %}
-{% block page_subtitle %}Confirm delete{% endblock %}
+{% block page_subtitle %}{% ds_text "Confirm delete" %}{% endblock %}
 
 {% block content %}
 <div class="card" style="max-width:720px;">
   <div class="card-title">{{ title }}</div>
 
   <div style="padding:12px 0; font-size:16px;">
-    {{ message }}
+    {% ds_text message %}
   </div>
 
   <form method="post" style="display:flex; gap:10px; justify-content:flex-end;">
     {% csrf_token %}
-    <a class="btn btn-ghost" href="{{ cancel_url }}">Cancel</a>
-    <button class="btn btn-danger" type="submit">Yes, Delete</button>
+    <a class="btn btn-ghost" href="{{ cancel_url }}">{% ds_text "Cancel" %}</a>
+    <button class="btn btn-danger" type="submit">{% ds_text "Yes, Delete" %}</button>
   </form>
 </div>
 {% endblock %}

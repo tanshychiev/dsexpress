@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% load ds_language %}
 
-{% block title %}Province COD Batch Detail{% endblock %}
-{% block page_title %}Province COD{% endblock %}
-{% block page_subtitle %}Batch Detail{% endblock %}
+{% block title %}{% ds_text "Province COD Batch Detail" %}{% endblock %}
+{% block page_title %}{% ds_text "Province COD" %}{% endblock %}
+{% block page_subtitle %}{% ds_text "Batch Detail" %}{% endblock %}
 
 {% block content %}
 <div class="card pp-card">
@@ -11,32 +12,32 @@
   <div class="pp-header">
     <div>
       <div class="pp-title">
-        Batch <span class="mono trk">PVCOD-{{ batch.id }}</span>
+        {% ds_text "Batch" %} <span class="mono trk">PVCOD-{{ batch.id }}</span>
 
         {% if batch.status == "SENT" %}
-          <span class="pp-state pp-green">SENT</span>
+          <span class="pp-state pp-green">{% ds_text "SENT" %}</span>
         {% elif batch.status == "CANCELLED" %}
-          <span class="pp-state pp-red">CANCELLED</span>
+          <span class="pp-state pp-red">{% ds_text "CANCELLED" %}</span>
         {% else %}
-          <span class="pp-state pp-yellow">PENDING</span>
+          <span class="pp-state pp-yellow">{% ds_text "PENDING" %}</span>
         {% endif %}
       </div>
 
       <div class="pp-meta">
         <span class="meta-item">
-          Carrier: <b>{{ batch.shipper.name|default:"-" }}</b>
+          {% ds_text "Carrier:" %} <b>{{ batch.shipper.name|default:"-" }}</b>
         </span>
 
         <span class="sep">•</span>
 
         <span class="meta-item">
-          Assigned by: <b>{{ batch.created_by.username|default:"-" }}</b>
+          {% ds_text "Assigned by:" %} <b>{{ batch.created_by.username|default:"-" }}</b>
         </span>
 
         <span class="sep">•</span>
 
         <span class="meta-item">
-          Created at:
+          {% ds_text "Created at:" %}
           <b>{{ batch.created_at|date:"Y-m-d H:i" }}</b>
         </span>
 
@@ -50,22 +51,22 @@
         <span class="sep">•</span>
 
         <span class="meta-item">
-          Total orders: <span class="big-num">{{ totals.count }}</span>
+          {% ds_text "Total orders:" %} <span class="big-num">{{ totals.count }}</span>
         </span>
       </div>
     </div>
 
     <div class="pp-actions no-print">
       <a class="btn btn-ghost" href="{% url 'provincecod:batch_list' %}">
-        Back
+        {% ds_text "Back" %}
       </a>
 
       <a class="btn btn-primary" href="{% url 'provincecod:batch_print' batch.pk %}" target="_blank" rel="noopener">
-        Print Orders
+        {% ds_text "Print Orders" %}
       </a>
 
       <a class="btn btn-primary" href="{% url 'provincecod:report' %}">
-        Province COD Report
+        {% ds_text "Province COD Report" %}
       </a>
 
       {% if batch.status == "PENDING" %}
@@ -76,10 +77,10 @@
           <button
             type="submit"
             class="btn btn-success js-confirm"
-            data-title="Complete this Province COD batch?"
-            data-text="All orders will become DONE in Delivery Report and Province COD status will become SENT."
+            data-title="{% ds_text "Complete this Province COD batch?" %}"
+            data-text="{% ds_text "All orders will become DONE in Delivery Report and Province COD status will become SENT." %}"
           >
-            ✅ Complete Sent
+            {% ds_text "✅ Complete Sent" %}
           </button>
         </form>
 
@@ -90,10 +91,10 @@
           <button
             type="submit"
             class="btn btn-danger js-confirm"
-            data-title="Cancel this Province COD batch?"
-            data-text="All pending orders will be restored to their previous status."
+            data-title="{% ds_text "Cancel this Province COD batch?" %}"
+            data-text="{% ds_text "All pending orders will be restored to their previous status." %}"
           >
-            🛑 Cancel
+            {% ds_text "🛑 Cancel" %}
           </button>
         </form>
       {% endif %}
@@ -103,55 +104,55 @@
   <!-- SUMMARY -->
   <div class="summary-grid">
     <div class="summary-box">
-      <span>Orders</span>
+      <span>{% ds_text "Orders" %}</span>
       <strong>{{ totals.count }}</strong>
     </div>
 
     <div class="summary-box">
-      <span>Original COD</span>
+      <span>{% ds_text "Original COD" %}</span>
       <strong>${{ totals.original_cod|floatformat:2 }}</strong>
     </div>
 
     <div class="summary-box">
-      <span>Carrier Fee</span>
+      <span>{% ds_text "Carrier Fee" %}</span>
       <strong>${{ totals.carrier_fee|floatformat:2 }}</strong>
     </div>
 
     <div class="summary-box">
-      <span>Net COD</span>
+      <span>{% ds_text "Net COD" %}</span>
       <strong>${{ totals.net_cod|floatformat:2 }}</strong>
     </div>
 
     <div class="summary-box small-stat">
-      <span>Sent</span>
+      <span>{% ds_text "Sent" %}</span>
       <strong>{{ totals.sent }}</strong>
     </div>
 
     <div class="summary-box small-stat">
-      <span>Received</span>
+      <span>{% ds_text "Received" %}</span>
       <strong>{{ totals.received }}</strong>
     </div>
 
     <div class="summary-box small-stat">
-      <span>Paid</span>
+      <span>{% ds_text "Paid" %}</span>
       <strong>{{ totals.paid }}</strong>
     </div>
 
     <div class="summary-box small-stat">
-      <span>Settled</span>
+      <span>{% ds_text "Settled" %}</span>
       <strong>{{ totals.settled }}</strong>
     </div>
   </div>
 
   {% if batch.status == "PENDING" %}
-    <div class="section-title">Edit Batch</div>
+    <div class="section-title">{% ds_text "Edit Batch" %}</div>
 
     <div class="edit-box" style="margin-bottom:12px;">
       <form method="post" class="shipper-form">
         {% csrf_token %}
         <input type="hidden" name="action" value="change_shipper">
 
-        <label class="shipper-label">Change carrier</label>
+        <label class="shipper-label">{% ds_text "Change carrier" %}</label>
 
         <div class="inline-fields">
           <select name="shipper_id" class="shipper-select" required>
@@ -166,7 +167,7 @@
           </select>
 
           <button class="btn btn-primary" type="submit">
-            Save Carrier
+            {% ds_text "Save Carrier" %}
           </button>
         </div>
       </form>
@@ -178,18 +179,18 @@
         <input type="hidden" name="action" value="add_codes">
 
         <label class="shipper-label">
-          Add tracking code(s), one per line
+          {% ds_text "Add tracking code(s), one per line" %}
         </label>
 
         <textarea
           class="scan-box"
           name="scan_codes"
-          placeholder="Scan here..."
+          placeholder="{% ds_text "Scan here..." %}"
         ></textarea>
 
         <div class="edit-actions">
           <button class="btn btn-primary" type="submit">
-            + Add Orders
+            {% ds_text "+ Add Orders" %}
           </button>
         </div>
       </form>
@@ -198,8 +199,8 @@
 
   <!-- TABLE -->
   <div class="section-title-row">
-    <div class="section-title">Province COD Orders</div>
-    <div class="sorted-badge no-print">Sorted by shop name</div>
+    <div class="section-title">{% ds_text "Province COD Orders" %}</div>
+    <div class="sorted-badge no-print">{% ds_text "Sorted by shop name" %}</div>
   </div>
 
   <div class="table-wrap">
@@ -207,19 +208,19 @@
       <thead>
         <tr>
           <th class="th-center" style="width:55px;">N</th>
-          <th class="th-center" style="width:165px;">TRACKING</th>
-          <th class="th-center" style="width:180px;">SELLER</th>
-          <th class="th-center" style="width:220px;">LOCATION</th>
-          <th class="th-center" style="width:170px;">RECEIVER</th>
-          <th class="th-center" style="width:135px;">PHONE</th>
-          <th class="th-center" style="width:120px;">ORIGINAL COD</th>
-          <th class="th-center" style="width:115px;">PROVINCE FEE</th>
-          <th class="th-center" style="width:125px;">COD STATUS</th>
-          <th class="th-center" style="width:150px;">RECEIVED</th>
-          <th class="th-center" style="width:120px;">CARRIER FEE</th>
-          <th class="th-center" style="width:110px;">NET COD</th>
-          <th class="th-center" style="width:95px;">SETTLED</th>
-          <th class="th-center action-column">ACTION</th>
+          <th class="th-center" style="width:165px;">{% ds_text "TRACKING" %}</th>
+          <th class="th-center" style="width:180px;">{% ds_text "SELLER" %}</th>
+          <th class="th-center" style="width:220px;">{% ds_text "LOCATION" %}</th>
+          <th class="th-center" style="width:170px;">{% ds_text "RECEIVER" %}</th>
+          <th class="th-center" style="width:135px;">{% ds_text "PHONE" %}</th>
+          <th class="th-center" style="width:120px;">{% ds_text "ORIGINAL COD" %}</th>
+          <th class="th-center" style="width:115px;">{% ds_text "PROVINCE FEE" %}</th>
+          <th class="th-center" style="width:125px;">{% ds_text "COD STATUS" %}</th>
+          <th class="th-center" style="width:150px;">{% ds_text "RECEIVED" %}</th>
+          <th class="th-center" style="width:120px;">{% ds_text "CARRIER FEE" %}</th>
+          <th class="th-center" style="width:110px;">{% ds_text "NET COD" %}</th>
+          <th class="th-center" style="width:95px;">{% ds_text "SETTLED" %}</th>
+          <th class="th-center action-column">{% ds_text "ACTION" %}</th>
         </tr>
       </thead>
 
@@ -263,15 +264,15 @@
 
             <td class="td-center">
               {% if item.cod_status == "PAID" %}
-                <span class="badge badge-green">SETTLED FROM CARRIER</span>
+                <span class="badge badge-green">{% ds_text "SETTLED FROM CARRIER" %}</span>
               {% elif item.cod_status == "RECEIVED" %}
-                <span class="badge badge-yellow">RECEIVED</span>
+                <span class="badge badge-yellow">{% ds_text "RECEIVED" %}</span>
               {% elif item.cod_status == "RETURNED" %}
-                <span class="badge badge-red">RETURNED</span>
+                <span class="badge badge-red">{% ds_text "RETURNED" %}</span>
               {% elif item.cod_status == "SENT" %}
-                <span class="badge badge-blue">SENT</span>
+                <span class="badge badge-blue">{% ds_text "SENT" %}</span>
               {% else %}
-                <span class="badge badge-gray">NOT SENT</span>
+                <span class="badge badge-gray">{% ds_text "NOT SENT" %}</span>
               {% endif %}
             </td>
 
@@ -299,9 +300,9 @@
 
             <td class="td-center">
               {% if item.seller_settled %}
-                <span class="badge badge-green">YES</span>
+                <span class="badge badge-green">{% ds_text "YES" %}</span>
               {% else %}
-                <span class="badge badge-gray">NO</span>
+                <span class="badge badge-gray">{% ds_text "NO" %}</span>
               {% endif %}
             </td>
 
@@ -315,29 +316,29 @@
                   <button
                     type="submit"
                     class="btn btn-danger btn-small js-confirm"
-                    data-title="Remove this order?"
-                    data-text="This order will be removed from the pending Province COD batch."
+                    data-title="{% ds_text "Remove this order?" %}"
+                    data-text="{% ds_text "This order will be removed from the pending Province COD batch." %}"
                   >
-                    Remove
+                    {% ds_text "Remove" %}
                   </button>
                 </form>
 
               {% elif batch.status == "SENT" %}
                 {% if item.cod_status == "SENT" %}
-                  <form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="item_id" value="{{ item.id }}"><input type="hidden" name="action" value="mark_at_station"><button class="btn btn-primary btn-sm" type="submit">At Station</button></form>
+                  <form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="item_id" value="{{ item.id }}"><input type="hidden" name="action" value="mark_at_station"><button class="btn btn-primary btn-sm" type="submit">{% ds_text "At Station" %}</button></form>
                 {% elif item.cod_status == "AT_STATION" or item.cod_status == "DELIVERY_ISSUE" %}
-                  <form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="item_id" value="{{ item.id }}"><input type="hidden" name="action" value="mark_out_for_delivery"><button class="btn btn-primary btn-sm" type="submit">Out for Delivery</button></form>
-                  {% if item.cod_status == "DELIVERY_ISSUE" %}<form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="item_id" value="{{ item.id }}"><input type="hidden" name="action" value="mark_returning"><input type="text" name="return_reason" placeholder="Return reason" required><button class="btn btn-danger btn-sm" type="submit">Returning</button></form>{% endif %}
+                  <form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="item_id" value="{{ item.id }}"><input type="hidden" name="action" value="mark_out_for_delivery"><button class="btn btn-primary btn-sm" type="submit">{% ds_text "Out for Delivery" %}</button></form>
+                  {% if item.cod_status == "DELIVERY_ISSUE" %}<form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="item_id" value="{{ item.id }}"><input type="hidden" name="action" value="mark_returning"><input type="text" name="return_reason" placeholder="{% ds_text "Return reason" %}" required><button class="btn btn-danger btn-sm" type="submit">{% ds_text "Returning" %}</button></form>{% endif %}
                 {% elif item.cod_status == "OUT_FOR_DELIVERY" %}
-                  <form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="item_id" value="{{ item.id }}"><input type="hidden" name="action" value="mark_received"><button class="btn btn-success btn-sm" type="submit">Received</button></form>
-                  <form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="item_id" value="{{ item.id }}"><input type="hidden" name="action" value="mark_delivery_issue"><input type="text" name="issue_reason" placeholder="Issue reason" required><button class="btn btn-danger btn-sm" type="submit">Delivery Issue</button></form>
+                  <form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="item_id" value="{{ item.id }}"><input type="hidden" name="action" value="mark_received"><button class="btn btn-success btn-sm" type="submit">{% ds_text "Received" %}</button></form>
+                  <form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="item_id" value="{{ item.id }}"><input type="hidden" name="action" value="mark_delivery_issue"><input type="text" name="issue_reason" placeholder="{% ds_text "Issue reason" %}" required><button class="btn btn-danger btn-sm" type="submit">{% ds_text "Delivery Issue" %}</button></form>
                 {% elif item.cod_status == "RETURNING" %}
-                  <form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="item_id" value="{{ item.id }}"><input type="hidden" name="action" value="mark_return_received"><input type="text" name="received_person" placeholder="Received by"><button class="btn btn-success btn-sm" type="submit">Return Received</button></form>
+                  <form method="post" class="inline-form">{% csrf_token %}<input type="hidden" name="item_id" value="{{ item.id }}"><input type="hidden" name="action" value="mark_return_received"><input type="text" name="received_person" placeholder="{% ds_text "Received by" %}"><button class="btn btn-success btn-sm" type="submit">{% ds_text "Return Received" %}</button></form>
                 {% endif %}
 
                 {% if item.cod_status == "RECEIVED" %}
                   <details class="action-details">
-                    <summary>Update COD</summary>
+                    <summary>{% ds_text "Update COD" %}</summary>
 
                     <div class="action-panel">
                       <form method="post" class="action-form">
@@ -348,18 +349,18 @@
                         <input
                           class="action-input"
                           name="received_person"
-                          placeholder="Received by"
+                          placeholder="{% ds_text "Received by" %}"
                         >
 
                         <select class="action-input" name="confirmation_method">
-                          <option value="">Method</option>
+                          <option value="">{% ds_text "Method" %}</option>
                           {% for value, label in confirmation_methods %}
                             <option value="{{ value }}">{{ label }}</option>
                           {% endfor %}
                         </select>
 
                         <button class="btn btn-primary btn-small" type="submit">
-                          Received
+                          {% ds_text "Received" %}
                         </button>
                       </form>
 
@@ -371,17 +372,17 @@
                         <input
                           class="action-input"
                           name="carrier_fee"
-                          placeholder="Carrier fee; blank = auto"
+                          placeholder="{% ds_text "Carrier fee; blank = auto" %}"
                         >
 
                         <input
                           class="action-input"
                           name="carrier_reference"
-                          placeholder="Carrier reference"
+                          placeholder="{% ds_text "Carrier reference" %}"
                         >
 
                         <button class="btn btn-success btn-small" type="submit">
-                          Paid
+                          {% ds_text "Paid" %}
                         </button>
                       </form>
 
@@ -393,11 +394,11 @@
                         <input
                           class="action-input"
                           name="return_reason"
-                          placeholder="Return reason"
+                          placeholder="{% ds_text "Return reason" %}"
                         >
 
                         <button class="btn btn-danger btn-small" type="submit">
-                          Returned
+                          {% ds_text "Returned" %}
                         </button>
                       </form>
                     </div>
@@ -411,7 +412,7 @@
                     <input type="hidden" name="item_id" value="{{ item.id }}">
 
                     <button class="btn btn-dark btn-small" type="submit">
-                      Settled to Customer
+                      {% ds_text "Settled to Customer" %}
                     </button>
                   </form>
 
@@ -422,14 +423,14 @@
                     <input type="hidden" name="item_id" value="{{ item.id }}">
 
                     <button class="btn btn-ghost btn-small" type="submit">
-                      Undo Settle
+                      {% ds_text "Undo Settle" %}
                     </button>
                   </form>
                 {% else %}
                   {% if item.cod_status == "RETURNED" %}
-                    <span class="muted-action">Returned</span>
+                    <span class="muted-action">{% ds_text "Returned" %}</span>
                   {% elif item.cod_status == "PAID" %}
-                    <span class="muted-action">Completed</span>
+                    <span class="muted-action">{% ds_text "Completed" %}</span>
                   {% endif %}
                 {% endif %}
               {% else %}
@@ -440,7 +441,7 @@
         {% empty %}
           <tr>
             <td colspan="14" class="empty-row">
-              No orders in this batch.
+              {% ds_text "No orders in this batch." %}
             </td>
           </tr>
         {% endfor %}

@@ -1,20 +1,21 @@
 {% extends "base.html" %}
+{% load ds_language %}
 
-{% block title %}Business Dashboard{% endblock %}
-{% block page_title %}Business Dashboard{% endblock %}
-{% block page_subtitle %}Live operations, delivery performance, COD, revenue, customers, shippers, and province activity{% endblock %}
+{% block title %}{% ds_text "Business Dashboard" %}{% endblock %}
+{% block page_title %}{% ds_text "Business Dashboard" %}{% endblock %}
+{% block page_subtitle %}{% ds_text "Live operations, delivery performance, COD, revenue, customers, shippers, and province activity" %}{% endblock %}
 
 {% block content %}
 
 <!-- Full-page loading screen. It is visible immediately and hidden after the page finishes loading. -->
-<div id="dashboardLoader" class="dashboard-loader" aria-live="polite" aria-label="Loading dashboard">
+<div id="dashboardLoader" class="dashboard-loader" aria-live="polite" aria-label="{% ds_text "Loading dashboard" %}">
   <div class="loader-panel">
     <div class="loader-logo-wrap" aria-hidden="true">
       <div class="loader-ring"></div>
       <div class="loader-logo">DS</div>
     </div>
-    <div class="loader-title">Loading dashboard</div>
-    <div class="loader-subtitle">Preparing your latest business report…</div>
+    <div class="loader-title">{% ds_text "Loading dashboard" %}</div>
+    <div class="loader-subtitle">{% ds_text "Preparing your latest business report…" %}</div>
     <div class="loader-progress"><span></span></div>
   </div>
 </div>
@@ -29,21 +30,20 @@
     <div class="hero-copy">
       <div class="hero-badge">
         <span class="live-dot"></span>
-        DS EXPRESS · BUSINESS CONTROL CENTER
+        {% ds_text "DS EXPRESS · BUSINESS CONTROL CENTER" %}
       </div>
 
-      <h1>Everything important,<br><span>in one dashboard.</span></h1>
+      <h1>{% ds_text "Everything important," %}<br><span>{% ds_text "in one dashboard." %}</span></h1>
 
       <p>
-        Check today’s operation, delivery performance, COD collection, revenue,
-        customer activity, shipper results, and province delivery data.
+        {% ds_text "Check today’s operation, delivery performance, COD collection, revenue, customer activity, shipper results, and province delivery data." %}
       </p>
 
       <div class="hero-date-caption">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M7 2v3M17 2v3M3.5 9h17M5.5 4h13a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/>
         </svg>
-        Showing {{ date_from|default:"selected date" }} to {{ date_to|default:"selected date" }}
+        {% ds_text "Showing" %} {{ date_from|default:"selected date" }} {% ds_text "to" %} {{ date_to|default:"selected date" }}
       </div>
     </div>
 
@@ -57,19 +57,19 @@
           </svg>
         </div>
         <div>
-          <strong>Report period</strong>
-          <span>Select dates and refresh</span>
+          <strong>{% ds_text "Report period" %}</strong>
+          <span>{% ds_text "Select dates and refresh" %}</span>
         </div>
       </div>
 
       <div class="filter-fields">
         <label class="filter-field">
-          <span>Date from</span>
+          <span>{% ds_text "Date from" %}</span>
           <input type="date" name="date_from" value="{{ date_from }}" required>
         </label>
 
         <label class="filter-field">
-          <span>Date to</span>
+          <span>{% ds_text "Date to" %}</span>
           <input type="date" name="date_to" value="{{ date_to }}" required>
         </label>
       </div>
@@ -78,31 +78,31 @@
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M20 11a8 8 0 1 0-2.34 5.66M20 4v7h-7"/>
         </svg>
-        <span>Refresh dashboard</span>
+        <span>{% ds_text "Refresh dashboard" %}</span>
       </button>
     </form>
   </section>
 
   <!-- MOBILE SECTION SHORTCUTS -->
-  <nav class="section-shortcuts" aria-label="Dashboard sections">
-    <a href="#todayOverview">Overview</a>
-    <a href="#customerReport">Customers</a>
-    <a href="#shipperReport">Shippers</a>
-    <a href="#provinceReport">Province</a>
-    <a href="#trendReport">Trends</a>
+  <nav class="section-shortcuts" aria-label="{% ds_text "Dashboard sections" %}">
+    <a href="#todayOverview">{% ds_text "Overview" %}</a>
+    <a href="#customerReport">{% ds_text "Customers" %}</a>
+    <a href="#shipperReport">{% ds_text "Shippers" %}</a>
+    <a href="#provinceReport">{% ds_text "Province" %}</a>
+    <a href="#trendReport">{% ds_text "Trends" %}</a>
   </nav>
 
   <!-- TODAY KPI -->
   <section id="todayOverview" class="dashboard-section">
     <div class="section-heading">
       <div>
-        <div class="section-kicker">TODAY</div>
-        <h2>Business overview</h2>
-        <p>Fast view of today’s orders, delivery, COD, and revenue.</p>
+        <div class="section-kicker">{% ds_text "TODAY" %}</div>
+        <h2>{% ds_text "Business overview" %}</h2>
+        <p>{% ds_text "Fast view of today’s orders, delivery, COD, and revenue." %}</p>
       </div>
       <div class="section-status">
         <span class="status-pulse"></span>
-        Updated with current dashboard data
+        {% ds_text "Updated with current dashboard data" %}
       </div>
     </div>
 
@@ -114,11 +114,11 @@
               <path d="M12 3v18M3 12h18"/>
             </svg>
           </div>
-          <span class="kpi-tag">New</span>
+          <span class="kpi-tag">{% ds_text "New" %}</span>
         </div>
-        <div class="kpi-label">Created today</div>
+        <div class="kpi-label">{% ds_text "Created today" %}</div>
         <div class="kpi-value">{{ dashboard.today_cards.created|default:0 }}</div>
-        <div class="kpi-foot">New parcels entered</div>
+        <div class="kpi-foot">{% ds_text "New parcels entered" %}</div>
       </article>
 
       <article class="kpi-card kpi-orange">
@@ -130,9 +130,9 @@
           </div>
           <span class="kpi-tag">PP</span>
         </div>
-        <div class="kpi-label">Sent Phnom Penh</div>
+        <div class="kpi-label">{% ds_text "Sent Phnom Penh" %}</div>
         <div class="kpi-value">{{ dashboard.today_cards.sent_pp|default:0 }}</div>
-        <div class="kpi-foot">Assigned for city delivery</div>
+        <div class="kpi-foot">{% ds_text "Assigned for city delivery" %}</div>
       </article>
 
       <article class="kpi-card kpi-amber">
@@ -145,9 +145,9 @@
           </div>
           <span class="kpi-tag">PV</span>
         </div>
-        <div class="kpi-label">Sent province</div>
+        <div class="kpi-label">{% ds_text "Sent province" %}</div>
         <div class="kpi-value">{{ dashboard.today_cards.sent_province|default:0 }}</div>
-        <div class="kpi-foot">Assigned for province delivery</div>
+        <div class="kpi-foot">{% ds_text "Assigned for province delivery" %}</div>
       </article>
 
       <article class="kpi-card kpi-green">
@@ -157,11 +157,11 @@
               <path d="m5 12 4 4L19 6"/>
             </svg>
           </div>
-          <span class="kpi-tag">Done</span>
+          <span class="kpi-tag">{% ds_text "Done" %}</span>
         </div>
-        <div class="kpi-label">Done Phnom Penh</div>
+        <div class="kpi-label">{% ds_text "Done Phnom Penh" %}</div>
         <div class="kpi-value">{{ dashboard.today_cards.done_pp|default:0 }}</div>
-        <div class="kpi-foot">City orders completed</div>
+        <div class="kpi-foot">{% ds_text "City orders completed" %}</div>
       </article>
 
       <article class="kpi-card kpi-mint">
@@ -172,11 +172,11 @@
               <path d="M4 5h7"/>
             </svg>
           </div>
-          <span class="kpi-tag">Done</span>
+          <span class="kpi-tag">{% ds_text "Done" %}</span>
         </div>
-        <div class="kpi-label">Done province</div>
+        <div class="kpi-label">{% ds_text "Done province" %}</div>
         <div class="kpi-value">{{ dashboard.today_cards.done_province|default:0 }}</div>
-        <div class="kpi-foot">Province orders completed</div>
+        <div class="kpi-foot">{% ds_text "Province orders completed" %}</div>
       </article>
 
       <article class="kpi-card kpi-purple">
@@ -189,9 +189,9 @@
           </div>
           <span class="kpi-tag">COD</span>
         </div>
-        <div class="kpi-label">COD total</div>
+        <div class="kpi-label">{% ds_text "COD total" %}</div>
         <div class="kpi-value money">${{ dashboard.today_cards.cod_total|default:0|floatformat:2 }}</div>
-        <div class="kpi-foot">Total collect-on-delivery value</div>
+        <div class="kpi-foot">{% ds_text "Total collect-on-delivery value" %}</div>
       </article>
 
       <article class="kpi-card kpi-cyan">
@@ -202,11 +202,11 @@
               <circle cx="17" cy="13" r="2"/>
             </svg>
           </div>
-          <span class="kpi-tag">Cash</span>
+          <span class="kpi-tag">{% ds_text "Cash" %}</span>
         </div>
-        <div class="kpi-label">Money received</div>
+        <div class="kpi-label">{% ds_text "Money received" %}</div>
         <div class="kpi-value money">${{ dashboard.today_cards.money_received|default:0|floatformat:2 }}</div>
-        <div class="kpi-foot">COD received from shippers</div>
+        <div class="kpi-foot">{% ds_text "COD received from shippers" %}</div>
       </article>
 
       <article class="kpi-card kpi-dark">
@@ -216,11 +216,11 @@
               <path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/>
             </svg>
           </div>
-          <span class="kpi-tag">Income</span>
+          <span class="kpi-tag">{% ds_text "Income" %}</span>
         </div>
-        <div class="kpi-label">Revenue</div>
+        <div class="kpi-label">{% ds_text "Revenue" %}</div>
         <div class="kpi-value money">${{ dashboard.today_cards.revenue_total|default:0|floatformat:2 }}</div>
-        <div class="kpi-foot">Calculated operating revenue</div>
+        <div class="kpi-foot">{% ds_text "Calculated operating revenue" %}</div>
       </article>
     </div>
 
@@ -230,9 +230,9 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>
         </div>
         <div class="performance-content">
-          <span>PP completion</span>
+          <span>{% ds_text "PP completion" %}</span>
           <strong>{{ dashboard.today_cards.pp_done_percent|default:0 }}%</strong>
-          <small>{{ dashboard.today_cards.done_pp|default:0 }} done from {{ dashboard.today_cards.sent_pp|default:0 }} sent</small>
+          <small>{{ dashboard.today_cards.done_pp|default:0 }} {% ds_text "done from" %} {{ dashboard.today_cards.sent_pp|default:0 }} {% ds_text "sent" %}</small>
         </div>
         <div class="progress-track"><span style="--progress: {{ dashboard.today_cards.pp_done_percent|default:0 }}%;"></span></div>
       </article>
@@ -242,9 +242,9 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.2 7-12a7 7 0 1 0-14 0c0 6.8 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg>
         </div>
         <div class="performance-content">
-          <span>Province completion</span>
+          <span>{% ds_text "Province completion" %}</span>
           <strong>{{ dashboard.today_cards.province_done_percent|default:0 }}%</strong>
-          <small>{{ dashboard.today_cards.done_province|default:0 }} done from {{ dashboard.today_cards.sent_province|default:0 }} sent</small>
+          <small>{{ dashboard.today_cards.done_province|default:0 }} {% ds_text "done from" %} {{ dashboard.today_cards.sent_province|default:0 }} {% ds_text "sent" %}</small>
         </div>
         <div class="progress-track"><span style="--progress: {{ dashboard.today_cards.province_done_percent|default:0 }}%;"></span></div>
       </article>
@@ -254,9 +254,9 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 8-8"/><path d="M4 4v8h8"/></svg>
         </div>
         <div class="performance-content">
-          <span>Overall completion</span>
+          <span>{% ds_text "Overall completion" %}</span>
           <strong>{{ dashboard.today_cards.overall_done_percent|default:0 }}%</strong>
-          <small>{{ dashboard.today_cards.total_done|default:0 }} done from {{ dashboard.today_cards.total_sent|default:0 }} sent</small>
+          <small>{{ dashboard.today_cards.total_done|default:0 }} {% ds_text "done from" %} {{ dashboard.today_cards.total_sent|default:0 }} {% ds_text "sent" %}</small>
         </div>
         <div class="progress-track"><span style="--progress: {{ dashboard.today_cards.overall_done_percent|default:0 }}%;"></span></div>
       </article>
@@ -266,9 +266,9 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
         </div>
         <div class="performance-content">
-          <span>Pending total</span>
+          <span>{% ds_text "Pending total" %}</span>
           <strong>{{ dashboard.today_cards.pending_pp|default:0|add:dashboard.today_cards.pending_province|default:0 }}</strong>
-          <small>PP {{ dashboard.today_cards.pending_pp|default:0 }} · Province {{ dashboard.today_cards.pending_province|default:0 }}</small>
+          <small>PP {{ dashboard.today_cards.pending_pp|default:0 }} {% ds_text "· Province" %} {{ dashboard.today_cards.pending_province|default:0 }}</small>
         </div>
         <div class="pending-bar"><span></span></div>
       </article>
@@ -286,27 +286,27 @@
           </svg>
         </div>
         <div>
-          <div class="section-kicker">CUSTOMERS</div>
-          <h2>Customer send report</h2>
+          <div class="section-kicker">{% ds_text "CUSTOMERS" %}</div>
+          <h2>{% ds_text "Customer send report" %}</h2>
           <p>Today’s send, completed, pending, and total pending grouped by customer or shop.</p>
         </div>
       </div>
 
       <div class="summary-chip-grid four-chips">
         <div class="summary-chip chip-blue">
-          <span>Send today</span>
+          <span>{% ds_text "Send today" %}</span>
           <strong>{{ dashboard.customer_send_report.total_send|default:0 }}</strong>
         </div>
         <div class="summary-chip chip-green">
-          <span>Done today</span>
+          <span>{% ds_text "Done today" %}</span>
           <strong>{{ dashboard.customer_send_report.total_done_today|default:0 }}</strong>
         </div>
         <div class="summary-chip chip-orange">
-          <span>Pending today</span>
+          <span>{% ds_text "Pending today" %}</span>
           <strong>{{ dashboard.customer_send_report.total_pending_today|default:0 }}</strong>
         </div>
         <div class="summary-chip chip-red">
-          <span>All pending</span>
+          <span>{% ds_text "All pending" %}</span>
           <strong>{{ dashboard.customer_send_report.total_all_pending|default:0 }}</strong>
         </div>
       </div>
@@ -315,18 +315,18 @@
     <div class="table-shell">
       <div class="table-scroll-hint">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M3 12h18"/></svg>
-        Swipe table left or right on phone
+        {% ds_text "Swipe table left or right on phone" %}
       </div>
       <div class="table-wrap">
         <table class="modern-table mobile-card-table customer-send-table">
           <thead>
             <tr>
               <th class="index-col">#</th>
-              <th>Customer / Shop</th>
-              <th class="number-col">Send today</th>
-              <th class="number-col">Done today</th>
-              <th class="number-col">Pending today</th>
-              <th class="number-col">All pending</th>
+              <th>{% ds_text "Customer / Shop" %}</th>
+              <th class="number-col">{% ds_text "Send today" %}</th>
+              <th class="number-col">{% ds_text "Done today" %}</th>
+              <th class="number-col">{% ds_text "Pending today" %}</th>
+              <th class="number-col">{% ds_text "All pending" %}</th>
             </tr>
           </thead>
           <tbody>
@@ -347,7 +347,7 @@
                 <td colspan="6">
                   <div class="empty-state">
                     <div class="empty-icon">—</div>
-                    <strong>No customer send data</strong>
+                    <strong>{% ds_text "No customer send data" %}</strong>
                     <span>There is no customer activity in this period.</span>
                   </div>
                 </td>
@@ -369,23 +369,23 @@
           </svg>
         </div>
         <div>
-          <div class="section-kicker">SHIPPERS</div>
-          <h2>Shipper done today</h2>
+          <div class="section-kicker">{% ds_text "SHIPPERS" %}</div>
+          <h2>{% ds_text "Shipper done today" %}</h2>
           <p>Phnom Penh and province shipments completed today by each shipper.</p>
         </div>
       </div>
 
       <div class="summary-chip-grid three-chips">
         <div class="summary-chip chip-green">
-          <span>Done PP</span>
+          <span>{% ds_text "Done PP" %}</span>
           <strong>{{ dashboard.shipper_done_today_report.total_done_pp|default:0 }}</strong>
         </div>
         <div class="summary-chip chip-amber">
-          <span>Done province</span>
+          <span>{% ds_text "Done province" %}</span>
           <strong>{{ dashboard.shipper_done_today_report.total_done_pv|default:0 }}</strong>
         </div>
         <div class="summary-chip chip-purple">
-          <span>Total done</span>
+          <span>{% ds_text "Total done" %}</span>
           <strong>{{ dashboard.shipper_done_today_report.total_done|default:0 }}</strong>
         </div>
       </div>
@@ -394,17 +394,17 @@
     <div class="table-shell">
       <div class="table-scroll-hint">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M3 12h18"/></svg>
-        Swipe table left or right on phone
+        {% ds_text "Swipe table left or right on phone" %}
       </div>
       <div class="table-wrap">
         <table class="modern-table mobile-card-table shipper-done-table">
           <thead>
             <tr>
               <th class="index-col">#</th>
-              <th>Shipper</th>
-              <th class="number-col">Done PP</th>
-              <th class="number-col">Done province</th>
-              <th class="number-col">Total done</th>
+              <th>{% ds_text "Shipper" %}</th>
+              <th class="number-col">{% ds_text "Done PP" %}</th>
+              <th class="number-col">{% ds_text "Done province" %}</th>
+              <th class="number-col">{% ds_text "Total done" %}</th>
             </tr>
           </thead>
           <tbody>
@@ -424,8 +424,8 @@
                 <td colspan="5">
                   <div class="empty-state">
                     <div class="empty-icon">—</div>
-                    <strong>No shipper completion data</strong>
-                    <span>No completed delivery was found for today.</span>
+                    <strong>{% ds_text "No shipper completion data" %}</strong>
+                    <span>{% ds_text "No completed delivery was found for today." %}</span>
                   </div>
                 </td>
               </tr>
@@ -447,19 +447,19 @@
           </svg>
         </div>
         <div>
-          <div class="section-kicker">PROVINCE</div>
-          <h2>Province send report</h2>
-          <p>Total province parcels by shipper and shop for the selected date period.</p>
+          <div class="section-kicker">{% ds_text "PROVINCE" %}</div>
+          <h2>{% ds_text "Province send report" %}</h2>
+          <p>{% ds_text "Total province parcels by shipper and shop for the selected date period." %}</p>
         </div>
       </div>
 
       <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:stretch">
         <div class="province-total-card">
-          <span>Total sent to province</span>
+          <span>{% ds_text "Total sent to province" %}</span>
           <strong>{{ dashboard.province_send_report.total_send|default:0 }}</strong>
         </div>
         <div class="province-total-card" style="background:#ecfdf5;min-width:190px">
-          <span>Estimated VET + J&amp;T shipping cost (selected dates)</span>
+          <span>{% ds_text "Estimated VET + J&T shipping cost (selected dates)" %}</span>
           <strong>{{ dashboard.province_send_report.carrier_costs.total_fee_khr|floatformat:0 }} ៛</strong>
           <small>{{ dashboard.province_send_report.carrier_costs.total_orders }} unique carrier orders</small>
         </div>
@@ -469,19 +469,19 @@
     <div style="display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 18px">
       {% for carrier in dashboard.province_send_report.carrier_costs.summary %}
       <div class="summary-chip" style="flex:1;min-width:180px">
-        <span>{{ carrier.name }} (including COD) — {{ carrier.orders }} orders</span>
+        <span>{{ carrier.name }} (including COD) — {{ carrier.orders }} {% ds_text "orders" %}</span>
         <strong>{{ carrier.fee_khr|floatformat:0 }} ៛</strong>
       </div>
       {% endfor %}
     </div>
-    <p style="font-size:12px;opacity:.72;margin:-6px 0 16px">Estimated carrier cost, not COD collected. VET 5,000៛; COD VET and COD Province VET 8,000៛; all J&amp;T 6,000៛. An order in both province workflows counts once.</p>
+    <p style="font-size:12px;opacity:.72;margin:-6px 0 16px">{% ds_text "Estimated carrier cost, not COD collected. VET 5,000៛; COD VET and COD Province VET 8,000៛; all J&T 6,000៛. An order in both province workflows counts once." %}</p>
 
     <div class="province-grid">
       <article class="inner-panel">
         <div class="inner-panel-head">
           <div>
-            <span class="panel-kicker">BY SHIPPER</span>
-            <h3>Total sent by shipper</h3>
+            <span class="panel-kicker">{% ds_text "BY SHIPPER" %}</span>
+            <h3>{% ds_text "Total sent by shipper" %}</h3>
           </div>
           <div class="panel-mini-icon icon-green">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>
@@ -490,7 +490,7 @@
 
         <div class="chart-box province-chart-box">
           <canvas id="provinceShipperChart"></canvas>
-          <div class="chart-empty" data-chart-empty="provinceShipperChart">No chart data</div>
+          <div class="chart-empty" data-chart-empty="provinceShipperChart">{% ds_text "No chart data" %}</div>
         </div>
 
         <div class="table-shell compact-shell">
@@ -499,8 +499,8 @@
               <thead>
                 <tr>
                   <th class="index-col">#</th>
-                  <th>Shipper</th>
-                  <th class="number-col">Total sent</th>
+                  <th>{% ds_text "Shipper" %}</th>
+                  <th class="number-col">{% ds_text "Total sent" %}</th>
                 </tr>
               </thead>
               <tbody>
@@ -527,8 +527,8 @@
       <article class="inner-panel wide-panel">
         <div class="inner-panel-head">
           <div>
-            <span class="panel-kicker">BY SHOP + SHIPPER</span>
-            <h3>Shop province activity</h3>
+            <span class="panel-kicker">{% ds_text "BY SHOP + SHIPPER" %}</span>
+            <h3>{% ds_text "Shop province activity" %}</h3>
           </div>
           <div class="panel-mini-icon icon-amber">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
@@ -537,21 +537,21 @@
 
         <div class="chart-box province-chart-box">
           <canvas id="provinceShopShipperChart"></canvas>
-          <div class="chart-empty" data-chart-empty="provinceShopShipperChart">No chart data</div>
+          <div class="chart-empty" data-chart-empty="provinceShopShipperChart">{% ds_text "No chart data" %}</div>
         </div>
 
         <div class="table-shell compact-shell">
           <div class="table-scroll-hint always-hint">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M3 12h18"/></svg>
-            Swipe to see each shipper column
+            {% ds_text "Swipe to see each shipper column" %}
           </div>
           <div class="table-wrap province-matrix-wrap">
             <table class="modern-table compact-table province-matrix-table">
               <thead>
                 <tr>
                   <th class="sticky-index">#</th>
-                  <th class="sticky-name">Shop</th>
-                  <th class="number-col">Total</th>
+                  <th class="sticky-name">{% ds_text "Shop" %}</th>
+                  <th class="number-col">{% ds_text "Total" %}</th>
                   {% for shipper_name in dashboard.province_send_report.shipper_columns %}
                     <th class="number-col">{{ shipper_name }}</th>
                   {% endfor %}
@@ -583,41 +583,41 @@
   <!-- CARRIER COSTS: selected date range, COD and non-COD breakdown -->
   <section id="carrierFeesReport" class="dashboard-section">
     <div class="section-heading"><div>
-      <div class="section-kicker">PROVINCE SHIPPING COST ESTIMATE</div>
-      <h2>VET &amp; J&amp;T — shipping fee report</h2>
-      <p>Unique orders only. COD Province takes priority over Province Assign. All values in KHR.</p>
+      <div class="section-kicker">{% ds_text "PROVINCE SHIPPING COST ESTIMATE" %}</div>
+      <h2>{% ds_text "VET & J&T — shipping fee report" %}</h2>
+      <p>{% ds_text "Unique orders only. COD Province takes priority over Province Assign. All values in KHR." %}</p>
     </div></div>
     <div class="report-card">
       <form id="carrierDateForm" method="get" action="#carrierFeesReport" style="display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:18px">
         <input type="hidden" name="date_from" value="{{ date_from }}">
         <input type="hidden" name="date_to" value="{{ date_to }}">
         {% if searched %}<input type="hidden" name="search" value="1">{% endif %}
-        <label style="display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:12px">From date
+        <label style="display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:12px">{% ds_text "From date" %}
           <input type="date" name="carrier_from" value="{{ carrier_from }}" required style="min-height:40px;padding:6px 10px;border:1px solid #ccd7d2;border-radius:10px">
         </label>
-        <label style="display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:12px">To date
+        <label style="display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:12px">{% ds_text "To date" %}
           <input type="date" name="carrier_to" value="{{ carrier_to }}" required style="min-height:40px;padding:6px 10px;border:1px solid #ccd7d2;border-radius:10px">
         </label>
-        <button type="submit" class="btn btn-primary" style="min-height:40px;padding:8px 16px;background:#0f875a;border:0;border-radius:10px;color:white;cursor:pointer">Calculate</button>
+        <button type="submit" class="btn btn-primary" style="min-height:40px;padding:8px 16px;background:#0f875a;border:0;border-radius:10px;color:white;cursor:pointer">{% ds_text "Calculate" %}</button>
       </form>
       {% if carrier_date_error %}<p role="alert" style="color:#b42318">{{ carrier_date_error }}</p>{% endif %}
       <div class="summary-chip-grid three-chips">
         {% for c in dashboard.carrier_fees.summary %}
         <div class="summary-chip">
-          <span>{{ c.name }} — {{ c.orders }} total orders</span><strong>{{ c.fee_khr|floatformat:0 }} KHR</strong>
+          <span>{{ c.name }} — {{ c.orders }} {% ds_text "total orders" %}</span><strong>{{ c.fee_khr|floatformat:0 }} KHR</strong>
           <div style="font-size:12px;margin-top:9px;line-height:1.9">
-            <div>COD: <b>{{ c.cod_orders }}</b> orders · <b>{{ c.cod_fee_khr|floatformat:0 }} KHR</b></div>
-            <div>Non-COD: <b>{{ c.non_cod_orders }}</b> orders · <b>{{ c.non_cod_fee_khr|floatformat:0 }} KHR</b></div>
+            <div>COD: <b>{{ c.cod_orders }}</b> {% ds_text "orders ·" %} <b>{{ c.cod_fee_khr|floatformat:0 }} KHR</b></div>
+            <div>{% ds_text "Non-COD:" %} <b>{{ c.non_cod_orders }}</b> {% ds_text "orders ·" %} <b>{{ c.non_cod_fee_khr|floatformat:0 }} KHR</b></div>
           </div>
         </div>
         {% endfor %}
-        <div class="summary-chip"><span>Combined: {{ dashboard.carrier_fees.total_orders }} orders</span><strong>{{ dashboard.carrier_fees.total_fee_khr|floatformat:0 }} KHR</strong></div>
+        <div class="summary-chip"><span>{% ds_text "Combined:" %} {{ dashboard.carrier_fees.total_orders }} {% ds_text "orders" %}</span><strong>{{ dashboard.carrier_fees.total_fee_khr|floatformat:0 }} KHR</strong></div>
       </div>
       <div class="table-shell" style="max-height:460px;overflow:auto;margin-top:18px">
         <table style="width:100%;min-width:960px;text-align:left">
           <thead><tr>
-            <th>Date</th><th>VET COD</th><th>VET Non-COD</th><th>VET Total</th><th>VET Fee (KHR)</th>
-            <th>J&amp;T COD</th><th>J&amp;T Non-COD</th><th>J&amp;T Total</th><th>J&amp;T Fee (KHR)</th>
+            <th>{% ds_text "Date" %}</th><th>VET COD</th><th>VET Non-COD</th><th>{% ds_text "VET Total" %}</th><th>{% ds_text "VET Fee (KHR)" %}</th>
+            <th>J&amp;T COD</th><th>J&amp;T Non-COD</th><th>{% ds_text "J&T Total" %}</th><th>{% ds_text "J&T Fee (KHR)" %}</th>
           </tr></thead>
           <tbody>{% for d in dashboard.carrier_fees.daily %}
           <tr>
@@ -628,7 +628,7 @@
           {% endfor %}</tbody>
         </table>
       </div>
-      <p style="font-size:12px;opacity:.7;margin-top:12px">Estimated rates: normal VET 5,000; COD VET and all COD Province VET 8,000; all J&amp;T 6,000 KHR/order. COD Province assignments count as COD. Excludes canceled batches.</p>
+      <p style="font-size:12px;opacity:.7;margin-top:12px">{% ds_text "Estimated rates: normal VET 5,000; COD VET and all COD Province VET 8,000; all J&T 6,000 KHR/order. COD Province assignments count as COD. Excludes canceled batches." %}</p>
     </div>
   </section>
   <script>
@@ -648,8 +648,8 @@
   <section id="trendReport" class="dashboard-section">
     <div class="section-heading">
       <div>
-        <div class="section-kicker">ANALYTICS</div>
-        <h2>30-day performance</h2>
+        <div class="section-kicker">{% ds_text "ANALYTICS" %}</div>
+        <h2>{% ds_text "30-day performance" %}</h2>
         <p>Review order creation, operating value, delivery completion, and shipper COD balance.</p>
       </div>
     </div>
@@ -658,8 +658,8 @@
       <article class="report-card chart-report-card accent-indigo">
         <div class="mini-report-head">
           <div>
-            <div class="section-kicker">GOODS CREATED</div>
-            <h3>Created orders and value</h3>
+            <div class="section-kicker">{% ds_text "GOODS CREATED" %}</div>
+            <h3>{% ds_text "Created orders and value" %}</h3>
             <p>Created, shipment fee, expense, and revenue during the last 30 days.</p>
           </div>
           <div class="panel-mini-icon icon-indigo">
@@ -668,16 +668,16 @@
         </div>
         <div class="chart-box trend-chart-box">
           <canvas id="trend30Chart"></canvas>
-          <div class="chart-empty" data-chart-empty="trend30Chart">No trend data</div>
+          <div class="chart-empty" data-chart-empty="trend30Chart">{% ds_text "No trend data" %}</div>
         </div>
       </article>
 
       <article class="report-card accent-slate">
         <div class="mini-report-head">
           <div>
-            <div class="section-kicker">COD CONTROL</div>
-            <h3>Shipper summary</h3>
-            <p>Done orders, COD total, received amount, and remaining balance.</p>
+            <div class="section-kicker">{% ds_text "COD CONTROL" %}</div>
+            <h3>{% ds_text "Shipper summary" %}</h3>
+            <p>{% ds_text "Done orders, COD total, received amount, and remaining balance." %}</p>
           </div>
           <div class="panel-mini-icon icon-slate">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v11H3zM7 7V5h10v2M7 13h4"/><circle cx="17" cy="13" r="2"/></svg>
@@ -690,11 +690,11 @@
               <thead>
                 <tr>
                   <th class="index-col">#</th>
-                  <th>Shipper</th>
-                  <th class="number-col">Done</th>
-                  <th class="number-col">COD total</th>
-                  <th class="number-col">Received</th>
-                  <th class="number-col">Balance</th>
+                  <th>{% ds_text "Shipper" %}</th>
+                  <th class="number-col">{% ds_text "Done" %}</th>
+                  <th class="number-col">{% ds_text "COD total" %}</th>
+                  <th class="number-col">{% ds_text "Received" %}</th>
+                  <th class="number-col">{% ds_text "Balance" %}</th>
                 </tr>
               </thead>
               <tbody>
@@ -712,7 +712,7 @@
                   </tr>
                 {% empty %}
                   <tr class="empty-table-row">
-                    <td colspan="6"><div class="empty-state"><strong>No shipper summary data</strong></div></td>
+                    <td colspan="6"><div class="empty-state"><strong>{% ds_text "No shipper summary data" %}</strong></div></td>
                   </tr>
                 {% endfor %}
               </tbody>
@@ -725,8 +725,8 @@
     <article class="report-card chart-report-card accent-green done-trend-card">
       <div class="mini-report-head">
         <div>
-          <div class="section-kicker">GOODS COMPLETED</div>
-          <h3>30-day delivery completion</h3>
+          <div class="section-kicker">{% ds_text "GOODS COMPLETED" %}</div>
+          <h3>{% ds_text "30-day delivery completion" %}</h3>
           <p>Stacked daily view of completed Phnom Penh, province, and total orders.</p>
         </div>
         <div class="panel-mini-icon icon-green">
@@ -735,12 +735,12 @@
       </div>
       <div class="chart-box done-chart-box">
         <canvas id="done30Chart"></canvas>
-        <div class="chart-empty" data-chart-empty="done30Chart">No completed-order data</div>
+        <div class="chart-empty" data-chart-empty="done30Chart">{% ds_text "No completed-order data" %}</div>
       </div>
     </article>
   </section>
 
-  <a href="#dashboardTop" class="back-to-top" aria-label="Back to top">
+  <a href="#dashboardTop" class="back-to-top" aria-label="{% ds_text "Back to top" %}">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg>
   </a>
 </div>

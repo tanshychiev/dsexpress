@@ -1,0 +1,18 @@
+{% load shipper_language %}
+<dialog id="ds-photo-gallery" class="ds-photo-gallery" aria-label="{% shiptext 'Parcel photo gallery' %}">
+  <div class="ds-gallery-top"><div><strong>{% shiptext "Parcel photos" %}</strong><span id="ds-gallery-index" aria-live="polite"></span></div><button type="button" id="ds-gallery-close" aria-label="{% shiptext 'Close' %}">×</button></div>
+  <div class="ds-gallery-stage" id="ds-gallery-stage">
+    <img id="ds-gallery-image" alt="{% shiptext 'Parcel photo' %}">
+    <p id="ds-gallery-error" hidden>{% shiptext "Photo unavailable" %}</p>
+    <button type="button" id="ds-gallery-prev" aria-label="{% shiptext 'Previous photo' %}">‹</button>
+    <button type="button" id="ds-gallery-next" aria-label="{% shiptext 'Next photo' %}">›</button>
+  </div>
+  <div id="ds-gallery-caption" class="ds-gallery-caption"><strong id="ds-gallery-shop"></strong><span id="ds-gallery-status"></span></div>
+  <div class="ds-gallery-controls">
+    <button type="button" id="ds-gallery-details" aria-expanded="false">{% shiptext "Show details" %}</button>
+    <button type="button" id="ds-gallery-all" aria-expanded="false">{% shiptext "All photos" %}</button>
+  </div>
+  <div id="ds-gallery-info" hidden><div id="ds-gallery-track"></div><div id="ds-gallery-address"></div><div id="ds-gallery-cod"></div><a id="ds-gallery-done" class="ds-link" hidden>{% shiptext "Mark done" %}</a></div>
+  <div id="ds-gallery-thumbs" hidden aria-label="{% shiptext 'All photos' %}"></div>
+  <p class="ds-gallery-tip">{% shiptext "Swipe left or right to browse" %}</p>
+</dialog>

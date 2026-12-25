@@ -1,7 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Return To Shop - Labels{% endblock %}
-{% block page_title %}Return To Shop{% endblock %}
-{% block page_subtitle %}Create Label Batches (Merge / No Merge){% endblock %}
+{% load ds_language %}
+{% block title %}{% ds_text "Return To Shop - Labels" %}{% endblock %}
+{% block page_title %}{% ds_text "Return To Shop" %}{% endblock %}
+{% block page_subtitle %}{% ds_text "Create Label Batches (Merge / No Merge)" %}{% endblock %}
 
 {% block content %}
 <div class="card" style="padding:18px;border-radius:16px;">
@@ -9,43 +10,43 @@
   <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:flex-start;">
     <div>
       <div style="font-size:18px; font-weight:900;">
-        Batch <span class="mono">RTS-{{ batch.id }}</span>
+        {% ds_text "Batch" %} <span class="mono">RTS-{{ batch.id }}</span>
       </div>
       <div style="opacity:.8; margin-top:6px;">
-        Step: Choose Merge / No Merge → Fill destination info → Save label batch → Print
+        {% ds_text "Step: Choose Merge / No Merge → Fill destination info → Save label batch → Print" %}
       </div>
     </div>
 
     <div style="display:flex; gap:10px; flex-wrap:wrap;">
-      <a class="btn btn-ghost" href="{% url 'returnshop_detail' batch.id %}">← Back</a>
-      <a class="btn btn-ghost" href="{% url 'returnshop_history' %}">📜 Batch History</a>
+      <a class="btn btn-ghost" href="{% url 'returnshop_detail' batch.id %}">{% ds_text "← Back" %}</a>
+      <a class="btn btn-ghost" href="{% url 'returnshop_history' %}">{% ds_text "📜 Batch History" %}</a>
     </div>
   </div>
 
   <!-- SUMMARY -->
   <div class="card" style="margin-top:14px;padding:12px;border-radius:14px;background:#fafafa;border:1px solid #eee;">
-    <b>Total shops:</b> {{ total_shops }}
+    <b>{% ds_text "Total shops:" %}</b> {{ total_shops }}
     &nbsp; • &nbsp;
-    <b>Total orders:</b> {{ total_pc }}
+    <b>{% ds_text "Total orders:" %}</b> {{ total_pc }}
     &nbsp; • &nbsp;
-    <b>Remaining:</b> {{ remaining_pc }}
+    <b>{% ds_text "Remaining:" %}</b> {{ remaining_pc }}
     <div style="margin-top:6px; display:flex; gap:10px; flex-wrap:wrap;">
       {% for s in shop_summary %}
-        <span class="badge">{{ s.shop }} {{ s.count }} PC</span>
+        <span class="badge">{{ s.shop }} {{ s.count }} {% ds_text "PC" %}</span>
       {% endfor %}
     </div>
   </div>
 
   <!-- ACTION BAR -->
   <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-    <button class="btn" type="button" id="openMerge">Merge (select shops)</button>
-    <button class="btn btn-ghost" type="button" id="openNoMerge">No Merge (1 label / shop)</button>
+    <button class="btn" type="button" id="openMerge">{% ds_text "Merge (select shops)" %}</button>
+    <button class="btn btn-ghost" type="button" id="openNoMerge">{% ds_text "No Merge (1 label / shop)" %}</button>
 
     <form method="post" style="display:inline;">
       {% csrf_token %}
       <input type="hidden" name="action" value="undo_merge_all">
       <button class="btn btn-ghost" type="submit" onclick="return confirm('Undo ALL MERGE labels for this batch?')">
-        Undo Merge All
+        {% ds_text "Undo Merge All" %}
       </button>
     </form>
 
@@ -53,14 +54,13 @@
       {% csrf_token %}
       <input type="hidden" name="action" value="undo_no_merge_all">
       <button class="btn btn-ghost" type="submit" onclick="return confirm('Undo ALL SHOP labels for this batch?')">
-        Undo No Merge All
+        {% ds_text "Undo No Merge All" %}
       </button>
     </form>
 
     <div style="font-weight:900;margin-left:auto;">
-      Selected Shops: <span id="selShops">—</span>
-      &nbsp; • &nbsp;
-      Total PC: <span id="selPc">0</span>
+      {% ds_text "Selected Shops:" %} <span id="selShops">—</span>
+      {% ds_text "• Total PC:" %} <span id="selPc">0</span>
     </div>
   </div>
 
@@ -68,9 +68,9 @@
        MERGE MODE
   ========================== -->
   <div id="mergePanel" style="margin-top:14px;">
-    <div style="font-weight:900; font-size:16px;">Merge Mode</div>
+    <div style="font-weight:900; font-size:16px;">{% ds_text "Merge Mode" %}</div>
     <div style="opacity:.75; font-size:13px; margin-top:4px;">
-      Select shops you want to merge into 1 label. Only remaining items are merged.
+      {% ds_text "Select shops you want to merge into 1 label. Only remaining items are merged." %}
     </div>
 
     <div style="margin-top:12px; display:grid; gap:10px;">
@@ -84,8 +84,8 @@
             <div style="flex:1;">
               <div style="font-weight:900;">
                 {{ g.shop }}
-                <span class="badge">All {{ g.count_all }} PC</span>
-                <span class="badge badge-warn">Remaining {{ g.remaining_count }}</span>
+                <span class="badge">{% ds_text "All" %} {{ g.count_all }} {% ds_text "PC" %}</span>
+                <span class="badge badge-warn">{% ds_text "Remaining" %} {{ g.remaining_count }}</span>
               </div>
 
               <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
@@ -97,7 +97,7 @@
           </label>
         </div>
       {% empty %}
-        <div style="opacity:.7;">No groups</div>
+        <div style="opacity:.7;">{% ds_text "No groups" %}</div>
       {% endfor %}
     </div>
 
@@ -110,12 +110,12 @@
 
         <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
           <div>
-            <div class="lbl">Destination Location</div>
-            <input class="input" name="ship_to_address" placeholder="Destination..." required>
+            <div class="lbl">{% ds_text "Destination Location" %}</div>
+            <input class="input" name="ship_to_address" placeholder="{% ds_text "Destination..." %}" required>
           </div>
           <div>
-            <div class="lbl">Phone Number</div>
-            <input class="input" name="ship_to_phone" placeholder="Phone..." required>
+            <div class="lbl">{% ds_text "Phone Number" %}</div>
+            <input class="input" name="ship_to_phone" placeholder="{% ds_text "Phone..." %}" required>
           </div>
           <div>
             <div class="lbl">COD</div>
@@ -124,7 +124,7 @@
         </div>
 
         <div style="margin-top:10px; display:flex; justify-content:flex-end;">
-          <button class="btn" type="submit" id="mergeSaveBtn">Save Merge</button>
+          <button class="btn" type="submit" id="mergeSaveBtn">{% ds_text "Save Merge" %}</button>
         </div>
       </form>
     </div>
@@ -135,9 +135,9 @@
        ✅ only show shops with remaining>0 OR saved_label exists
   ========================== -->
   <div id="noMergePanel" style="margin-top:14px; display:none;">
-    <div style="font-weight:900; font-size:16px;">No Merge Mode</div>
+    <div style="font-weight:900; font-size:16px;">{% ds_text "No Merge Mode" %}</div>
     <div style="opacity:.75; font-size:13px; margin-top:4px;">
-      Save 1 label per shop. Shops already merged (0 remaining) will not show here.
+      {% ds_text "Save 1 label per shop. Shops already merged (0 remaining) will not show here." %}
     </div>
 
     <div style="margin-top:12px; display:grid; gap:12px;">
@@ -146,8 +146,8 @@
           <div style="display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; align-items:center;">
             <div style="font-weight:900;">
               {{ g.shop }}
-              <span class="badge">All {{ g.count_all }} PC</span>
-              <span class="badge badge-warn">Remaining {{ g.remaining_count }}</span>
+              <span class="badge">{% ds_text "All" %} {{ g.count_all }} {% ds_text "PC" %}</span>
+              <span class="badge badge-warn">{% ds_text "Remaining" %} {{ g.remaining_count }}</span>
             </div>
 
             {% if g.saved_label %}
@@ -160,11 +160,11 @@
                   <input type="hidden" name="label_id" value="{{ g.saved_label.id }}">
                   <button class="btn btn-ghost" type="submit"
                           onclick="return confirm('Undo save (delete this shop label)?')">
-                    Undo Save
+                    {% ds_text "Undo Save" %}
                   </button>
                 </form>
 
-                <a class="btn" href="{% url 'returnshop_label_print' g.saved_label.id %}" target="_blank">Print</a>
+                <a class="btn" href="{% url 'returnshop_label_print' g.saved_label.id %}" target="_blank">{% ds_text "Print" %}</a>
               </div>
             {% endif %}
           </div>
@@ -183,12 +183,12 @@
 
               <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
                 <div>
-                  <div class="lbl">Destination Location</div>
-                  <input class="input" name="ship_to_address" placeholder="Destination..." required>
+                  <div class="lbl">{% ds_text "Destination Location" %}</div>
+                  <input class="input" name="ship_to_address" placeholder="{% ds_text "Destination..." %}" required>
                 </div>
                 <div>
-                  <div class="lbl">Phone Number</div>
-                  <input class="input" name="ship_to_phone" placeholder="Phone..." required>
+                  <div class="lbl">{% ds_text "Phone Number" %}</div>
+                  <input class="input" name="ship_to_phone" placeholder="{% ds_text "Phone..." %}" required>
                 </div>
                 <div>
                   <div class="lbl">COD</div>
@@ -197,29 +197,29 @@
               </div>
 
               <div style="margin-top:10px; display:flex; justify-content:flex-end;">
-                <button class="btn" type="submit">Save</button>
+                <button class="btn" type="submit">{% ds_text "Save" %}</button>
               </div>
             </form>
           {% endif %}
         </div>
       {% empty %}
-        <div style="opacity:.7;">No shops available for No Merge.</div>
+        <div style="opacity:.7;">{% ds_text "No shops available for No Merge." %}</div>
       {% endfor %}
     </div>
   </div>
 
   <!-- EXISTING LABELS TABLE -->
   <div style="margin-top:18px;">
-    <div style="font-weight:900; font-size:16px;">Existing Label Batches</div>
+    <div style="font-weight:900; font-size:16px;">{% ds_text "Existing Label Batches" %}</div>
     <div style="margin-top:10px; overflow:auto;">
       <table class="ds-table" style="min-width:1000px;">
         <thead>
           <tr>
-            <th class="th">Code</th>
-            <th class="th">Mode</th>
-            <th class="th">Shop</th>
-            <th class="th">Created</th>
-            <th class="th">Action</th>
+            <th class="th">{% ds_text "Code" %}</th>
+            <th class="th">{% ds_text "Mode" %}</th>
+            <th class="th">{% ds_text "Shop" %}</th>
+            <th class="th">{% ds_text "Created" %}</th>
+            <th class="th">{% ds_text "Action" %}</th>
           </tr>
         </thead>
         <tbody>
@@ -230,12 +230,12 @@
               <td class="td">{{ lb.shop_name|default:"-" }}</td>
               <td class="td">{% if lb.created_at %}{{ lb.created_at|date:"Y-m-d H:i" }}{% else %}-{% endif %}</td>
               <td class="td">
-                <a class="btn btn-ghost" href="{% url 'returnshop_label_detail' lb.id %}">View</a>
-                <a class="btn" href="{% url 'returnshop_label_print' lb.id %}" target="_blank">Print</a>
+                <a class="btn btn-ghost" href="{% url 'returnshop_label_detail' lb.id %}">{% ds_text "View" %}</a>
+                <a class="btn" href="{% url 'returnshop_label_print' lb.id %}" target="_blank">{% ds_text "Print" %}</a>
               </td>
             </tr>
           {% empty %}
-            <tr><td colspan="5" style="padding:14px;opacity:.7;">No label batches yet.</td></tr>
+            <tr><td colspan="5" style="padding:14px;opacity:.7;">{% ds_text "No label batches yet." %}</td></tr>
           {% endfor %}
         </tbody>
       </table>

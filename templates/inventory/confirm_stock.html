@@ -1,5 +1,6 @@
 {% extends "inventory/base_inventory.html" %}
-{% block title %}Confirm Stock - DS Express{% endblock %}
+{% load ds_language %}
+{% block title %}{% ds_text "Confirm Stock - DS Express" %}{% endblock %}
 
 {% block inventory_content %}
 <style>
@@ -212,9 +213,9 @@
 <div class="confirm-wrap">
   <div class="inv-head">
     <div>
-      <h1 class="inv-title">Confirm Stock by Shop</h1>
+      <h1 class="inv-title">{% ds_text "Confirm Stock by Shop" %}</h1>
       <div class="inv-sub">
-        Choose shop one time, then confirm all products from that shop.
+        {% ds_text "Choose shop one time, then confirm all products from that shop." %}
       </div>
     </div>
   </div>
@@ -222,14 +223,14 @@
   <div class="inv-card">
     <form method="get" class="confirm-toolbar">
       <div class="form-row seller-search-wrap">
-        <label>Shop / Seller</label>
+        <label>{% ds_text "Shop / Seller" %}</label>
         <input
           class="ds-input"
           id="sellerSearch"
           name="seller_search"
           type="text"
           value="{{ selected_seller_display }}"
-          placeholder="Type shop name / code / phone"
+          placeholder="{% ds_text "Type shop name / code / phone" %}"
           autocomplete="off"
         >
         <input
@@ -241,15 +242,15 @@
         <div id="sellerDropdown" class="search-dropdown"></div>
       </div>
 
-      <button class="btn-green" type="submit">Show Products</button>
-      <a class="btn-soft" href="{% url 'inventory:list' %}">Back</a>
+      <button class="btn-green" type="submit">{% ds_text "Show Products" %}</button>
+      <a class="btn-soft" href="{% url 'inventory:list' %}">{% ds_text "Back" %}</a>
     </form>
 
     {% if selected_seller %}
       <div class="confirm-summary">
-        <div class="sum-pill">Shop: {{ selected_seller.name }}</div>
-        <div class="sum-pill">Products: {{ products|length }}</div>
-        <div class="sum-pill">Date: {{ today }}</div>
+        <div class="sum-pill">{% ds_text "Shop:" %} {{ selected_seller.name }}</div>
+        <div class="sum-pill">{% ds_text "Products:" %} {{ products|length }}</div>
+        <div class="sum-pill">{% ds_text "Date:" %} {{ today }}</div>
       </div>
     {% endif %}
   </div>
@@ -264,14 +265,14 @@
         {% if products %}
           <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
             <div>
-              <strong>Confirm product stock</strong>
+              <strong>{% ds_text "Confirm product stock" %}</strong>
               <div class="muted" style="margin-top:4px;">
-                Real Qty already filled by system available qty. Change only the wrong one.
+                {% ds_text "Real Qty already filled by system available qty. Change only the wrong one." %}
               </div>
             </div>
 
             <button class="btn-green" type="submit" onclick="document.getElementById('onlyProductId').value='';">
-              Confirm All Products
+              {% ds_text "Confirm All Products" %}
             </button>
           </div>
 
@@ -279,13 +280,13 @@
             <table class="confirm-table">
               <thead>
                 <tr>
-                  <th>Product</th>
-                  <th>Available</th>
-                  <th>Reserved</th>
-                  <th>Current</th>
-                  <th>Real Qty</th>
-                  <th>Note</th>
-                  <th>Action</th>
+                  <th>{% ds_text "Product" %}</th>
+                  <th>{% ds_text "Available" %}</th>
+                  <th>{% ds_text "Reserved" %}</th>
+                  <th>{% ds_text "Current" %}</th>
+                  <th>{% ds_text "Real Qty" %}</th>
+                  <th>{% ds_text "Note" %}</th>
+                  <th>{% ds_text "Action" %}</th>
                 </tr>
               </thead>
 
@@ -299,7 +300,7 @@
                           {% if row.product.photo %}
                             <img src="{{ row.product.photo.url }}" alt="{{ row.product.name|default:'Product' }}">
                           {% else %}
-                            <div class="product-thumb-empty">No photo</div>
+                            <div class="product-thumb-empty">{% ds_text "No photo" %}</div>
                           {% endif %}
                         </div>
 
@@ -312,7 +313,7 @@
                           </div>
                           {% if row.last_confirmed_at %}
                             <div class="p-sub">
-                              Last confirm: {{ row.last_confirmed_at|date:"Y-m-d H:i" }}
+                              {% ds_text "Last confirm:" %} {{ row.last_confirmed_at|date:"Y-m-d H:i" }}
                             </div>
                           {% endif %}
                         </div>
@@ -321,17 +322,17 @@
 
                     <td>
                       <div class="qty-big">{{ row.available_qty }}</div>
-                      <div class="qty-muted">can sell</div>
+                      <div class="qty-muted">{% ds_text "can sell" %}</div>
                     </td>
 
                     <td>
                       <div class="qty-big">{{ row.reserved_qty }}</div>
-                      <div class="qty-muted">reserved</div>
+                      <div class="qty-muted">{% ds_text "reserved" %}</div>
                     </td>
 
                     <td>
                       <div class="qty-big">{{ row.current_qty }}</div>
-                      <div class="qty-muted">available + reserved</div>
+                      <div class="qty-muted">{% ds_text "available + reserved" %}</div>
                     </td>
 
                     <td>
@@ -349,7 +350,7 @@
                         class="note-input"
                         type="text"
                         name="note_{{ row.product.id }}"
-                        placeholder="Optional note"
+                        placeholder="{% ds_text "Optional note" %}"
                       >
                     </td>
 
@@ -360,7 +361,7 @@
                           type="submit"
                           onclick="document.getElementById('onlyProductId').value='{{ row.product.id }}';"
                         >
-                          Confirm
+                          {% ds_text "Confirm" %}
                         </button>
 
                         <button
@@ -368,7 +369,7 @@
                           type="button"
                           onclick="this.closest('tr').querySelector('.real-input').value='{{ row.available_qty }}';"
                         >
-                          Reset
+                          {% ds_text "Reset" %}
                         </button>
                       </div>
                     </td>
@@ -387,13 +388,13 @@
   {% else %}
     <div class="inv-card">
       <div class="empty-box">
-        Choose a shop first. Then all products will show here.
+        {% ds_text "Choose a shop first. Then all products will show here." %}
       </div>
     </div>
   {% endif %}
 
   <div class="inv-card">
-    <strong>How it works:</strong>
+    <strong>{% ds_text "How it works:" %}</strong>
     <div class="muted" style="margin-top:6px;">
       Example: system available stock is 50 but real count is 48.
       The system creates adjustment -2, then saves 48 as confirmed stock.

@@ -1,6 +1,7 @@
 {% extends "base.html" %}
-{% block page_title %}Shippers{% endblock %}
-{% block page_subtitle %}Drivers / Partners{% endblock %}
+{% load ds_language %}
+{% block page_title %}{% ds_text "Shippers" %}{% endblock %}
+{% block page_subtitle %}{% ds_text "Drivers / Partners" %}{% endblock %}
 
 {% block content %}
 
@@ -9,13 +10,13 @@
   <!-- HERO -->
   <div class="master-hero">
     <div>
-      <div class="master-kicker">MASTER DATA</div>
-      <h2>Shippers</h2>
+      <div class="master-kicker">{% ds_text "MASTER DATA" %}</div>
+      <h2>{% ds_text "Shippers" %}</h2>
       <p>Manage delivery drivers and logistics partners for PP, Province, and Return operations.</p>
     </div>
 
     <a class="master-btn master-btn-primary" href="{% url 'shipper_create' %}">
-      + New Shipper
+      {% ds_text "+ New Shipper" %}
     </a>
   </div>
 
@@ -23,33 +24,33 @@
   <div class="master-card">
     <div class="master-card-head">
       <div>
-        <h3>Search Shippers</h3>
+        <h3>{% ds_text "Search Shippers" %}</h3>
         <p>Search by code, name, or phone number.</p>
       </div>
     </div>
 
     <form class="master-filter" method="get">
       <div class="master-field master-field-grow">
-        <label>Keyword</label>
-        <input class="master-input" name="q" value="{{ q }}" placeholder="Search code / name / phone..." />
+        <label>{% ds_text "Keyword" %}</label>
+        <input class="master-input" name="q" value="{{ q }}" placeholder="{% ds_text "Search code / name / phone..." %}" />
       </div>
 
       <div class="master-field">
-        <label>Status</label>
+        <label>{% ds_text "Status" %}</label>
         <select class="master-input" name="status">
-          <option value="all" {% if status == "all" %}selected{% endif %}>All</option>
-          <option value="active" {% if status == "active" %}selected{% endif %}>Active</option>
-          <option value="inactive" {% if status == "inactive" %}selected{% endif %}>Inactive</option>
+          <option value="all" {% if status == "all" %}selected{% endif %}>{% ds_text "All" %}</option>
+          <option value="active" {% if status == "active" %}selected{% endif %}>{% ds_text "Active" %}</option>
+          <option value="inactive" {% if status == "inactive" %}selected{% endif %}>{% ds_text "Inactive" %}</option>
         </select>
       </div>
 
       <input type="hidden" name="search" value="1" />
 
       <div class="master-filter-actions">
-        <button class="master-btn master-btn-dark" type="submit">Search</button>
+        <button class="master-btn master-btn-dark" type="submit">{% ds_text "Search" %}</button>
 
         {% if search %}
-          <a class="master-btn master-btn-light" href="{% url 'shipper_list' %}">Clear</a>
+          <a class="master-btn master-btn-light" href="{% url 'shipper_list' %}">{% ds_text "Clear" %}</a>
         {% endif %}
       </div>
     </form>
@@ -59,13 +60,13 @@
   <div class="master-card">
     <div class="master-card-head">
       <div>
-        <h3>Shipper List</h3>
-        <p>{% if search %}Showing shipper results.{% else %}Click search to show data.{% endif %}</p>
+        <h3>{% ds_text "Shipper List" %}</h3>
+        <p>{% if search %}{% ds_text "Showing shipper results." %}{% else %}{% ds_text "Click search to show data." %}{% endif %}</p>
       </div>
 
       {% if search %}
         <div class="master-mini-badge">
-          {{ page_obj.paginator.count }} Result{{ page_obj.paginator.count|pluralize }}
+          {{ page_obj.paginator.count }} {% ds_text "Result" %}{{ page_obj.paginator.count|pluralize }}
         </div>
       {% endif %}
     </div>
@@ -74,14 +75,14 @@
       <table class="master-table">
         <thead>
           <tr>
-            <th>No</th>
-            <th>Code</th>
-            <th>Name</th>
-            <th>Phone</th>
-            <th>Type</th>
-            <th>Status</th>
-            <th>Created</th>
-            <th>Action</th>
+            <th>{% ds_text "No." %}</th>
+            <th>{% ds_text "Code" %}</th>
+            <th>{% ds_text "Name" %}</th>
+            <th>{% ds_text "Phone" %}</th>
+            <th>{% ds_text "Type" %}</th>
+            <th>{% ds_text "Status" %}</th>
+            <th>{% ds_text "Created" %}</th>
+            <th>{% ds_text "Action" %}</th>
           </tr>
         </thead>
 
@@ -91,8 +92,8 @@
               <td colspan="8">
                 <div class="master-empty">
                   <div class="master-empty-icon">🚚</div>
-                  <strong>No data loaded.</strong>
-                  <span>Click Search to show shipper data.</span>
+                  <strong>{% ds_text "No data loaded." %}</strong>
+                  <span>{% ds_text "Click Search to show shipper data." %}</span>
                 </div>
               </td>
             </tr>
@@ -106,23 +107,23 @@
                 <td>{{ s.get_shipper_type_display }}</td>
                 <td>
                   {% if s.is_active %}
-                    <span class="master-badge green">Active</span>
+                    <span class="master-badge green">{% ds_text "Active" %}</span>
                   {% else %}
-                    <span class="master-badge red">Inactive</span>
+                    <span class="master-badge red">{% ds_text "Inactive" %}</span>
                   {% endif %}
                 </td>
                 <td>{{ s.created_at|date:"Y-m-d H:i" }}</td>
 
                 <td>
                   <div class="master-actions">
-                    <a class="master-small-btn light" href="{% url 'shipper_edit' s.id %}">Edit</a>
+                    <a class="master-small-btn light" href="{% url 'shipper_edit' s.id %}">{% ds_text "Edit" %}</a>
 
                     <form method="post" action="{% url 'shipper_toggle_active' s.id %}">
                       {% csrf_token %}
                       <input type="hidden" name="next" value="?search=1&q={{ q }}&status={{ status }}&page={{ page_obj.number }}">
                       <button class="master-small-btn warning" type="submit"
                               onclick="return confirm('{% if s.is_active %}Deactivate{% else %}Activate{% endif %} shipper {{ s.name }} ?');">
-                        {% if s.is_active %}Deactivate{% else %}Activate{% endif %}
+                        {% if s.is_active %}{% ds_text "Deactivate" %}{% else %}{% ds_text "Activate" %}{% endif %}
                       </button>
                     </form>
 
@@ -130,7 +131,7 @@
                       {% csrf_token %}
                       <button class="master-small-btn danger" type="submit"
                               onclick="return confirm('Delete this shipper?');">
-                        Delete
+                        {% ds_text "Delete" %}
                       </button>
                     </form>
                   </div>
@@ -141,8 +142,8 @@
                 <td colspan="8">
                   <div class="master-empty">
                     <div class="master-empty-icon">🔍</div>
-                    <strong>No shippers found.</strong>
-                    <span>Try another keyword or status.</span>
+                    <strong>{% ds_text "No shippers found." %}</strong>
+                    <span>{% ds_text "Try another keyword or status." %}</span>
                   </div>
                 </td>
               </tr>
@@ -155,13 +156,13 @@
     {% if search and page_obj.paginator.num_pages > 1 %}
       <div class="master-pagination">
         {% if page_obj.has_previous %}
-          <a class="master-btn master-btn-light" href="?search=1&q={{ q }}&status={{ status }}&page={{ page_obj.previous_page_number }}">Prev</a>
+          <a class="master-btn master-btn-light" href="?search=1&q={{ q }}&status={{ status }}&page={{ page_obj.previous_page_number }}">{% ds_text "Prev" %}</a>
         {% endif %}
 
-        <div class="master-page-count">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</div>
+        <div class="master-page-count">{% ds_text "Page" %} {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</div>
 
         {% if page_obj.has_next %}
-          <a class="master-btn master-btn-light" href="?search=1&q={{ q }}&status={{ status }}&page={{ page_obj.next_page_number }}">Next</a>
+          <a class="master-btn master-btn-light" href="?search=1&q={{ q }}&status={{ status }}&page={{ page_obj.next_page_number }}">{% ds_text "Next" %}</a>
         {% endif %}
       </div>
     {% endif %}

@@ -1,6 +1,9 @@
+{% load ds_language %}
 <!doctype html>
-<html lang="en">
+<html lang="{% ds_lang %}">
 <head>
+{% include "includes/ds_language_head.html" %}
+
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
@@ -73,8 +76,8 @@
 </head>
 <body>
   <div class="toolbar no-print">
-    <a href="{% url 'provincecod:batch_detail' batch.pk %}">Back to batch</a>
-    <button type="button" id="print-orders">Print / Save PDF</button>
+    <a href="{% url 'provincecod:batch_detail' batch.pk %}">{% ds_text "Back to batch" %}</a>
+    <button type="button" id="print-orders">{% ds_text "Print / Save PDF" %}</button>
   </div>
   <main class="sheet">
     <header>
@@ -82,14 +85,14 @@
         <div class="brand">DS EXPRESS</div>
         <h1>Province COD — PVCOD-{{ batch.pk }}</h1>
         <div class="meta">
-          <span>Carrier: <b>{{ batch.shipper.name|default:"-" }}</b></span>
-          <span>Date: <b>{{ batch.created_at|date:"d M Y H:i" }}</b></span>
-          <span>Status: <b{% if batch.status == "CANCELLED" %} class="cancelled"{% endif %}>{{ batch.get_status_display }}</b></span>
+          <span>{% ds_text "Carrier:" %} <b>{{ batch.shipper.name|default:"-" }}</b></span>
+          <span>{% ds_text "Date:" %} <b>{{ batch.created_at|date:"d M Y H:i" }}</b></span>
+          <span>{% ds_text "Status:" %} <b{% if batch.status == "CANCELLED" %} class="cancelled"{% endif %}>{% ds_text batch.get_status_display %}</b></span>
         </div>
       </div>
       <div class="summary">
-        <div>Orders: <b>{{ total_orders }}</b></div>
-        <div>Total original COD</div>
+        <div>{% ds_text "Orders:" %} <b>{{ total_orders }}</b></div>
+        <div>{% ds_text "Total original COD" %}</div>
         <strong id="total-original-cod">${{ total_original_cod|floatformat:2 }}</strong>
       </div>
     </header>
@@ -100,7 +103,7 @@
           <col style="width:30%"><col style="width:15%"><col style="width:12%"><col style="width:9%">
         </colgroup>
         <thead>
-          <tr><th>N</th><th>TRACKING</th><th>SELLER</th><th>LOCATION</th><th>RECEIVER</th><th>PHONE</th><th>ORIGINAL COD</th></tr>
+          <tr><th>N</th><th>{% ds_text "TRACKING" %}</th><th>{% ds_text "SELLER" %}</th><th>{% ds_text "LOCATION" %}</th><th>{% ds_text "RECEIVER" %}</th><th>{% ds_text "PHONE" %}</th><th>{% ds_text "ORIGINAL COD" %}</th></tr>
         </thead>
         <tbody>
           {% for item in items %}
@@ -114,7 +117,7 @@
             <td class="amount">${{ item.original_cod|floatformat:2 }}</td>
           </tr>
           {% empty %}
-          <tr><td colspan="7" class="center">No orders in this batch.</td></tr>
+          <tr><td colspan="7" class="center">{% ds_text "No orders in this batch." %}</td></tr>
           {% endfor %}
         </tbody>
       </table>

@@ -38,7 +38,7 @@ def shipper_logout(request):
 @never_cache
 def home(request):
     # DS_HISTORY_30D_V1
-    from .collection_history import history_start, collection_rows
+    from .collection_history import history_start, collection_rows, receipt_totals
     shipper=shipper_of(request.user)
     if not shipper: return redirect('shipdispatch:login')
     close_due()
@@ -54,12 +54,15 @@ def home(request):
         return redirect(reverse('shipdispatch:home')+f'?mode=collect&batch={active.pk}')
     is_history=mode!='home' and request.GET.get('list')=='1'
     if is_history:
-        visible=list(Assignment.objects.filter(shipper=shipper,date__gte=history_start(),date__lte=today).order_by('-date','-opened_at','-pk'))
+        visible=list(Assignment.objects.filter(shipper=shipper,date__gte=history_start(),date__lte=today).select_related('pp_batch').order_by('-date','-opened_at','-pk'))
+        open_id=request.GET.get("open","")
+        if open_id:
+            visible.sort(key=lambda b: str(b.pk)!=open_id)
     else:
         visible=[active] if active else []
     rows=collection_rows(visible)
     total=AssignmentItem.objects.filter(assignment__shipper=shipper,assignment__date=today,removed_at__isnull=True).count()
-    return render(request,'shipdispatch/home.html',{'shipper':shipper,'evening_start':f'{getattr(settings, "SHIPDISPATCH_EVENING_START_HOUR", 17):02d}:00','total_collected':total,'batches':rows,'active_collection':active,'collection_mode':mode,'collection_count':len(batches),'older_collection_ids':[b.pk for b in visible[2:]],'has_more_collections':is_history and len(visible)>2})
+    return render(request,'shipdispatch/home.html',{'shipper':shipper,'evening_start':f'{getattr(settings, "SHIPDISPATCH_EVENING_START_HOUR", 17):02d}:00','total_collected':total,'batches':rows,'today_receipts':receipt_totals([r for r in rows if r[0].date==today]) if is_history else None,'active_collection':active,'collection_mode':mode,'collection_count':len(batches),'older_collection_ids':[b.pk for b in visible[2:]],'has_more_collections':is_history and len(visible)>2})
 
 @require_POST
 def action(request):
@@ -79,7 +82,7 @@ def action(request):
         batch_id=int(request.POST['batch_id']) if request.POST.get('batch_id') else None
         if request.POST.get('action')=='remove':
             remove_parcel(shipper,request.user,code,request.POST.get('reason','').strip(),batch_id=batch_id); data={}
-        else: data=add_parcel(shipper,request.user,code,request.FILES.get('photo'),batch_id=batch_id,new_collection=request.POST.get('new_collection')=='1')
+        else: data=add_parcel(shipper,request.user,code,request.FILES.get('photo'),batch_id=batch_id,new_collection=request.POST.get('new_collection')=='1',reuse_photo_id=request.POST.get('reuse_photo_id'))
         return JsonResponse({'ok':True,**data})
     except (ValueError,TypeError): return JsonResponse({'error':'Invalid collection. Refresh and try again.'},status=400)
     except DispatchError as e: return JsonResponse({'error':str(e)},status=400)
@@ -114,7 +117,7 @@ def assisted_action(request):
         if request.POST.get('action')=='remove':
             if not batch_id: raise DispatchError('Select an assisted batch.')
             remove_parcel(shipper,request.user,code,request.POST.get('removal_reason','').strip(),assisted=True,batch_id=int(batch_id)); data={'batch_id':int(batch_id)}
-        else: data=add_parcel(shipper,request.user,code,request.FILES.get('photo'),assisted_reason=reason,batch_id=int(batch_id) if batch_id else None)
+        else: data=add_parcel(shipper,request.user,code,request.FILES.get('photo'),assisted_reason=reason,batch_id=int(batch_id) if batch_id else None,reuse_photo_id=request.POST.get('reuse_photo_id'))
         if data.get('batch_id'): data['redirect']=reverse('shipdispatch:detail',args=[data['batch_id']])
         return JsonResponse({'ok':True,**data})
     except (ValueError,TypeError,Shipper.DoesNotExist,Assignment.DoesNotExist): return JsonResponse({'error':'Invalid shipper or batch.'},status=400)
@@ -144,7 +147,7 @@ def control_detail(request,pk):
 @never_cache
 def photo(request,pk):
     p=get_object_or_404(ParcelPhoto,pk=pk); shipper=shipper_of(request.user)
-    if not control_allowed(request.user) and not (shipper and p.assignmentitem_set.filter(assignment__shipper=shipper).exists()): return HttpResponseForbidden()
+    if not control_allowed(request.user) and not (shipper and (p.assignmentitem_set.filter(assignment__shipper=shipper).exists() or p.return_records.filter(item__assignment__shipper=shipper).exists())): return HttpResponseForbidden()
     return HttpResponse(bytes(p.jpeg),content_type='image/jpeg',headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'})
 
 def manifest(request):
@@ -175,7 +178,7 @@ def delivery_list(request):
     for item in items:
         pp=item.assignment.pp_batch.items.filter(order_id=item.order_id).first() if item.assignment.pp_batch_id else None
         if not pp: continue
-        updates=list(item.delivery_updates.all()); draft=next((u for u in updates if u.kind=='DELIVERED'),None)
+        updates=list(item.delivery_updates.all()); draft=next((u for u in updates if u.kind=='DELIVERED' and not u.voided_at),None)
         final=bool(pp.ticked and pp.cod_cleared_at and item.assignment.pp_batch.status=='DONE' and pp.source_type=='NORMAL')
         active=bool(item.assignment.pp_batch.status=='PENDING' and not pp.delivery_cleared_at and item.order.status=='OUT_FOR_DELIVERY' and item.order.delivery_shipper_id==shipper.pk)
         rows.append((item,draft,updates,final,active))

@@ -1,9 +1,12 @@
+{% load ds_language %}
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{% ds_lang %}">
 <head>
+{% include "includes/ds_language_head.html" %}
+
   <meta charset="UTF-8">
-  <title>Delivery Report PNG</title>
+  <title>{% ds_text "Delivery Report PNG" %}</title>
   <style>
     body{
       margin:0;
@@ -201,34 +204,34 @@
 </head>
 <body>
   <div class="report-wrapper" id="reportCapture">
-    <h2 class="page-title-main">Delivery Report</h2>
+    <h2 class="page-title-main">{% ds_text "Delivery Report" %}</h2>
 
     {% if mode != "EMPTY" %}
       <div class="selected-range-box">
-        <div class="selected-range-title">Selected Data Range</div>
+        <div class="selected-range-title">{% ds_text "Selected Data Range" %}</div>
         {% if delivery_from or delivery_to %}
           <div class="selected-range-line">
-            Delivered: {{ delivery_from|date:"M. j, Y"|default:"" }} → {{ delivery_to|date:"F j, Y"|default:"" }}
+            {% ds_text "Delivered:" %} {{ delivery_from|date:"M. j, Y"|default:"" }} → {{ delivery_to|date:"F j, Y"|default:"" }}
           </div>
         {% endif %}
         {% if pending_from or pending_to %}
           <div class="selected-range-line">
-            Pending: {{ pending_from|date:"M. j, Y"|default:"" }} → {{ pending_to|date:"F j, Y"|default:"" }}
+            {% ds_text "Pending:" %} {{ pending_from|date:"M. j, Y"|default:"" }} → {{ pending_to|date:"F j, Y"|default:"" }}
           </div>
         {% endif %}
       </div>
 
       <div class="summary-grid">
         <div class="summary-card">
-          <div class="summary-label">Total Sent</div>
+          <div class="summary-label">{% ds_text "Total Sent" %}</div>
           <div class="summary-value">{{ top_summary.total_sent }}</div>
         </div>
         <div class="summary-card">
-          <div class="summary-label">Total Done</div>
+          <div class="summary-label">{% ds_text "Total Done" %}</div>
           <div class="summary-value">{{ top_summary.total_done }}</div>
         </div>
         <div class="summary-card">
-          <div class="summary-label">Total Pending</div>
+          <div class="summary-label">{% ds_text "Total Pending" %}</div>
           <div class="summary-value">{{ top_summary.total_pending }}</div>
         </div>
       </div>
@@ -236,42 +239,41 @@
 
     {% for s in seller_summaries %}
       <div class="shop-section">
-        <div class="shop-name">Shop: {{ s.seller_key }}</div>
-        <div class="shop-header-title">Delivery Report</div>
+        <div class="shop-name">{% ds_text "Shop:" %} {{ s.seller_key }}</div>
+        <div class="shop-header-title">{% ds_text "Delivery Report" %}</div>
 
         {% if delivery_from or delivery_to %}
           <div class="shop-header-line">
-            Delivered: {{ delivery_from|date:"M. j, Y"|default:"" }} → {{ delivery_to|date:"F j, Y"|default:"" }}
+            {% ds_text "Delivered:" %} {{ delivery_from|date:"M. j, Y"|default:"" }} → {{ delivery_to|date:"F j, Y"|default:"" }}
           </div>
         {% endif %}
 
         <div class="shop-header-line">
-          Done: <strong>{{ s.total_done }}</strong>
-          &nbsp;&nbsp;
-          Pending: <strong>{{ s.total_pending }}</strong>
+          {% ds_text "Done:" %} <strong>{{ s.total_done }}</strong>
+          {% ds_text "Pending:" %} <strong>{{ s.total_pending }}</strong>
         </div>
 
         <div class="table-wrap">
           <table class="rtable">
             <thead>
               <tr>
-                <th style="width:34px;">No</th>
-                <th style="width:95px;">Shipment ID</th>
-                <th style="width:65px;">Pickup Date</th>
-                <th style="width:65px;">Delivery Date</th>
-                <th style="width:130px;">Location</th>
-                <th style="width:95px;">Description</th>
-                <th style="width:34px;">Qty</th>
-                <th style="width:85px;">Phone Number</th>
-                <th style="width:85px;">Receiver Name</th>
-                <th style="width:46px;">Price</th>
-                <th style="width:52px;">Delivery Fee</th>
-                <th style="width:52px;">Addition Fee</th>
-                <th style="width:52px;">Total Fee</th>
+                <th style="width:34px;">{% ds_text "No." %}</th>
+                <th style="width:95px;">{% ds_text "Shipment ID" %}</th>
+                <th style="width:65px;">{% ds_text "Pickup Date" %}</th>
+                <th style="width:65px;">{% ds_text "Delivery Date" %}</th>
+                <th style="width:130px;">{% ds_text "Location" %}</th>
+                <th style="width:95px;">{% ds_text "Description" %}</th>
+                <th style="width:34px;">{% ds_text "Qty" %}</th>
+                <th style="width:85px;">{% ds_text "Phone Number" %}</th>
+                <th style="width:85px;">{% ds_text "Receiver Name" %}</th>
+                <th style="width:46px;">{% ds_text "Price" %}</th>
+                <th style="width:52px;">{% ds_text "Delivery Fee" %}</th>
+                <th style="width:52px;">{% ds_text "Addition Fee" %}</th>
+                <th style="width:52px;">{% ds_text "Total Fee" %}</th>
                 <th style="width:46px;">COD</th>
-                <th style="width:58px;">Status</th>
-                <th style="width:62px;">Shipper</th>
-                <th style="width:62px;">Reason</th>
+                <th style="width:58px;">{% ds_text "Status" %}</th>
+                <th style="width:62px;">{% ds_text "Shipper" %}</th>
+                <th style="width:62px;">{% ds_text "Reason" %}</th>
               </tr>
             </thead>
             <tbody>
@@ -305,7 +307,7 @@
                 </tr>
               {% empty %}
                 <tr>
-                  <td colspan="17">No data</td>
+                  <td colspan="17">{% ds_text "No data" %}</td>
                 </tr>
               {% endfor %}
             </tbody>
@@ -319,11 +321,11 @@
               <span>{{ s.total_cod|floatformat:2 }}</span>
             </div>
             <div class="totals-row">
-              <span><strong>FEE :</strong></span>
+              <span><strong>{% ds_text "FEE :" %}</strong></span>
               <span>{{ s.total_fee|floatformat:2 }}</span>
             </div>
             <div class="totals-row">
-              <span><strong>PAY :</strong></span>
+              <span><strong>{% ds_text "PAY :" %}</strong></span>
               <span>{{ s.pay|floatformat:2 }}</span>
             </div>
           </div>

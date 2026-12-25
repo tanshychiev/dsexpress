@@ -1,6 +1,7 @@
 {% extends "customerportal/computer/base.html" %}
+{% load ds_language %}
 
-{% block title %}Dashboard | DS EXPRESS{% endblock %}
+{% block title %}{% ds_text "Dashboard | DS EXPRESS" %}{% endblock %}
 {% block nav_dashboard %}active{% endblock %}
 
 {% block extra_css %}
@@ -256,93 +257,93 @@
 <div class="dash-wrap">
   <div class="dash-head">
     <div>
-      <h1 class="dash-title">Computer Dashboard</h1>
+      <h1 class="dash-title">{% ds_text "Computer Dashboard" %}</h1>
       <p class="dash-sub">{{ seller.name|default:"Seller" }} · {{ period_label }}</p>
       {% if uses_830_order_day %}
         <p class="dash-sub" style="margin-top:4px;">Starek order day: previous day 8:30 PM → selected date 8:29 PM</p>
       {% endif %}
     </div>
     <div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap;">
-      <button class="btn" type="button" onclick="downloadDailySummaryCSV()">Download Excel</button>
-      <button class="btn btn-soft" type="button" onclick="window.print()">Print / PDF</button>
+      <button class="btn" type="button" onclick="downloadDailySummaryCSV()">{% ds_text "Download Excel" %}</button>
+      <button class="btn btn-soft" type="button" onclick="window.print()">{% ds_text "Print / PDF" %}</button>
     </div>
   </div>
 
   <section class="card filter-card no-print">
     <form method="get" class="filter-form">
       <div class="field">
-        <label>Period</label>
+        <label>{% ds_text "Period" %}</label>
         <select name="period" id="periodSelect" onchange="toggleCustomDate()">
-          <option value="today" {% if period == 'today' %}selected{% endif %}>Today</option>
-          <option value="yesterday" {% if period == 'yesterday' %}selected{% endif %}>Yesterday</option>
-          <option value="last_7_days" {% if period == 'last_7_days' %}selected{% endif %}>Last 7 days</option>
-          <option value="last_30_days" {% if period == 'last_30_days' %}selected{% endif %}>Last 30 days</option>
-          <option value="this_month" {% if period == 'this_month' %}selected{% endif %}>This month</option>
-          <option value="last_month" {% if period == 'last_month' %}selected{% endif %}>Last month</option>
-          <option value="custom" {% if period == 'custom' %}selected{% endif %}>Custom</option>
+          <option value="today" {% if period == 'today' %}selected{% endif %}>{% ds_text "Today" %}</option>
+          <option value="yesterday" {% if period == 'yesterday' %}selected{% endif %}>{% ds_text "Yesterday" %}</option>
+          <option value="last_7_days" {% if period == 'last_7_days' %}selected{% endif %}>{% ds_text "Last 7 days" %}</option>
+          <option value="last_30_days" {% if period == 'last_30_days' %}selected{% endif %}>{% ds_text "Last 30 days" %}</option>
+          <option value="this_month" {% if period == 'this_month' %}selected{% endif %}>{% ds_text "This month" %}</option>
+          <option value="last_month" {% if period == 'last_month' %}selected{% endif %}>{% ds_text "Last month" %}</option>
+          <option value="custom" {% if period == 'custom' %}selected{% endif %}>{% ds_text "Custom" %}</option>
         </select>
       </div>
       <div class="field custom-date-field">
-        <label>From</label>
+        <label>{% ds_text "From" %}</label>
         <input type="date" name="from" value="{{ date_from }}" max="{{ today_iso }}">
       </div>
       <div class="field custom-date-field">
-        <label>To</label>
+        <label>{% ds_text "To" %}</label>
         <input type="date" name="to" value="{{ date_to }}" max="{{ today_iso }}">
       </div>
-      <button class="btn btn-main" type="submit">Search</button>
-      <a class="btn" href="{% url 'portal:computer_dashboard' %}">Reset</a>
+      <button class="btn btn-main" type="submit">{% ds_text "Search" %}</button>
+      <a class="btn" href="{% url 'portal:computer_dashboard' %}">{% ds_text "Reset" %}</a>
     </form>
   </section>
 
   <section class="kpi-grid">
     <div class="kpi">
-      <div class="kpi-label">Created Orders</div>
+      <div class="kpi-label">{% ds_text "Created Orders" %}</div>
       <div class="kpi-value">{{ total_orders }}</div>
-      <div class="kpi-note">Orders in selected period</div>
+      <div class="kpi-note">{% ds_text "Orders in selected period" %}</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Delivered</div>
+      <div class="kpi-label">{% ds_text "Delivered" %}</div>
       <div class="kpi-value">{{ total_delivered }}</div>
-      <div class="kpi-note">{{ delivery_rate|floatformat:1 }}% delivered from created orders</div>
+      <div class="kpi-note">{{ delivery_rate|floatformat:1 }}{% ds_text "% delivered from created orders" %}</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Still Pending</div>
+      <div class="kpi-label">{% ds_text "Still Pending" %}</div>
       <div class="kpi-value">{{ total_pending }}</div>
-      <div class="kpi-note">Not finished yet</div>
+      <div class="kpi-note">{% ds_text "Not finished yet" %}</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Returned</div>
+      <div class="kpi-label">{% ds_text "Returned" %}</div>
       <div class="kpi-value">{{ total_returned }}</div>
-      <div class="kpi-note">{{ return_rate|floatformat:1 }}% returned from created orders</div>
+      <div class="kpi-note">{{ return_rate|floatformat:1 }}{% ds_text "% returned from created orders" %}</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Province COD</div>
+      <div class="kpi-label">{% ds_text "Province COD" %}</div>
       <div class="kpi-value">${{ total_province_cod|floatformat:2 }}</div>
-      <div class="kpi-note">Province COD from selected period</div>
+      <div class="kpi-note">{% ds_text "Province COD from selected period" %}</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">COD Collected</div>
+      <div class="kpi-label">{% ds_text "COD Collected" %}</div>
       <div class="kpi-value">${{ total_cod|floatformat:2 }}</div>
-      <div class="kpi-note">From delivered orders in selected period</div>
+      <div class="kpi-note">{% ds_text "From delivered orders in selected period" %}</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Delivery Fee</div>
+      <div class="kpi-label">{% ds_text "Delivery Fee" %}</div>
       <div class="kpi-value">${{ total_fees|floatformat:2 }}</div>
-      <div class="kpi-note">Fee from delivered orders in selected period</div>
+      <div class="kpi-note">{% ds_text "Fee from delivered orders in selected period" %}</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Net Balance</div>
+      <div class="kpi-label">{% ds_text "Net Balance" %}</div>
       <div class="kpi-value">${{ net_balance|floatformat:2 }}</div>
-      <div class="kpi-note">COD minus delivery fee</div>
+      <div class="kpi-note">{% ds_text "COD minus delivery fee" %}</div>
     </div>
   </section>
 
   <section class="card" id="daily-summary-card">
     <div class="section-head">
       <div>
-        <h2 class="section-title">Daily Order Summary</h2>
-        <p class="section-sub">This report is grouped by created date. Delivered, pending, returned, and province COD are counted from orders created in that same row date. The last row shows average counts and overall province COD total.</p>
+        <h2 class="section-title">{% ds_text "Daily Order Summary" %}</h2>
+        <p class="section-sub">{% ds_text "This report is grouped by created date. Delivered, pending, returned, and province COD are counted from orders created in that same row date. The last row shows average counts and overall province COD total." %}</p>
         {% if uses_830_order_day %}
           <p class="section-sub" style="margin-top:4px;">For Starek only: each order day runs from previous day 8:30 PM to selected date 8:29 PM.</p>
         {% endif %}
@@ -354,14 +355,14 @@
       <table id="daily-summary-table">
         <thead>
           <tr>
-            {% if uses_830_order_day %}<th class="date-head">DS Order<br>Day</th>{% else %}<th class="date-head">Created<br>Date</th>{% endif %}
-            <th class="num small-head">Created<br>Orders</th>
-            <th class="num">Delivered<br>from Created</th>
-            <th class="num small-head">Still<br>Pending</th>
-            <th class="num">Returned<br>from Created</th>
-            <th class="money money-head">Province<br>COD</th>
-            <th class="num small-head">Delivered<br>%</th>
-            <th class="num small-head">Returned<br>%</th>
+            {% if uses_830_order_day %}<th class="date-head">DS Order<br>{% ds_text "Day" %}</th>{% else %}<th class="date-head">{% ds_text "Created" %}<br>{% ds_text "Date" %}</th>{% endif %}
+            <th class="num small-head">{% ds_text "Created" %}<br>{% ds_text "Orders" %}</th>
+            <th class="num">{% ds_text "Delivered" %}<br>{% ds_text "from Created" %}</th>
+            <th class="num small-head">Still<br>{% ds_text "Pending" %}</th>
+            <th class="num">{% ds_text "Returned" %}<br>{% ds_text "from Created" %}</th>
+            <th class="money money-head">{% ds_text "Province" %}<br>COD</th>
+            <th class="num small-head">{% ds_text "Delivered" %}<br>%</th>
+            <th class="num small-head">{% ds_text "Returned" %}<br>%</th>
           </tr>
         </thead>
         <tbody>
@@ -380,7 +381,7 @@
 
           {% if daily_rows %}
             <tr class="summary-average-row">
-              <td class="summary-average-label">Average / Total</td>
+              <td class="summary-average-label">{% ds_text "Average / Total" %}</td>
               <td class="num">{{ daily_average_row.new_orders|floatformat:2 }}</td>
               <td class="num">{{ daily_average_row.delivered|floatformat:2 }}</td>
               <td class="num">{{ daily_average_row.pending|floatformat:2 }}</td>
@@ -391,7 +392,7 @@
             </tr>
           {% else %}
             <tr>
-              <td colspan="8" style="text-align:center;color:#64748b;padding:24px;font-weight:800;">No order data found.</td>
+              <td colspan="8" style="text-align:center;color:#64748b;padding:24px;font-weight:800;">{% ds_text "No order data found." %}</td>
             </tr>
           {% endif %}
         </tbody>

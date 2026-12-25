@@ -1,6 +1,7 @@
 {% extends "base.html" %}
-{% block title %}Audit Logs{% endblock %}
-{% block page_title %}Audit Logs{% endblock %}
+{% load ds_language %}
+{% block title %}{% ds_text "Audit Logs" %}{% endblock %}
+{% block page_title %}{% ds_text "Audit Logs" %}{% endblock %}
 
 {% block content %}
 <style>
@@ -139,13 +140,13 @@
   <div class="card">
     <div class="topbar">
       <div>
-        <h2 class="title">Audit Logs</h2>
-        <div class="sub">Search first to show logs.</div>
+        <h2 class="title">{% ds_text "Audit Logs" %}</h2>
+        <div class="sub">{% ds_text "Search first to show logs." %}</div>
       </div>
 
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <a href="{% url 'order_list' %}" class="btn">Back to Orders</a>
-        <a href="{% url 'order_trash' %}" class="btn">Trash</a>
+        <a href="{% url 'order_list' %}" class="btn">{% ds_text "Back to Orders" %}</a>
+        <a href="{% url 'order_trash' %}" class="btn">{% ds_text "Trash" %}</a>
       </div>
     </div>
 
@@ -155,29 +156,29 @@
 
         <div class="search-grid">
           <div class="field">
-            <label>From (date)</label>
+            <label>{% ds_text "From (date)" %}</label>
             <input type="date" name="from_date" value="{{ request.GET.from_date|default:default_from }}">
           </div>
 
           <div class="field">
-            <label>From (time)</label>
+            <label>{% ds_text "From (time)" %}</label>
             <input type="time" name="from_time" value="{{ request.GET.from_time|default:'00:00' }}">
           </div>
 
           <div class="field">
-            <label>To (date)</label>
+            <label>{% ds_text "To (date)" %}</label>
             <input type="date" name="to_date" value="{{ request.GET.to_date|default:default_to }}">
           </div>
 
           <div class="field">
-            <label>To (time)</label>
+            <label>{% ds_text "To (time)" %}</label>
             <input type="time" name="to_time" value="{{ request.GET.to_time|default:'23:59' }}">
           </div>
 
           <div class="field">
-            <label>Module</label>
+            <label>{% ds_text "Module" %}</label>
             <select name="module">
-              <option value="">ALL</option>
+              <option value="">{% ds_text "ALL" %}</option>
               {% for value, label in module_choices %}
                 <option value="{{ value }}" {% if request.GET.module == value %}selected{% endif %}>{{ label }}</option>
               {% endfor %}
@@ -185,9 +186,9 @@
           </div>
 
           <div class="field">
-            <label>Action</label>
+            <label>{% ds_text "Action" %}</label>
             <select name="action">
-              <option value="">ALL</option>
+              <option value="">{% ds_text "ALL" %}</option>
               {% for value, label in action_choices %}
                 <option value="{{ value }}" {% if request.GET.action == value %}selected{% endif %}>{{ label }}</option>
               {% endfor %}
@@ -195,18 +196,18 @@
           </div>
 
           <div class="field">
-            <label>User</label>
-            <input name="user_q" value="{{ request.GET.user_q|default:'' }}" placeholder="username">
+            <label>{% ds_text "User" %}</label>
+            <input name="user_q" value="{{ request.GET.user_q|default:'' }}" placeholder="{% ds_text "username" %}">
           </div>
 
           <div class="field" style="grid-column: span 2;">
-            <label>Object / Note / Value</label>
+            <label>{% ds_text "Object / Note / Value" %}</label>
             <input name="object_q" value="{{ request.GET.object_q|default:'' }}" placeholder="tracking, note, old/new value">
           </div>
 
           <div class="field">
             <label>&nbsp;</label>
-            <button type="submit" class="btn btn-primary">Search</button>
+            <button type="submit" class="btn btn-primary">{% ds_text "Search" %}</button>
           </div>
         </div>
       </form>
@@ -217,15 +218,15 @@
         <thead>
           <tr>
             <th style="width:80px;">ID</th>
-            <th style="width:180px;">Time</th>
-            <th style="width:140px;">User</th>
-            <th style="width:110px;">Module</th>
-            <th style="width:130px;">Action</th>
-            <th style="width:220px;">Object</th>
-            <th style="width:120px;">Field</th>
-            <th>Old Value</th>
-            <th>New Value</th>
-            <th style="min-width:220px;">Note</th>
+            <th style="width:180px;">{% ds_text "Time" %}</th>
+            <th style="width:140px;">{% ds_text "User" %}</th>
+            <th style="width:110px;">{% ds_text "Module" %}</th>
+            <th style="width:130px;">{% ds_text "Action" %}</th>
+            <th style="width:220px;">{% ds_text "Object" %}</th>
+            <th style="width:120px;">{% ds_text "Field" %}</th>
+            <th>{% ds_text "Old Value" %}</th>
+            <th>{% ds_text "New Value" %}</th>
+            <th style="min-width:220px;">{% ds_text "Note" %}</th>
           </tr>
         </thead>
         <tbody>
@@ -238,7 +239,7 @@
                 {% if row.created_by %}
                   {{ row.created_by.get_full_name|default:row.created_by.username }}
                 {% else %}
-                  <span class="muted">System</span>
+                  <span class="muted">{% ds_text "System" %}</span>
                 {% endif %}
               </td>
               <td><span class="badge">{{ row.module }}</span></td>
@@ -277,12 +278,12 @@
             </tr>
             {% empty %}
             <tr>
-              <td colspan="10" class="empty">No audit logs found.</td>
+              <td colspan="10" class="empty">{% ds_text "No audit logs found." %}</td>
             </tr>
             {% endfor %}
           {% else %}
             <tr>
-              <td colspan="10" class="empty">Click Search to show data.</td>
+              <td colspan="10" class="empty">{% ds_text "Click Search to show data." %}</td>
             </tr>
           {% endif %}
         </tbody>

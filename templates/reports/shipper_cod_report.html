@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% load ds_language %}
 
-{% block title %}Shipper COD Report{% endblock %}
-{% block page_title %}Shipper COD Report{% endblock %}
-{% block page_subtitle %}Daily Morning / Afternoon COD Summary{% endblock %}
+{% block title %}{% ds_text "Shipper COD Report" %}{% endblock %}
+{% block page_title %}{% ds_text "Shipper COD Report" %}{% endblock %}
+{% block page_subtitle %}{% ds_text "Daily Morning / Afternoon COD Summary" %}{% endblock %}
 
 {% block content %}
 <div class="card" style="padding:18px;border-radius:16px;">
@@ -11,16 +12,16 @@
     <input type="hidden" name="search" value="1">
 
     <div style="min-width:180px;">
-      <div class="label">Date From</div>
+      <div class="label">{% ds_text "Date From" %}</div>
       <input class="input" type="date" name="date_from" value="{{ date_from }}">
     </div>
 
     <div style="min-width:180px;">
-      <div class="label">Date To</div>
+      <div class="label">{% ds_text "Date To" %}</div>
       <input class="input" type="date" name="date_to" value="{{ date_to }}">
     </div>
 
-    <button class="btn" type="submit" style="height:40px;">Show</button>
+    <button class="btn" type="submit" style="height:40px;">{% ds_text "Show" %}</button>
 
     {% if searched %}
       <a
@@ -28,16 +29,16 @@
         style="height:40px;display:inline-flex;align-items:center;text-decoration:none;"
         href="{% url 'shipper_cod_report_pdf' %}?date_from={{ date_from }}&date_to={{ date_to }}"
       >
-        Download PDF
+        {% ds_text "Download PDF" %}
       </a>
     {% endif %}
   </form>
 
   {% if searched %}
     <div style="margin-top:20px;text-align:center;">
-      <div style="font-size:30px;font-weight:900;line-height:1.2;">Shipper COD Report</div>
+      <div style="font-size:30px;font-weight:900;line-height:1.2;">{% ds_text "Shipper COD Report" %}</div>
       <div style="font-size:14px;opacity:.8;">
-        From {{ date_from|default:"-" }} To {{ date_to|default:"-" }}
+        {% ds_text "From" %} {{ date_from|default:"-" }} {% ds_text "To" %} {{ date_to|default:"-" }}
       </div>
       <div style="font-size:13px;opacity:.7;margin-top:6px;">
         Morning = 12:00 AM - 11:59 AM | Afternoon = 12:00 PM - 11:59 PM
@@ -65,15 +66,15 @@
           <thead>
             <tr>
               <th style="text-align:center;">#</th>
-              <th>Name</th>
+              <th>{% ds_text "Name" %}</th>
               <th style="text-align:right;">COD</th>
-              <th style="text-align:right;">Cash USD</th>
-              <th style="text-align:right;">Cash KHR</th>
+              <th style="text-align:right;">{% ds_text "Cash USD" %}</th>
+              <th style="text-align:right;">{% ds_text "Cash KHR" %}</th>
               <th style="text-align:right;">ABA USD</th>
               <th style="text-align:right;">ABA KHR</th>
-              <th style="text-align:right;">Expense</th>
-              <th style="text-align:right;">Balance ($)</th>
-              <th>Remark</th>
+              <th style="text-align:right;">{% ds_text "Expense" %}</th>
+              <th style="text-align:right;">{% ds_text "Balance ($)" %}</th>
+              <th>{% ds_text "Remark" %}</th>
             </tr>
           </thead>
           <tbody>
@@ -92,7 +93,7 @@
               </tr>
             {% empty %}
               <tr>
-                <td colspan="10" style="text-align:center;opacity:.7;">No data.</td>
+                <td colspan="10" style="text-align:center;opacity:.7;">{% ds_text "No data." %}</td>
               </tr>
             {% endfor %}
             <tr class="total-row">
@@ -131,15 +132,15 @@
           <thead>
             <tr>
               <th style="text-align:center;">#</th>
-              <th>Name</th>
+              <th>{% ds_text "Name" %}</th>
               <th style="text-align:right;">COD</th>
-              <th style="text-align:right;">Cash USD</th>
-              <th style="text-align:right;">Cash KHR</th>
+              <th style="text-align:right;">{% ds_text "Cash USD" %}</th>
+              <th style="text-align:right;">{% ds_text "Cash KHR" %}</th>
               <th style="text-align:right;">ABA USD</th>
               <th style="text-align:right;">ABA KHR</th>
-              <th style="text-align:right;">Expense</th>
-              <th style="text-align:right;">Balance ($)</th>
-              <th>Remark</th>
+              <th style="text-align:right;">{% ds_text "Expense" %}</th>
+              <th style="text-align:right;">{% ds_text "Balance ($)" %}</th>
+              <th>{% ds_text "Remark" %}</th>
             </tr>
           </thead>
           <tbody>
@@ -158,7 +159,7 @@
               </tr>
             {% empty %}
               <tr>
-                <td colspan="10" style="text-align:center;opacity:.7;">No data.</td>
+                <td colspan="10" style="text-align:center;opacity:.7;">{% ds_text "No data." %}</td>
               </tr>
             {% endfor %}
             <tr class="total-row">
@@ -197,15 +198,15 @@
           <thead>
             <tr>
               <th style="text-align:center;">#</th>
-              <th>Name</th>
+              <th>{% ds_text "Name" %}</th>
               <th style="text-align:right;">COD</th>
-              <th style="text-align:right;">Cash USD</th>
-              <th style="text-align:right;">Cash KHR</th>
+              <th style="text-align:right;">{% ds_text "Cash USD" %}</th>
+              <th style="text-align:right;">{% ds_text "Cash KHR" %}</th>
               <th style="text-align:right;">ABA USD</th>
               <th style="text-align:right;">ABA KHR</th>
-              <th style="text-align:right;">Expense</th>
-              <th style="text-align:right;">Balance ($)</th>
-              <th>Remark</th>
+              <th style="text-align:right;">{% ds_text "Expense" %}</th>
+              <th style="text-align:right;">{% ds_text "Balance ($)" %}</th>
+              <th>{% ds_text "Remark" %}</th>
             </tr>
           </thead>
           <tbody>
@@ -227,11 +228,11 @@
         </table>
       </div>
     {% empty %}
-      <div style="margin-top:20px;text-align:center;opacity:.7;">No data.</div>
+      <div style="margin-top:20px;text-align:center;opacity:.7;">{% ds_text "No data." %}</div>
     {% endfor %}
 
     {% if report.days %}
-      <div class="day-title" style="margin-top:28px;">Grand Total</div>
+      <div class="day-title" style="margin-top:28px;">{% ds_text "Grand Total" %}</div>
 
       <div class="shift-title">សរុប ព្រឹក ទាំងអស់</div>
       <div style="overflow:auto;">
@@ -239,12 +240,12 @@
           <thead>
             <tr>
               <th>COD</th>
-              <th>Cash USD</th>
-              <th>Cash KHR</th>
+              <th>{% ds_text "Cash USD" %}</th>
+              <th>{% ds_text "Cash KHR" %}</th>
               <th>ABA USD</th>
               <th>ABA KHR</th>
-              <th>Expense</th>
-              <th>Balance ($)</th>
+              <th>{% ds_text "Expense" %}</th>
+              <th>{% ds_text "Balance ($)" %}</th>
             </tr>
           </thead>
           <tbody>
@@ -269,12 +270,12 @@
           <thead>
             <tr>
               <th>COD</th>
-              <th>Cash USD</th>
-              <th>Cash KHR</th>
+              <th>{% ds_text "Cash USD" %}</th>
+              <th>{% ds_text "Cash KHR" %}</th>
               <th>ABA USD</th>
               <th>ABA KHR</th>
-              <th>Expense</th>
-              <th>Balance ($)</th>
+              <th>{% ds_text "Expense" %}</th>
+              <th>{% ds_text "Balance ($)" %}</th>
             </tr>
           </thead>
           <tbody>
@@ -299,12 +300,12 @@
           <thead>
             <tr>
               <th>COD</th>
-              <th>Cash USD</th>
-              <th>Cash KHR</th>
+              <th>{% ds_text "Cash USD" %}</th>
+              <th>{% ds_text "Cash KHR" %}</th>
               <th>ABA USD</th>
               <th>ABA KHR</th>
-              <th>Expense</th>
-              <th>Balance ($)</th>
+              <th>{% ds_text "Expense" %}</th>
+              <th>{% ds_text "Balance ($)" %}</th>
             </tr>
           </thead>
           <tbody>

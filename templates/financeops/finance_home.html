@@ -1,48 +1,49 @@
 {% extends "base.html" %}
+{% load ds_language %}
 
-{% block title %}Finance Settings{% endblock %}
-{% block page_title %}Finance Settings{% endblock %}
-{% block page_subtitle %}Salary / Electricity / Province Expense{% endblock %}
+{% block title %}{% ds_text "Finance Settings" %}{% endblock %}
+{% block page_title %}{% ds_text "Finance Settings" %}{% endblock %}
+{% block page_subtitle %}{% ds_text "Salary / Electricity / Province Expense" %}{% endblock %}
 
 {% block content %}
 <div class="card" style="padding:18px;border-radius:16px;">
 
   <div class="home-grid">
     <a href="{% url 'staff_salary_list' %}" class="home-box">
-      <div class="home-title">Staff Salary</div>
+      <div class="home-title">{% ds_text "Staff Salary" %}</div>
       <div class="home-value">{{ staff_count }}</div>
-      <div class="home-note">Active: {{ active_staff_count }}</div>
+      <div class="home-note">{% ds_text "Active:" %} {{ active_staff_count }}</div>
     </a>
 
     <a href="{% url 'monthly_expense_list' %}" class="home-box">
-      <div class="home-title">Monthly Electricity</div>
+      <div class="home-title">{% ds_text "Monthly Electricity" %}</div>
       <div class="home-value">{{ month_count }}</div>
       <div class="home-note">
         {% if latest_month %}
-          Latest: {{ latest_month.month|date:"Y-m" }}
+          {% ds_text "Latest:" %} {{ latest_month.month|date:"Y-m" }}
         {% else %}
-          No data
+          {% ds_text "No data" %}
         {% endif %}
       </div>
     </a>
 
     <a href="{% url 'province_expense_list' %}" class="home-box">
-      <div class="home-title">Province Expense</div>
+      <div class="home-title">{% ds_text "Province Expense" %}</div>
       <div class="home-value">{{ province_count }}</div>
       <div class="home-note">
         {% if latest_province %}
-          Latest: {{ latest_province.expense_date|date:"Y-m-d" }}
+          {% ds_text "Latest:" %} {{ latest_province.expense_date|date:"Y-m-d" }}
         {% else %}
-          No data
+          {% ds_text "No data" %}
         {% endif %}
       </div>
     </a>
   </div>
 
   <div class="quick-links">
-    <a class="btn" href="{% url 'staff_salary_list' %}">Open Staff Salary</a>
-    <a class="btn" href="{% url 'monthly_expense_list' %}">Open Monthly Electricity</a>
-    <a class="btn" href="{% url 'province_expense_list' %}">Open Province Expense</a>
+    <a class="btn" href="{% url 'staff_salary_list' %}">{% ds_text "Open Staff Salary" %}</a>
+    <a class="btn" href="{% url 'monthly_expense_list' %}">{% ds_text "Open Monthly Electricity" %}</a>
+    <a class="btn" href="{% url 'province_expense_list' %}">{% ds_text "Open Province Expense" %}</a>
   </div>
 </div>
 

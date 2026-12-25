@@ -1,30 +1,31 @@
 {% extends "inventory/base_inventory.html" %}
-{% block title %}Stock In List - DS Express{% endblock %}
+{% load ds_language %}
+{% block title %}{% ds_text "Stock In List - DS Express" %}{% endblock %}
 
 {% block inventory_content %}
 <div class="sil-page">
   <div class="sil-hero">
     <div>
-      <h1 class="sil-title">Stock In List</h1>
-      <div class="sil-sub">Batch receiving history and printable receive goods receipts.</div>
+      <h1 class="sil-title">{% ds_text "Stock In List" %}</h1>
+      <div class="sil-sub">{% ds_text "Batch receiving history and printable receive goods receipts." %}</div>
     </div>
-    <a class="btn-green" href="{% url 'inventory:stock_in' %}">+ Batch Stock In</a>
+    <a class="btn-green" href="{% url 'inventory:stock_in' %}">{% ds_text "+ Batch Stock In" %}</a>
   </div>
 
   <div class="sil-card">
     <form method="get" class="sil-filters">
       <div>
-        <label>From</label>
+        <label>{% ds_text "From" %}</label>
         <input type="date" name="from_date" value="{{ from_date }}">
       </div>
       <div>
-        <label>To</label>
+        <label>{% ds_text "To" %}</label>
         <input type="date" name="to_date" value="{{ to_date }}">
       </div>
       <div>
-        <label>Seller</label>
+        <label>{% ds_text "Seller" %}</label>
         <select name="seller_id">
-          <option value="">All sellers</option>
+          <option value="">{% ds_text "All sellers" %}</option>
           {% for seller in sellers %}
             <option value="{{ seller.id }}" {% if selected_seller_id == seller.id|stringformat:"s" %}selected{% endif %}>
               {{ seller.name }}{% if seller.code %} - {{ seller.code }}{% endif %}
@@ -33,12 +34,12 @@
         </select>
       </div>
       <div class="sil-q">
-        <label>Search</label>
-        <input type="text" name="q" value="{{ q }}" placeholder="Receipt / product / SKU / seller">
+        <label>{% ds_text "Search" %}</label>
+        <input type="text" name="q" value="{{ q }}" placeholder="{% ds_text "Receipt / product / SKU / seller" %}">
       </div>
       <div class="sil-filter-actions">
-        <button type="submit" class="btn-green">Search</button>
-        <a href="{% url 'inventory:stock_in_list' %}" class="btn-soft">Reset</a>
+        <button type="submit" class="btn-green">{% ds_text "Search" %}</button>
+        <a href="{% url 'inventory:stock_in_list' %}" class="btn-soft">{% ds_text "Reset" %}</a>
       </div>
     </form>
   </div>
@@ -49,13 +50,13 @@
         <table class="sil-table">
           <thead>
             <tr>
-              <th>Receipt No.</th>
-              <th>Date</th>
-              <th>Seller / Shop</th>
-              <th>Products</th>
-              <th>Qty</th>
-              <th>Received By</th>
-              <th>Note</th>
+              <th>{% ds_text "Receipt No." %}</th>
+              <th>{% ds_text "Date" %}</th>
+              <th>{% ds_text "Seller / Shop" %}</th>
+              <th>{% ds_text "Products" %}</th>
+              <th>{% ds_text "Qty" %}</th>
+              <th>{% ds_text "Received By" %}</th>
+              <th>{% ds_text "Note" %}</th>
               <th></th>
             </tr>
           </thead>
@@ -72,7 +73,7 @@
                   {% if row.seller.code %}<small>{{ row.seller.code }}</small>{% endif %}
                 </td>
                 <td>
-                  <strong>{{ row.product_count }} item{{ row.product_count|pluralize }}</strong>
+                  <strong>{{ row.product_count }} {% ds_text "item" %}{{ row.product_count|pluralize }}</strong>
                   <div class="sil-products">
                     {% for p in row.products|slice:":3" %}
                       <span>{{ p.name }}{% if p.sku %} ({{ p.sku }}){% endif %} × {{ p.qty }}</span>
@@ -88,7 +89,7 @@
                 </td>
                 <td>{{ row.note|default:"-" }}</td>
                 <td class="sil-action-col">
-                  <a class="btn-print" href="{% url 'inventory:stock_in_receipt' row.batch_ref %}">Receipt</a>
+                  <a class="btn-print" href="{% url 'inventory:stock_in_receipt' row.batch_ref %}">{% ds_text "Receipt" %}</a>
                 </td>
               </tr>
             {% endfor %}
@@ -99,19 +100,19 @@
       {% if page_obj.paginator.num_pages > 1 %}
       <div class="sil-pagination">
         {% if page_obj.has_previous %}
-          <a href="?page={{ page_obj.previous_page_number }}&from_date={{ from_date }}&to_date={{ to_date }}&seller_id={{ selected_seller_id }}&q={{ q|urlencode }}">Previous</a>
+          <a href="?page={{ page_obj.previous_page_number }}&from_date={{ from_date }}&to_date={{ to_date }}&seller_id={{ selected_seller_id }}&q={{ q|urlencode }}">{% ds_text "Previous" %}</a>
         {% endif %}
-        <span>Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        <span>{% ds_text "Page" %} {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
         {% if page_obj.has_next %}
-          <a href="?page={{ page_obj.next_page_number }}&from_date={{ from_date }}&to_date={{ to_date }}&seller_id={{ selected_seller_id }}&q={{ q|urlencode }}">Next</a>
+          <a href="?page={{ page_obj.next_page_number }}&from_date={{ from_date }}&to_date={{ to_date }}&seller_id={{ selected_seller_id }}&q={{ q|urlencode }}">{% ds_text "Next" %}</a>
         {% endif %}
       </div>
       {% endif %}
     {% else %}
       <div class="sil-empty">
-        <strong>No Stock In batch found.</strong>
-        <span>Saved batch stock-in receipts will appear here.</span>
-        <a class="btn-green" href="{% url 'inventory:stock_in' %}">Create Stock In</a>
+        <strong>{% ds_text "No Stock In batch found." %}</strong>
+        <span>{% ds_text "Saved batch stock-in receipts will appear here." %}</span>
+        <a class="btn-green" href="{% url 'inventory:stock_in' %}">{% ds_text "Create Stock In" %}</a>
       </div>
     {% endif %}
   </div>

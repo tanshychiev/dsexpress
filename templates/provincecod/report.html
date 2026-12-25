@@ -1,7 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Province COD Orders{% endblock %}
-{% block page_title %}Province COD Orders{% endblock %}
-{% block page_subtitle %}All Province COD orders from every batch{% endblock %}
+{% load ds_language %}
+{% block title %}{% ds_text "Province COD Orders" %}{% endblock %}
+{% block page_title %}{% ds_text "Province COD Orders" %}{% endblock %}
+{% block page_subtitle %}{% ds_text "All Province COD orders from every batch" %}{% endblock %}
 {% block content %}
 
 <style>
@@ -94,57 +95,57 @@
 <div class="pc-wrap">
   <div class="pc-head">
     <div>
-      <div class="pc-title">Province COD Orders</div>
-      <div class="pc-sub">All orders from every batch. Click any table heading to sort up or down.</div>
+      <div class="pc-title">{% ds_text "Province COD Orders" %}</div>
+      <div class="pc-sub">{% ds_text "All orders from every batch. Click any table heading to sort up or down." %}</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <a class="pc-btn pc-soft" href="{% url 'provincecod:batch_list' %}">View Batches</a>
-      <a class="pc-btn pc-blue" href="{% url 'provincecod:report_excel' %}{% if current_query %}?{{ current_query }}{% endif %}">Download Excel</a>
-      <a class="pc-btn pc-primary" href="{% url 'provincecod:batch_create' %}">Create Batch</a>
+      <a class="pc-btn pc-soft" href="{% url 'provincecod:batch_list' %}">{% ds_text "View Batches" %}</a>
+      <a class="pc-btn pc-blue" href="{% url 'provincecod:report_excel' %}{% if current_query %}?{{ current_query }}{% endif %}">{% ds_text "Download Excel" %}</a>
+      <a class="pc-btn pc-primary" href="{% url 'provincecod:batch_create' %}">{% ds_text "Create Batch" %}</a>
     </div>
   </div>
 
   <div class="pc-card">
     <form method="get" class="pc-filter">
       <div class="pc-field">
-        <label>Date From</label>
+        <label>{% ds_text "Date From" %}</label>
         <input class="pc-input" type="date" name="date_from" value="{{ date_from }}">
       </div>
 
       <div class="pc-field">
-        <label>Date To</label>
+        <label>{% ds_text "Date To" %}</label>
         <input class="pc-input" type="date" name="date_to" value="{{ date_to }}">
       </div>
 
       <div class="pc-field">
-        <label>COD Status</label>
+        <label>{% ds_text "COD Status" %}</label>
         <select class="pc-input" name="status">
-          <option value="">All</option>
-          <option value="PENDING" {% if status == "PENDING" %}selected{% endif %}>Pending / Not Sent</option>
-          <option value="SENT" {% if status == "SENT" %}selected{% endif %}>Sent</option>
-          <option value="AT_STATION" {% if status == "AT_STATION" %}selected{% endif %}>At Station</option>
-          <option value="OUT_FOR_DELIVERY" {% if status == "OUT_FOR_DELIVERY" %}selected{% endif %}>Out for Delivery</option>
-          <option value="DELIVERY_ISSUE" {% if status == "DELIVERY_ISSUE" %}selected{% endif %}>Delivery Issue</option>
-          <option value="RECEIVED" {% if status == "RECEIVED" %}selected{% endif %}>Received</option>
-          <option value="PAID" {% if status == "PAID" %}selected{% endif %}>Settled from Carrier</option>
-          <option value="RETURNING" {% if status == "RETURNING" %}selected{% endif %}>Returning</option>
-          <option value="RETURN_RECEIVED" {% if status == "RETURN_RECEIVED" %}selected{% endif %}>Return Received</option>
+          <option value="">{% ds_text "All" %}</option>
+          <option value="PENDING" {% if status == "PENDING" %}selected{% endif %}>{% ds_text "Pending / Not Sent" %}</option>
+          <option value="SENT" {% if status == "SENT" %}selected{% endif %}>{% ds_text "Sent" %}</option>
+          <option value="AT_STATION" {% if status == "AT_STATION" %}selected{% endif %}>{% ds_text "At Station" %}</option>
+          <option value="OUT_FOR_DELIVERY" {% if status == "OUT_FOR_DELIVERY" %}selected{% endif %}>{% ds_text "Out for Delivery" %}</option>
+          <option value="DELIVERY_ISSUE" {% if status == "DELIVERY_ISSUE" %}selected{% endif %}>{% ds_text "Delivery Issue" %}</option>
+          <option value="RECEIVED" {% if status == "RECEIVED" %}selected{% endif %}>{% ds_text "Received" %}</option>
+          <option value="PAID" {% if status == "PAID" %}selected{% endif %}>{% ds_text "Settled from Carrier" %}</option>
+          <option value="RETURNING" {% if status == "RETURNING" %}selected{% endif %}>{% ds_text "Returning" %}</option>
+          <option value="RETURN_RECEIVED" {% if status == "RETURN_RECEIVED" %}selected{% endif %}>{% ds_text "Return Received" %}</option>
         </select>
       </div>
 
       <div class="pc-field">
-        <label>Customer Settlement</label>
+        <label>{% ds_text "Customer Settlement" %}</label>
         <select class="pc-input" name="settlement">
-          <option value="">All</option>
-          <option value="UNSETTLED" {% if settlement == "UNSETTLED" %}selected{% endif %}>Unsettled</option>
-          <option value="SETTLED" {% if settlement == "SETTLED" %}selected{% endif %}>Settled</option>
+          <option value="">{% ds_text "All" %}</option>
+          <option value="UNSETTLED" {% if settlement == "UNSETTLED" %}selected{% endif %}>{% ds_text "Unsettled" %}</option>
+          <option value="SETTLED" {% if settlement == "SETTLED" %}selected{% endif %}>{% ds_text "Settled" %}</option>
         </select>
       </div>
 
       <div class="pc-field">
-        <label>Seller</label>
+        <label>{% ds_text "Seller" %}</label>
         <select class="pc-input" name="seller">
-          <option value="">All</option>
+          <option value="">{% ds_text "All" %}</option>
           {% for seller in sellers %}
             <option value="{{ seller.id }}" {% if seller_id|stringformat:"s" == seller.id|stringformat:"s" %}selected{% endif %}>{{ seller.name }}</option>
           {% endfor %}
@@ -152,9 +153,9 @@
       </div>
 
       <div class="pc-field">
-        <label>Carrier</label>
+        <label>{% ds_text "Carrier" %}</label>
         <select class="pc-input" name="shipper">
-          <option value="">All</option>
+          <option value="">{% ds_text "All" %}</option>
           {% for shipper in shippers %}
             <option value="{{ shipper.id }}" {% if shipper_id|stringformat:"s" == shipper.id|stringformat:"s" %}selected{% endif %}>{{ shipper.name }}</option>
           {% endfor %}
@@ -162,27 +163,27 @@
       </div>
 
       <div class="pc-field" style="min-width:220px">
-        <label>Search</label>
-        <input class="pc-input" name="q" value="{{ q }}" placeholder="Order tracking, carrier tracking, phone, seller...">
+        <label>{% ds_text "Search" %}</label>
+        <input class="pc-input" name="q" value="{{ q }}" placeholder="{% ds_text "Order tracking, carrier tracking, phone, seller..." %}">
       </div>
 
       <input type="hidden" name="sort" value="{{ sort }}">
       <input type="hidden" name="direction" value="{{ direction }}">
 
-      <button class="pc-btn pc-dark" type="submit">Search</button>
-      <a class="pc-btn pc-soft" href="{% url 'provincecod:report' %}?settlement=">Show All</a>
+      <button class="pc-btn pc-dark" type="submit">{% ds_text "Search" %}</button>
+      <a class="pc-btn pc-soft" href="{% url 'provincecod:report' %}?settlement=">{% ds_text "Show All" %}</a>
     </form>
   </div>
 
   <div class="pc-grid">
-    <div class="pc-stat"><span>Total Orders</span><strong>{{ summary.count }}</strong></div>
-    <div class="pc-stat"><span>Pending</span><strong>{{ summary.pending }}</strong></div>
-    <div class="pc-stat"><span>At Station / Out for Delivery</span><strong>{{ summary.at_station }} / {{ summary.out_for_delivery }}</strong></div>
-    <div class="pc-stat"><span>Delivery Issue / Returning</span><strong>{{ summary.delivery_issue }} / {{ summary.returning }}</strong></div>
-    <div class="pc-stat"><span>Received / Return Received</span><strong>{{ summary.received }} / {{ summary.return_received }}</strong></div>
-    <div class="pc-stat"><span>Carrier Settled / Customer Settled</span><strong>{{ summary.paid }} / {{ summary.settled }}</strong></div>
-    <div class="pc-stat"><span>Original COD</span><strong>${{ summary.original_cod|floatformat:2 }}</strong></div>
-    <div class="pc-stat"><span>Received from Carrier</span><strong>${{ summary.net_cod|floatformat:2 }}</strong></div>
+    <div class="pc-stat"><span>{% ds_text "Total Orders" %}</span><strong>{{ summary.count }}</strong></div>
+    <div class="pc-stat"><span>{% ds_text "Pending" %}</span><strong>{{ summary.pending }}</strong></div>
+    <div class="pc-stat"><span>{% ds_text "At Station / Out for Delivery" %}</span><strong>{{ summary.at_station }} / {{ summary.out_for_delivery }}</strong></div>
+    <div class="pc-stat"><span>{% ds_text "Delivery Issue / Returning" %}</span><strong>{{ summary.delivery_issue }} / {{ summary.returning }}</strong></div>
+    <div class="pc-stat"><span>{% ds_text "Received / Return Received" %}</span><strong>{{ summary.received }} / {{ summary.return_received }}</strong></div>
+    <div class="pc-stat"><span>{% ds_text "Carrier Settled / Customer Settled" %}</span><strong>{{ summary.paid }} / {{ summary.settled }}</strong></div>
+    <div class="pc-stat"><span>{% ds_text "Original COD" %}</span><strong>${{ summary.original_cod|floatformat:2 }}</strong></div>
+    <div class="pc-stat"><span>{% ds_text "Received from Carrier" %}</span><strong>${{ summary.net_cod|floatformat:2 }}</strong></div>
   </div>
 
   <form method="post" id="bulkForm" class="pc-card" style="margin-top:14px">
@@ -191,20 +192,20 @@
 
     <div class="pc-bulk-head">
       <div>
-        <div class="pc-bulk-title">Bulk Update Selected Orders</div>
-        <div class="pc-count"><span id="selectedCount">0</span> order(s) selected</div>
+        <div class="pc-bulk-title">{% ds_text "Bulk Update Selected Orders" %}</div>
+        <div class="pc-count"><span id="selectedCount">0</span> {% ds_text "order(s) selected" %}</div>
       </div>
-      <button type="button" class="pc-btn pc-soft pc-mini" id="clearSelection">Clear Selection</button>
+      <button type="button" class="pc-btn pc-soft pc-mini" id="clearSelection">{% ds_text "Clear Selection" %}</button>
     </div>
 
     <div class="pc-bulk-grid">
       <div>
-        <label class="pc-note">Received by</label>
-        <input class="pc-input" name="received_person" placeholder="Person / staff name">
+        <label class="pc-note">{% ds_text "Received by" %}</label>
+        <input class="pc-input" name="received_person" placeholder="{% ds_text "Person / staff name" %}">
       </div>
 
       <div>
-        <label class="pc-note">Confirmation</label>
+        <label class="pc-note">{% ds_text "Confirmation" %}</label>
         <select class="pc-input" name="confirmation_method">
           {% for value, label in confirmation_methods %}
             <option value="{{ value }}" {% if value == "CARRIER" %}selected{% endif %}>{{ label }}</option>
@@ -213,46 +214,46 @@
       </div>
 
       <div>
-        <label class="pc-note">Received from Carrier</label>
-        <input class="pc-input" type="number" step="0.01" min="0" name="paid_amount" placeholder="Blank = each COD amount">
+        <label class="pc-note">{% ds_text "Received from Carrier" %}</label>
+        <input class="pc-input" type="number" step="0.01" min="0" name="paid_amount" placeholder="{% ds_text "Blank = each COD amount" %}">
       </div>
 
       <div>
-        <label class="pc-note">Carrier payment date</label>
+        <label class="pc-note">{% ds_text "Carrier payment date" %}</label>
         <input class="pc-input" type="date" name="payment_received_date" value="{{ today }}">
       </div>
 
       <div>
-        <label class="pc-note">Carrier reference</label>
-        <input class="pc-input" name="carrier_reference" placeholder="Reference / report number">
+        <label class="pc-note">{% ds_text "Carrier reference" %}</label>
+        <input class="pc-input" name="carrier_reference" placeholder="{% ds_text "Reference / report number" %}">
       </div>
 
       <div>
-        <label class="pc-note">Issue reason</label>
-        <input class="pc-input" name="issue_reason" placeholder="Required for delivery issue">
+        <label class="pc-note">{% ds_text "Issue reason" %}</label>
+        <input class="pc-input" name="issue_reason" placeholder="{% ds_text "Required for delivery issue" %}">
       </div>
 
       <div>
-        <label class="pc-note">Return reason</label>
-        <input class="pc-input" name="return_reason" placeholder="Required for returning">
+        <label class="pc-note">{% ds_text "Return reason" %}</label>
+        <input class="pc-input" name="return_reason" placeholder="{% ds_text "Required for returning" %}">
       </div>
 
       <div>
-        <label class="pc-note">Note</label>
-        <input class="pc-input" name="note" placeholder="Optional note">
+        <label class="pc-note">{% ds_text "Note" %}</label>
+        <input class="pc-input" name="note" placeholder="{% ds_text "Optional note" %}">
       </div>
     </div>
 
     <div class="pc-bulk-actions">
-      <button class="pc-btn pc-soft pc-mini js-bulk-submit" type="submit" name="action" value="mark_at_station">At Station</button>
-      <button class="pc-btn pc-blue pc-mini js-bulk-submit" type="submit" name="action" value="mark_out_for_delivery">Out for Delivery</button>
-      <button class="pc-btn pc-red pc-mini js-bulk-submit" type="submit" name="action" value="mark_delivery_issue">Delivery Issue</button>
-      <button class="pc-btn pc-blue pc-mini js-bulk-submit" type="submit" name="action" value="mark_received">Received</button>
-      <button class="pc-btn pc-primary pc-mini js-bulk-submit" type="submit" name="action" value="mark_paid">Settled from Carrier</button>
-      <button class="pc-btn pc-red pc-mini js-bulk-submit" type="submit" name="action" value="mark_returning">Returning</button>
-      <button class="pc-btn pc-soft pc-mini js-bulk-submit" type="submit" name="action" value="mark_return_received">Return Received</button>
-      <button class="pc-btn pc-dark pc-mini js-bulk-submit" type="submit" name="action" value="settle_seller">Settled to Customer</button>
-      <button class="pc-btn pc-soft pc-mini js-bulk-submit" type="submit" name="action" value="undo_settlement">Undo Customer Settlement</button>
+      <button class="pc-btn pc-soft pc-mini js-bulk-submit" type="submit" name="action" value="mark_at_station">{% ds_text "At Station" %}</button>
+      <button class="pc-btn pc-blue pc-mini js-bulk-submit" type="submit" name="action" value="mark_out_for_delivery">{% ds_text "Out for Delivery" %}</button>
+      <button class="pc-btn pc-red pc-mini js-bulk-submit" type="submit" name="action" value="mark_delivery_issue">{% ds_text "Delivery Issue" %}</button>
+      <button class="pc-btn pc-blue pc-mini js-bulk-submit" type="submit" name="action" value="mark_received">{% ds_text "Received" %}</button>
+      <button class="pc-btn pc-primary pc-mini js-bulk-submit" type="submit" name="action" value="mark_paid">{% ds_text "Settled from Carrier" %}</button>
+      <button class="pc-btn pc-red pc-mini js-bulk-submit" type="submit" name="action" value="mark_returning">{% ds_text "Returning" %}</button>
+      <button class="pc-btn pc-soft pc-mini js-bulk-submit" type="submit" name="action" value="mark_return_received">{% ds_text "Return Received" %}</button>
+      <button class="pc-btn pc-dark pc-mini js-bulk-submit" type="submit" name="action" value="settle_seller">{% ds_text "Settled to Customer" %}</button>
+      <button class="pc-btn pc-soft pc-mini js-bulk-submit" type="submit" name="action" value="undo_settlement">{% ds_text "Undo Customer Settlement" %}</button>
     </div>
   </form>
 
@@ -260,25 +261,25 @@
     <table class="pc-table">
       <thead>
         <tr>
-          <th class="no-sort center"><input class="pc-check" type="checkbox" id="selectAll" title="Select all"></th>
+          <th class="no-sort center"><input class="pc-check" type="checkbox" id="selectAll" title="{% ds_text "Select all" %}"></th>
           <th><a href="{{ sort_urls.id }}">ID <span class="sort-mark">{% if sort == "id" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.sent_date }}">DATE <span class="sort-mark">{% if sort == "sent_date" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.batch }}">BATCH <span class="sort-mark">{% if sort == "batch" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.tracking }}">ORDER TRACKING <span class="sort-mark">{% if sort == "tracking" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.carrier_tracking }}">CARRIER TRACKING <span class="sort-mark">{% if sort == "carrier_tracking" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.seller }}">SELLER <span class="sort-mark">{% if sort == "seller" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.carrier }}">CARRIER <span class="sort-mark">{% if sort == "carrier" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.receiver }}">RECEIVER <span class="sort-mark">{% if sort == "receiver" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.phone }}">PHONE <span class="sort-mark">{% if sort == "phone" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.location }}">LOCATION <span class="sort-mark">{% if sort == "location" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.original_cod }}">ORIGINAL COD <span class="sort-mark">{% if sort == "original_cod" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.status }}">STATUS <span class="sort-mark">{% if sort == "status" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.net_cod }}">RECEIVED FROM CARRIER <span class="sort-mark">{% if sort == "net_cod" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.paid_date }}">CARRIER PAYMENT DATE <span class="sort-mark">{% if sort == "paid_date" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.reference }}">REFERENCE <span class="sort-mark">{% if sort == "reference" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.settled }}">CUSTOMER SETTLED <span class="sort-mark">{% if sort == "settled" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th class="no-sort">REASON</th>
-          <th><a href="{{ sort_urls.updated }}">UPDATED <span class="sort-mark">{% if sort == "updated" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th><a href="{{ sort_urls.sent_date }}">{% ds_text "DATE" %} <span class="sort-mark">{% if sort == "sent_date" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th><a href="{{ sort_urls.batch }}">{% ds_text "BATCH" %} <span class="sort-mark">{% if sort == "batch" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th><a href="{{ sort_urls.tracking }}">{% ds_text "ORDER TRACKING" %} <span class="sort-mark">{% if sort == "tracking" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th><a href="{{ sort_urls.carrier_tracking }}">{% ds_text "CARRIER TRACKING" %} <span class="sort-mark">{% if sort == "carrier_tracking" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th><a href="{{ sort_urls.seller }}">{% ds_text "SELLER" %} <span class="sort-mark">{% if sort == "seller" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th><a href="{{ sort_urls.carrier }}">{% ds_text "CARRIER" %} <span class="sort-mark">{% if sort == "carrier" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th><a href="{{ sort_urls.receiver }}">{% ds_text "RECEIVER" %} <span class="sort-mark">{% if sort == "receiver" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th><a href="{{ sort_urls.phone }}">{% ds_text "PHONE" %} <span class="sort-mark">{% if sort == "phone" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th><a href="{{ sort_urls.location }}">{% ds_text "LOCATION" %} <span class="sort-mark">{% if sort == "location" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th><a href="{{ sort_urls.original_cod }}">{% ds_text "ORIGINAL COD" %} <span class="sort-mark">{% if sort == "original_cod" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th><a href="{{ sort_urls.status }}">{% ds_text "STATUS" %} <span class="sort-mark">{% if sort == "status" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th><a href="{{ sort_urls.net_cod }}">{% ds_text "RECEIVED FROM CARRIER" %} <span class="sort-mark">{% if sort == "net_cod" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th><a href="{{ sort_urls.paid_date }}">{% ds_text "CARRIER PAYMENT DATE" %} <span class="sort-mark">{% if sort == "paid_date" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th><a href="{{ sort_urls.reference }}">{% ds_text "REFERENCE" %} <span class="sort-mark">{% if sort == "reference" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th><a href="{{ sort_urls.settled }}">{% ds_text "CUSTOMER SETTLED" %} <span class="sort-mark">{% if sort == "settled" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th class="no-sort">{% ds_text "REASON" %}</th>
+          <th><a href="{{ sort_urls.updated }}">{% ds_text "UPDATED" %} <span class="sort-mark">{% if sort == "updated" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
         </tr>
       </thead>
 
@@ -301,9 +302,9 @@
             <td>
               {% if item.tracking_number %}
                 <b>{{ item.tracking_number }}</b>
-                <button type="button" class="pc-btn pc-soft pc-mini js-open-tracking" data-item-id="{{ item.id }}" data-order-tracking="{{ item.order.tracking_no }}" data-carrier-tracking="{{ item.tracking_number }}" style="margin-top:5px">Edit</button>
+                <button type="button" class="pc-btn pc-soft pc-mini js-open-tracking" data-item-id="{{ item.id }}" data-order-tracking="{{ item.order.tracking_no }}" data-carrier-tracking="{{ item.tracking_number }}" style="margin-top:5px">{% ds_text "Edit" %}</button>
               {% else %}
-                <button type="button" class="pc-btn pc-blue pc-mini js-open-tracking" data-item-id="{{ item.id }}" data-order-tracking="{{ item.order.tracking_no }}" data-carrier-tracking="">Add Tracking</button>
+                <button type="button" class="pc-btn pc-blue pc-mini js-open-tracking" data-item-id="{{ item.id }}" data-order-tracking="{{ item.order.tracking_no }}" data-carrier-tracking="">{% ds_text "Add Tracking" %}</button>
               {% endif %}
             </td>
             <td>{{ item.order.seller.name|default:"-" }}</td>
@@ -328,7 +329,7 @@
                     data-paid-amount="{% if item.cod_status == 'PAID' %}{{ item.net_cod|floatformat:2 }}{% else %}{{ item.original_cod|floatformat:2 }}{% endif %}"
                     data-paid-date="{% if item.paid_at %}{{ item.paid_at|date:'Y-m-d' }}{% else %}{{ today }}{% endif %}"
                     data-reference="{{ item.carrier_reference|default:'' }}"
-                  >Update Status</button>
+                  >{% ds_text "Update Status" %}</button>
                 </div>
               {% elif item.cod_status == "PAID" %}
                 <form method="post" style="margin-top:7px">
@@ -336,9 +337,9 @@
                   <input type="hidden" name="item_id" value="{{ item.id }}">
                   <input type="hidden" name="next_query" value="{{ current_query }}">
                   {% if item.seller_settled %}
-                    <button class="pc-btn pc-soft pc-mini" type="submit" name="action" value="undo_settlement">Undo Settlement</button>
+                    <button class="pc-btn pc-soft pc-mini" type="submit" name="action" value="undo_settlement">{% ds_text "Undo Settlement" %}</button>
                   {% else %}
-                    <button class="pc-btn pc-dark pc-mini" type="submit" name="action" value="settle_seller">Settle Customer</button>
+                    <button class="pc-btn pc-dark pc-mini" type="submit" name="action" value="settle_seller">{% ds_text "Settle Customer" %}</button>
                   {% endif %}
                 </form>
               {% endif %}
@@ -364,10 +365,10 @@
 
             <td class="center">
               {% if item.seller_settled %}
-                <span class="pc-pill paid">SETTLED</span>
+                <span class="pc-pill paid">{% ds_text "SETTLED" %}</span>
                 <div class="pc-note">{{ item.seller_settled_at|date:"Y-m-d" }}</div>
               {% else %}
-                <span class="pc-pill pending">NOT SETTLED</span>
+                <span class="pc-pill pending">{% ds_text "NOT SETTLED" %}</span>
               {% endif %}
             </td>
 
@@ -383,7 +384,7 @@
 
           </tr>
         {% empty %}
-          <tr><td colspan="19" class="pc-empty">No Province COD orders found.</td></tr>
+          <tr><td colspan="19" class="pc-empty">{% ds_text "No Province COD orders found." %}</td></tr>
         {% endfor %}
       </tbody>
     </table>
@@ -394,10 +395,10 @@
   <div class="pc-modal" role="dialog" aria-modal="true" aria-labelledby="statusModalTitle">
     <div class="pc-modal-head">
       <div>
-        <div class="pc-modal-title" id="statusModalTitle">Update Province COD Status / Call</div>
+        <div class="pc-modal-title" id="statusModalTitle">{% ds_text "Update Province COD Status / Call" %}</div>
         <div class="pc-note" id="statusModalTracking"></div>
       </div>
-      <button type="button" class="pc-modal-close" id="statusModalClose" aria-label="Close">×</button>
+      <button type="button" class="pc-modal-close" id="statusModalClose" aria-label="{% ds_text "Close" %}">×</button>
     </div>
 
     <form method="post" id="statusModalForm">
@@ -408,47 +409,47 @@
       <input type="hidden" id="modalCurrentStatus" value="">
 
       <div>
-        <label class="pc-note">Status</label>
+        <label class="pc-note">{% ds_text "Status" %}</label>
         <select class="pc-input" id="modalStatus" name="target_status">
-          <option value="CALL">Call / Follow-up</option>
-          <option value="AT_STATION">At Station</option>
-          <option value="OUT_FOR_DELIVERY">Out for Delivery</option>
-          <option value="DELIVERY_ISSUE">Delivery Issue</option>
-          <option value="RECEIVED">Received</option>
-          <option value="PAID">Settled from Carrier</option>
-          <option value="RETURNING">Returning</option>
-          <option value="RETURN_RECEIVED">Return Received</option>
+          <option value="CALL">{% ds_text "Call / Follow-up" %}</option>
+          <option value="AT_STATION">{% ds_text "At Station" %}</option>
+          <option value="OUT_FOR_DELIVERY">{% ds_text "Out for Delivery" %}</option>
+          <option value="DELIVERY_ISSUE">{% ds_text "Delivery Issue" %}</option>
+          <option value="RECEIVED">{% ds_text "Received" %}</option>
+          <option value="PAID">{% ds_text "Settled from Carrier" %}</option>
+          <option value="RETURNING">{% ds_text "Returning" %}</option>
+          <option value="RETURN_RECEIVED">{% ds_text "Return Received" %}</option>
         </select>
       </div>
 
       <div class="pc-modal-section" id="callFields">
         <div>
-          <label class="pc-note">Call reason</label>
+          <label class="pc-note">{% ds_text "Call reason" %}</label>
           <select class="pc-input" name="call_reason">
             {% for value, label in call_reason_choices %}
               <option value="{{ value }}" {% if value == "NO_PICKUP" %}selected{% endif %}>{{ label }}</option>
             {% endfor %}
           </select>
-          <div class="pc-note">This records the call without changing the current COD status.</div>
+          <div class="pc-note">{% ds_text "This records the call without changing the current COD status." %}</div>
         </div>
       </div>
 
       <div class="pc-modal-section is-hidden" id="correctionFields">
-        <div style="font-weight:900;color:#b45309;margin-bottom:7px">Correct an earlier status</div>
-        <div class="pc-note" style="margin-bottom:8px">This reason is internal only and is not shown to customers.</div>
-        <label class="pc-note">Internal correction reason *</label>
-        <textarea class="pc-textarea" id="correctionReason" name="correction_reason" placeholder="Example: Staff selected Received by mistake"></textarea>
+        <div style="font-weight:900;color:#b45309;margin-bottom:7px">{% ds_text "Correct an earlier status" %}</div>
+        <div class="pc-note" style="margin-bottom:8px">{% ds_text "This reason is internal only and is not shown to customers." %}</div>
+        <label class="pc-note">{% ds_text "Internal correction reason *" %}</label>
+        <textarea class="pc-textarea" id="correctionReason" name="correction_reason" placeholder="{% ds_text "Example: Staff selected Received by mistake" %}"></textarea>
       </div>
 
       <div class="pc-modal-section is-hidden" id="receivedFields">
         <div class="pc-modal-grid">
           <div>
-            <label class="pc-note">Received by</label>
-            <input class="pc-input" name="received_person" placeholder="Person / staff name">
+            <label class="pc-note">{% ds_text "Received by" %}</label>
+            <input class="pc-input" name="received_person" placeholder="{% ds_text "Person / staff name" %}">
           </div>
 
           <div>
-            <label class="pc-note">Confirmation</label>
+            <label class="pc-note">{% ds_text "Confirmation" %}</label>
             <select class="pc-input" name="confirmation_method">
               {% for value, label in confirmation_methods %}
                 <option value="{{ value }}" {% if value == "CARRIER" %}selected{% endif %}>{{ label }}</option>
@@ -461,41 +462,41 @@
       <div class="pc-modal-section is-hidden" id="paidFields">
         <div class="pc-modal-grid">
           <div>
-            <label class="pc-note">Received from Carrier</label>
+            <label class="pc-note">{% ds_text "Received from Carrier" %}</label>
             <input class="pc-input" id="modalPaidAmount" type="number" step="0.01" min="0" name="paid_amount">
-            <div class="pc-note">Default is the original COD. You can correct it before saving.</div>
+            <div class="pc-note">{% ds_text "Default is the original COD. You can correct it before saving." %}</div>
           </div>
 
           <div>
-            <label class="pc-note">Carrier payment date</label>
+            <label class="pc-note">{% ds_text "Carrier payment date" %}</label>
             <input class="pc-input" id="modalPaidDate" type="date" name="payment_received_date" value="{{ today }}">
           </div>
         </div>
 
         <div style="margin-top:10px">
-          <label class="pc-note">Carrier reference</label>
-          <input class="pc-input" id="modalReference" name="carrier_reference" placeholder="Reference / report number">
+          <label class="pc-note">{% ds_text "Carrier reference" %}</label>
+          <input class="pc-input" id="modalReference" name="carrier_reference" placeholder="{% ds_text "Reference / report number" %}">
         </div>
       </div>
 
       <div class="pc-modal-section is-hidden" id="issueFields">
-        <label class="pc-note">Issue reason</label>
-        <input class="pc-input" name="issue_reason" placeholder="Required for delivery issue">
+        <label class="pc-note">{% ds_text "Issue reason" %}</label>
+        <input class="pc-input" name="issue_reason" placeholder="{% ds_text "Required for delivery issue" %}">
       </div>
 
       <div class="pc-modal-section is-hidden" id="returnedFields">
-        <label class="pc-note">Return reason</label>
-        <input class="pc-input" name="return_reason" placeholder="Required when returning">
+        <label class="pc-note">{% ds_text "Return reason" %}</label>
+        <input class="pc-input" name="return_reason" placeholder="{% ds_text "Required when returning" %}">
       </div>
 
       <div style="margin-top:12px">
-        <label class="pc-note" id="modalNoteLabel">Note</label>
-        <textarea class="pc-textarea" name="note" id="modalNote" placeholder="Optional note"></textarea>
+        <label class="pc-note" id="modalNoteLabel">{% ds_text "Note" %}</label>
+        <textarea class="pc-textarea" name="note" id="modalNote" placeholder="{% ds_text "Optional note" %}"></textarea>
       </div>
 
       <div class="pc-modal-actions">
-        <button type="button" class="pc-btn pc-soft" id="statusModalCancel">Cancel</button>
-        <button type="submit" class="pc-btn pc-primary" id="statusModalSubmit">Save Status</button>
+        <button type="button" class="pc-btn pc-soft" id="statusModalCancel">{% ds_text "Cancel" %}</button>
+        <button type="submit" class="pc-btn pc-primary" id="statusModalSubmit">{% ds_text "Save Status" %}</button>
       </div>
     </form>
   </div>
@@ -505,10 +506,10 @@
   <div class="pc-modal" role="dialog" aria-modal="true" aria-labelledby="trackingModalTitle">
     <div class="pc-modal-head">
       <div>
-        <div class="pc-modal-title" id="trackingModalTitle">Carrier Tracking Number</div>
+        <div class="pc-modal-title" id="trackingModalTitle">{% ds_text "Carrier Tracking Number" %}</div>
         <div class="pc-note" id="trackingModalOrder"></div>
       </div>
-      <button type="button" class="pc-modal-close" id="trackingModalClose" aria-label="Close">×</button>
+      <button type="button" class="pc-modal-close" id="trackingModalClose" aria-label="{% ds_text "Close" %}">×</button>
     </div>
 
     <form method="post" id="trackingModalForm">
@@ -518,13 +519,13 @@
       <input type="hidden" name="action" value="update_tracking_number">
 
       <div>
-        <label class="pc-note">Tracking number from carrier</label>
+        <label class="pc-note">{% ds_text "Tracking number from carrier" %}</label>
         <input class="pc-input" name="tracking_number" id="trackingNumberInput" maxlength="255" required placeholder="Example: JT123456789KH">
       </div>
 
       <div class="pc-modal-actions">
-        <button type="button" class="pc-btn pc-soft" id="trackingModalCancel">Cancel</button>
-        <button type="submit" class="pc-btn pc-primary">Save Tracking Number</button>
+        <button type="button" class="pc-btn pc-soft" id="trackingModalCancel">{% ds_text "Cancel" %}</button>
+        <button type="submit" class="pc-btn pc-primary">{% ds_text "Save Tracking Number" %}</button>
       </div>
     </form>
   </div>

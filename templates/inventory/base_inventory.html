@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load ds_language %}
 
 {% block extra_css %}
 <style>
@@ -35,12 +36,12 @@
 {% block content %}
 <div class="inv-wrap">
   <div class="inv-tabs">
-    <a class="inv-tab {% if request.path == '/inventory/' %}active{% endif %}" href="{% url 'inventory:list' %}">Inventory</a>
-    <a class="inv-tab {% if request.resolver_match.url_name == 'daily_summary' or request.resolver_match.url_name == 'daily_detail' %}active{% endif %}" href="{% url 'inventory:daily_summary' %}{% if mode and report_query %}?{{ report_query }}{% endif %}">Daily Shop Report</a>
-    <a class="inv-tab {% if request.path == '/inventory/stock-in/' %}active{% endif %}" href="{% url 'inventory:stock_in' %}">Stock In</a>
-    <a class="inv-tab {% if request.path == '/inventory/adjust/' %}active{% endif %}" href="{% url 'inventory:adjust' %}">Adjust</a>
-    <a class="inv-tab {% if request.path == '/inventory/confirm/' %}active{% endif %}" href="{% url 'inventory:confirm' %}">Confirm Stock</a>
-    <a class="inv-tab {% if request.path == '/inventory/history/' %}active{% endif %}" href="{% url 'inventory:history' %}">History</a>
+    <a class="inv-tab {% if request.path == '/inventory/' %}active{% endif %}" href="{% url 'inventory:list' %}">{% ds_text "Inventory" %}</a>
+    <a class="inv-tab {% if request.resolver_match.url_name == 'daily_summary' or request.resolver_match.url_name == 'daily_detail' %}active{% endif %}" href="{% url 'inventory:daily_summary' %}{% if mode and report_query %}?{{ report_query }}{% endif %}">{% ds_text "Daily Shop Report" %}</a>
+    <a class="inv-tab {% if request.path == '/inventory/stock-in/' %}active{% endif %}" href="{% url 'inventory:stock_in' %}">{% ds_text "Stock In" %}</a>
+    <a class="inv-tab {% if request.path == '/inventory/adjust/' %}active{% endif %}" href="{% url 'inventory:adjust' %}">{% ds_text "Adjust" %}</a>
+    <a class="inv-tab {% if request.path == '/inventory/confirm/' %}active{% endif %}" href="{% url 'inventory:confirm' %}">{% ds_text "Confirm Stock" %}</a>
+    <a class="inv-tab {% if request.path == '/inventory/history/' %}active{% endif %}" href="{% url 'inventory:history' %}">{% ds_text "History" %}</a>
   </div>
   {% block inventory_content %}{% endblock %}
 </div>

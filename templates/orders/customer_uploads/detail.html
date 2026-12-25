@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% load ds_language %}
 
-{% block title %}Customer Upload Detail | DS EXPRESS{% endblock %}
-{% block page_title %}Customer Upload Detail{% endblock %}
-{% block page_subtitle %}Review customer uploaded file before import{% endblock %}
+{% block title %}{% ds_text "Customer Upload Detail | DS EXPRESS" %}{% endblock %}
+{% block page_title %}{% ds_text "Customer Upload Detail" %}{% endblock %}
+{% block page_subtitle %}{% ds_text "Review customer uploaded file before import" %}{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -233,35 +234,35 @@
         <div class="muted">{{ batch.created_at|date:"d-M-Y H:i" }}</div>
       </div>
       <div>
-        <span class="status {{ batch.status }}">{{ batch.status }}</span>
-        <a class="btn" href="{% url 'staff_customer_upload_list' %}">Back</a>
+        <span class="status {{ batch.status }}">{% ds_text batch.status %}</span>
+        <a class="btn" href="{% url 'staff_customer_upload_list' %}">{% ds_text "Back" %}</a>
       </div>
     </div>
 
     <div class="file-info">
       <div class="info-box">
-        <span class="info-label">File Name</span>
+        <span class="info-label">{% ds_text "File Name" %}</span>
         <div class="info-value">{{ batch.original_filename|default:"-" }}</div>
       </div>
       <div class="info-box">
-        <span class="info-label">Upload Remark</span>
+        <span class="info-label">{% ds_text "Upload Remark" %}</span>
         <div class="info-value">{{ batch.upload_remark|default:"-" }}</div>
       </div>
     </div>
 
     {% if batch.reject_reason %}
       <div style="margin-top:12px;padding:12px;border-radius:12px;background:#fef2f2;color:#b91c1c;font-weight:850;">
-        Reject reason: {{ batch.reject_reason }}
+        {% ds_text "Reject reason:" %} {{ batch.reject_reason }}
       </div>
     {% endif %}
   </section>
 
   <section class="stats">
-    <div class="stat"><b>{{ batch.total_rows }}</b><span>Total</span></div>
-    <div class="stat"><b>{{ batch.valid_rows }}</b><span>Valid</span></div>
-    <div class="stat"><b>{{ batch.error_rows }}</b><span>Error</span></div>
-    <div class="stat"><b>{{ batch.duplicate_rows }}</b><span>Duplicate</span></div>
-    <div class="stat"><b>{{ batch.imported_count }}</b><span>Imported</span></div>
+    <div class="stat"><b>{{ batch.total_rows }}</b><span>{% ds_text "Total" %}</span></div>
+    <div class="stat"><b>{{ batch.valid_rows }}</b><span>{% ds_text "Valid" %}</span></div>
+    <div class="stat"><b>{{ batch.error_rows }}</b><span>{% ds_text "Error" %}</span></div>
+    <div class="stat"><b>{{ batch.duplicate_rows }}</b><span>{% ds_text "Duplicate" %}</span></div>
+    <div class="stat"><b>{{ batch.imported_count }}</b><span>{% ds_text "Imported" %}</span></div>
   </section>
 
   {% if batch.status == 'PENDING' %}
@@ -269,47 +270,47 @@
       <form method="post" action="{% url 'staff_customer_upload_approve' batch.id %}" style="display:inline;">
         {% csrf_token %}
         <button class="btn btn-main" type="submit" onclick="return confirm('Approve and import this upload?')">
-          Approve Import
+          {% ds_text "Approve Import" %}
         </button>
       </form>
 
       <form method="post" action="{% url 'staff_customer_upload_reject' batch.id %}" class="reject-box">
         {% csrf_token %}
-        <input type="text" name="reject_reason" placeholder="Reject reason required" required>
-        <button class="btn btn-danger" type="submit">Reject Upload</button>
+        <input type="text" name="reject_reason" placeholder="{% ds_text "Reject reason required" %}" required>
+        <button class="btn btn-danger" type="submit">{% ds_text "Reject Upload" %}</button>
       </form>
     </section>
   {% endif %}
 
   <section class="card">
-    <h3 style="margin:0 0 14px;">Preview rows</h3>
+    <h3 style="margin:0 0 14px;">{% ds_text "Preview rows" %}</h3>
 
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
             <th class="n-col">N.</th>
-            <th class="status-col">Status</th>
-            <th class="error-col">Error</th>
-            <th>Order Code</th>
-            <th>Seller</th>
-            <th>Inventory Product</th>
+            <th class="status-col">{% ds_text "Status" %}</th>
+            <th class="error-col">{% ds_text "Error" %}</th>
+            <th>{% ds_text "Order Code" %}</th>
+            <th>{% ds_text "Seller" %}</th>
+            <th>{% ds_text "Inventory Product" %}</th>
             <th>SKU</th>
-            <th>Product Description</th>
-            <th>Qty</th>
+            <th>{% ds_text "Product Description" %}</th>
+            <th>{% ds_text "Qty" %}</th>
             <th>COD</th>
-            <th>Receiver Name</th>
-            <th>Phone</th>
-            <th>Address</th>
-            <th>Row Remark</th>
-            <th>Order</th>
+            <th>{% ds_text "Receiver Name" %}</th>
+            <th>{% ds_text "Phone" %}</th>
+            <th>{% ds_text "Address" %}</th>
+            <th>{% ds_text "Row Remark" %}</th>
+            <th>{% ds_text "Order" %}</th>
           </tr>
         </thead>
         <tbody>
           {% for row in rows %}
             <tr>
               <td class="n-col">{{ forloop.counter }}</td>
-              <td class="status-col"><span class="status {{ row.status }}">{{ row.status }}</span></td>
+              <td class="status-col"><span class="status {{ row.status }}">{% ds_text row.status %}</span></td>
               <td class="err">{{ row.error_message|default:"-" }}</td>
               <td class="order-code">{{ row.seller_order_code|default:"-" }}</td>
               <td>{{ row.seller_name|default:"-" }}</td>
@@ -333,7 +334,7 @@
           {% empty %}
             <tr>
               <td colspan="15" style="text-align:center;color:var(--muted);padding:24px;">
-                No rows.
+                {% ds_text "No rows." %}
               </td>
             </tr>
           {% endfor %}

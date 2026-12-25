@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load ds_language %}
 {% load static %}
 
 {% block content %}
@@ -294,17 +295,17 @@
   {% if messages %}
     {% for message in messages %}
       <div class="alert {% if message.tags == 'error' %}alert-danger{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %}">
-        {{ message }}
+        {% ds_text message %}
       </div>
     {% endfor %}
   {% endif %}
 
   {% if errors %}
     <div class="alert alert-danger">
-      <strong>Import Errors:</strong>
+      <strong>{% ds_text "Import Errors:" %}</strong>
       <ul style="margin:8px 0 0 18px;">
         {% for e in errors %}
-          <li>{{ e }}</li>
+          <li>{% ds_text e %}</li>
         {% endfor %}
       </ul>
     </div>
@@ -315,20 +316,20 @@
     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
 
   <div>
-    <h3 class="section-title" style="margin-bottom:4px;">1) Upload Excel</h3>
+    <h3 class="section-title" style="margin-bottom:4px;">{% ds_text "1) Upload Excel" %}</h3>
     <div class="section-desc" style="margin:0;">
-      Use the sample file to get correct headings.
+      {% ds_text "Use the sample file to get correct headings." %}
     </div>
   </div>
 
   <div style="display:flex;gap:8px;flex-wrap:wrap;">
-    <a href="{% url 'order_sheet' %}" class="btn btn-success">Open DS Sheets</a>
+    <a href="{% url 'order_sheet' %}" class="btn btn-success">{% ds_text "Open DS Sheets" %}</a>
     <a href="{% url 'download_import_sample_excel' %}" class="btn btn-primary">
-      Download Sample Excel
+      {% ds_text "Download Sample Excel" %}
     </a>
 
     <a href="{% url 'order_list' %}" class="btn btn-light">
-      Back to Orders
+      {% ds_text "Back to Orders" %}
     </a>
   </div>
 
@@ -338,14 +339,14 @@
       {% csrf_token %}
       <div class="upload-row" style="display:flex; gap:12px; align-items:center;">
   <input type="file" name="file" required class="file-input upload-input">
-  <button type="submit" class="btn btn-success btn-big">Import</button>
+  <button type="submit" class="btn btn-success btn-big">{% ds_text "Import" %}</button>
 </div>
     </form>
   </div>
 
   <!-- Section 2 -->
   <div class="box">
-    <h3 class="section-title">2) Search Import Batches</h3>
+    <h3 class="section-title">{% ds_text "2) Search Import Batches" %}</h3>
     <p class="section-desc">
       Filter by date, time, and filename, then click Search.
     </p>
@@ -355,7 +356,7 @@
 
       <div class="search-grid">
         <div>
-          <label class="label">From Date</label>
+          <label class="label">{% ds_text "From Date" %}</label>
           <input
             type="date"
             name="from_date"
@@ -365,7 +366,7 @@
         </div>
 
         <div>
-          <label class="label">From Time</label>
+          <label class="label">{% ds_text "From Time" %}</label>
           <input
             type="time"
             name="from_time"
@@ -375,7 +376,7 @@
         </div>
 
         <div>
-          <label class="label">To Date</label>
+          <label class="label">{% ds_text "To Date" %}</label>
           <input
             type="date"
             name="to_date"
@@ -385,7 +386,7 @@
         </div>
 
         <div>
-          <label class="label">To Time</label>
+          <label class="label">{% ds_text "To Time" %}</label>
           <input
             type="time"
             name="to_time"
@@ -395,7 +396,7 @@
         </div>
 
         <div>
-          <label class="label">Filename contains</label>
+          <label class="label">{% ds_text "Filename contains" %}</label>
           <input
             type="text"
             name="filename_contains"
@@ -408,7 +409,7 @@
 
       <div class="search-actions" style="display:flex;justify-content:flex-end;margin-top:14px;">
   <button type="submit" class="btn btn-primary btn-big" style="min-width:160px;">
-    Search
+    {% ds_text "Search" %}
   </button>
 </div>
     </form>
@@ -417,15 +418,15 @@
   {% if search %}
     <div class="summary-row">
       <div class="summary-box">
-        <div class="summary-label">Total Batches</div>
+        <div class="summary-label">{% ds_text "Total Batches" %}</div>
         <div class="summary-value">{{ total_batches }}</div>
       </div>
       <div class="summary-box">
-        <div class="summary-label">Total Orders</div>
+        <div class="summary-label">{% ds_text "Total Orders" %}</div>
         <div class="summary-value">{{ total_orders_sum }}</div>
       </div>
       <div class="summary-box">
-        <div class="summary-label">Total Shops</div>
+        <div class="summary-label">{% ds_text "Total Shops" %}</div>
         <div class="summary-value">{{ total_shops_sum }}</div>
       </div>
     </div>
@@ -433,9 +434,9 @@
 
   <div class="table-card">
     <div class="table-header">
-      <h3 class="table-title">Import Batch List</h3>
+      <h3 class="table-title">{% ds_text "Import Batch List" %}</h3>
       {% if search %}
-        <div class="table-note">Total: {{ total_batches }} batch{{ total_batches|pluralize }}</div>
+        <div class="table-note">{% ds_text "Total:" %} {{ total_batches }} {% ds_text "batch" %}{{ total_batches|pluralize }}</div>
       {% endif %}
     </div>
 
@@ -443,12 +444,12 @@
       <table class="table">
         <thead>
           <tr>
-            <th>Batch ID</th>
-            <th>Created</th>
-            <th>File Name</th>
-            <th>Total Shops</th>
-            <th>Total Orders</th>
-            <th>Detail</th>
+            <th>{% ds_text "Batch ID" %}</th>
+            <th>{% ds_text "Created" %}</th>
+            <th>{% ds_text "File Name" %}</th>
+            <th>{% ds_text "Total Shops" %}</th>
+            <th>{% ds_text "Total Orders" %}</th>
+            <th>{% ds_text "Detail" %}</th>
           </tr>
         </thead>
         <tbody>
@@ -460,12 +461,12 @@
               <td>{{ batch.total_shops|default:0 }}</td>
               <td>{{ batch.total_orders|default:0 }}</td>
               <td>
-                <a href="{% url 'import_batch_detail' batch.id %}" class="detail-link">Detail</a>
+                <a href="{% url 'import_batch_detail' batch.id %}" class="detail-link">{% ds_text "Detail" %}</a>
               </td>
             </tr>
           {% empty %}
             <tr>
-              <td colspan="6" style="text-align:center; padding:18px;">No data found.</td>
+              <td colspan="6" style="text-align:center; padding:18px;">{% ds_text "No data found." %}</td>
             </tr>
           {% endfor %}
         </tbody>

@@ -1,6 +1,7 @@
 {% extends "customerportal/computer/base.html" %}
+{% load ds_language %}
 
-{% block title %}Orders | DS EXPRESS{% endblock %}
+{% block title %}{% ds_text "Orders | DS EXPRESS" %}{% endblock %}
 {% block nav_orders %}active{% endblock %}
 
 {% block extra_css %}
@@ -428,102 +429,102 @@
 <div class="orders-wrap">
   <section class="orders-head">
     <div>
-      <p class="eyebrow">Order Management</p>
-      <h1>Orders</h1>
-      <div class="muted">Default search period is last 3 days. Click Search to show the order list for {{ seller.name }}.</div>
+      <p class="eyebrow">{% ds_text "Order Management" %}</p>
+      <h1>{% ds_text "Orders" %}</h1>
+      <div class="muted">{% ds_text "Default search period is last 3 days. Click Search to show the order list for" %} {{ seller.name }}.</div>
     </div>
 
     <div class="seller-pill">
       <span class="avatar">{{ seller.name|first|upper }}</span>
-      <span>{{ seller.name }}<small>Seller account</small></span>
+      <span>{{ seller.name }}<small>{% ds_text "Seller account" %}</small></span>
     </div>
   </section>
 
   <form class="filter-card" method="get">
     <div class="field">
-      <label>Period</label>
+      <label>{% ds_text "Period" %}</label>
       <select name="period">
-        <option value="today" {% if period == 'today' %}selected{% endif %}>Today</option>
-        <option value="yesterday" {% if period == 'yesterday' %}selected{% endif %}>Yesterday</option>
-        <option value="last_3_days" {% if period == 'last_3_days' %}selected{% endif %}>Last 3 days</option>
-        <option value="last_7_days" {% if period == 'last_7_days' %}selected{% endif %}>Last 7 days</option>
-        <option value="last_30_days" {% if period == 'last_30_days' %}selected{% endif %}>Last 30 days</option>
-        <option value="this_month" {% if period == 'this_month' %}selected{% endif %}>This month</option>
-        <option value="last_month" {% if period == 'last_month' %}selected{% endif %}>Last month</option>
-        <option value="custom" {% if period == 'custom' %}selected{% endif %}>Custom</option>
+        <option value="today" {% if period == 'today' %}selected{% endif %}>{% ds_text "Today" %}</option>
+        <option value="yesterday" {% if period == 'yesterday' %}selected{% endif %}>{% ds_text "Yesterday" %}</option>
+        <option value="last_3_days" {% if period == 'last_3_days' %}selected{% endif %}>{% ds_text "Last 3 days" %}</option>
+        <option value="last_7_days" {% if period == 'last_7_days' %}selected{% endif %}>{% ds_text "Last 7 days" %}</option>
+        <option value="last_30_days" {% if period == 'last_30_days' %}selected{% endif %}>{% ds_text "Last 30 days" %}</option>
+        <option value="this_month" {% if period == 'this_month' %}selected{% endif %}>{% ds_text "This month" %}</option>
+        <option value="last_month" {% if period == 'last_month' %}selected{% endif %}>{% ds_text "Last month" %}</option>
+        <option value="custom" {% if period == 'custom' %}selected{% endif %}>{% ds_text "Custom" %}</option>
       </select>
     </div>
 
     <div class="field">
-      <label>Search</label>
-      <input type="text" name="q" value="{{ q }}" placeholder="Tracking, seller order, customer, phone, SKU or reason">
+      <label>{% ds_text "Search" %}</label>
+      <input type="text" name="q" value="{{ q }}" placeholder="{% ds_text "Tracking, seller order, customer, phone, SKU or reason" %}">
     </div>
 
     <div class="field">
-      <label>Status</label>
+      <label>{% ds_text "Status" %}</label>
       <select name="status">
-        <option value="ALL" {% if status_filter == 'ALL' %}selected{% endif %}>All statuses</option>
-        <option value="CREATED" {% if status_filter == 'CREATED' %}selected{% endif %}>Created</option>
-        <option value="DELIVERING" {% if status_filter == 'DELIVERING' %}selected{% endif %}>Delivering</option>
-        <option value="PENDING" {% if status_filter == 'PENDING' %}selected{% endif %}>Pending</option>
-        <option value="DELIVERED" {% if status_filter == 'DELIVERED' %}selected{% endif %}>Delivered</option>
-        <option value="RETURNED" {% if status_filter == 'RETURNED' %}selected{% endif %}>Returned</option>
-        <option value="PROVINCE" {% if status_filter == 'PROVINCE' %}selected{% endif %}>Province COD</option>
-        <option value="RETURNING" {% if status_filter == 'RETURNING' %}selected{% endif %}>Returning</option>
-        <option value="VOID" {% if status_filter == 'VOID' %}selected{% endif %}>Void</option>
+        <option value="ALL" {% if status_filter == 'ALL' %}selected{% endif %}>{% ds_text "All statuses" %}</option>
+        <option value="CREATED" {% if status_filter == 'CREATED' %}selected{% endif %}>{% ds_text "Created" %}</option>
+        <option value="DELIVERING" {% if status_filter == 'DELIVERING' %}selected{% endif %}>{% ds_text "Delivering" %}</option>
+        <option value="PENDING" {% if status_filter == 'PENDING' %}selected{% endif %}>{% ds_text "Pending" %}</option>
+        <option value="DELIVERED" {% if status_filter == 'DELIVERED' %}selected{% endif %}>{% ds_text "Delivered" %}</option>
+        <option value="RETURNED" {% if status_filter == 'RETURNED' %}selected{% endif %}>{% ds_text "Returned" %}</option>
+        <option value="PROVINCE" {% if status_filter == 'PROVINCE' %}selected{% endif %}>{% ds_text "Province COD" %}</option>
+        <option value="RETURNING" {% if status_filter == 'RETURNING' %}selected{% endif %}>{% ds_text "Returning" %}</option>
+        <option value="VOID" {% if status_filter == 'VOID' %}selected{% endif %}>{% ds_text "Void" %}</option>
       </select>
     </div>
 
-    <button class="btn btn-main" type="submit">Search</button>
+    <button class="btn btn-main" type="submit">{% ds_text "Search" %}</button>
 
     <div class="period-box">
-      <span>Showing data for</span>
+      <span>{% ds_text "Showing data for" %}</span>
       <b>{{ period_label }}</b>
     </div>
   </form>
 
   <section class="summary-grid">
     <div class="summary-card">
-      <h3>Total Orders</h3>
+      <h3>{% ds_text "Total Orders" %}</h3>
       <b>{{ summary_total }}</b>
-      <p>Created in selected period</p>
+      <p>{% ds_text "Created in selected period" %}</p>
     </div>
 
     <div class="summary-card">
-      <h3>Created</h3>
+      <h3>{% ds_text "Created" %}</h3>
       <b>{{ summary_created|default:0 }}</b>
-      <p>Before next 2:30 PM cutoff</p>
+      <p>{% ds_text "Before next 2:30 PM cutoff" %}</p>
     </div>
 
     <div class="summary-card">
-      <h3>Delivering</h3>
+      <h3>{% ds_text "Delivering" %}</h3>
       <b>{{ summary_delivering|default:0 }}</b>
-      <p>Assigned or passed next 2:30 PM cutoff</p>
+      <p>{% ds_text "Assigned or passed next 2:30 PM cutoff" %}</p>
     </div>
 
     <div class="summary-card">
-      <h3>Pending</h3>
+      <h3>{% ds_text "Pending" %}</h3>
       <b>{{ summary_pending }}</b>
-      <p>No assign/progress over 72h</p>
+      <p>{% ds_text "No assign/progress over 72h" %}</p>
     </div>
 
     <div class="summary-card">
-      <h3>Returned</h3>
+      <h3>{% ds_text "Returned" %}</h3>
       <b>{{ summary_returned }}</b>
-      <p>Returned orders</p>
+      <p>{% ds_text "Returned orders" %}</p>
     </div>
   </section>
 
   <section class="table-card">
     <div class="table-head">
       <div>
-        <h2>Order List</h2>
-        <p>Created orders stay Created until the next 2:30 PM cutoff. If assigned, they show Delivering immediately. If still no assign/progress after 72h, they show Pending.</p>
+        <h2>{% ds_text "Order List" %}</h2>
+        <p>{% ds_text "Created orders stay Created until the next 2:30 PM cutoff. If assigned, they show Delivering immediately. If still no assign/progress after 72h, they show Pending." %}</p>
       </div>
 
       <div class="table-tools">
-        <input id="ordersQuickSearch" class="quick-search" type="search" placeholder="Search current result...">
-        <button class="btn" type="button" onclick="window.print()">Print / PDF</button>
+        <input id="ordersQuickSearch" class="quick-search" type="search" placeholder="{% ds_text "Search current result..." %}">
+        <button class="btn" type="button" onclick="window.print()">{% ds_text "Print / PDF" %}</button>
       </div>
     </div>
 
@@ -547,19 +548,19 @@
           </colgroup>
           <thead>
             <tr>
-              <th>Created</th>
-              <th>Tracking</th>
-              <th>Seller<br>Name</th>
-              <th>Seller Order<br>Code</th>
-              <th>Receiver</th>
-              <th>Phone</th>
-              <th>Address</th>
-              <th>Product<br>SKU</th>
-              <th>Product Name</th>
-              <th>Qty</th>
+              <th>{% ds_text "Created" %}</th>
+              <th>{% ds_text "Tracking" %}</th>
+              <th>{% ds_text "Seller" %}<br>{% ds_text "Name" %}</th>
+              <th>{% ds_text "Seller Order" %}<br>{% ds_text "Code" %}</th>
+              <th>{% ds_text "Receiver" %}</th>
+              <th>{% ds_text "Phone" %}</th>
+              <th>{% ds_text "Address" %}</th>
+              <th>{% ds_text "Product" %}<br>SKU</th>
+              <th>{% ds_text "Product Name" %}</th>
+              <th>{% ds_text "Qty" %}</th>
               <th>COD</th>
-              <th>Status</th>
-              <th>Reason</th>
+              <th>{% ds_text "Status" %}</th>
+              <th>{% ds_text "Reason" %}</th>
             </tr>
           </thead>
           <tbody>
@@ -586,7 +587,7 @@
             {% empty %}
             <tr>
               <td colspan="13" style="text-align:center;color:#64748b;padding:28px;font-weight:900;">
-                No orders found.
+                {% ds_text "No orders found." %}
               </td>
             </tr>
             {% endfor %}
@@ -595,7 +596,7 @@
       </div>
     {% else %}
       <div class="search-empty">
-        Order list is hidden by default. Click Search to show the last 3 days orders.
+        {% ds_text "Order list is hidden by default. Click Search to show the last 3 days orders." %}
       </div>
     {% endif %}
   </section>

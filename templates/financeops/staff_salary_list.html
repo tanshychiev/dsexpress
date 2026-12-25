@@ -1,13 +1,14 @@
 {% extends "base.html" %}
+{% load ds_language %}
 
-{% block title %}Staff Salary{% endblock %}
-{% block page_title %}Staff Salary{% endblock %}
+{% block title %}{% ds_text "Staff Salary" %}{% endblock %}
+{% block page_title %}{% ds_text "Staff Salary" %}{% endblock %}
 {% block page_subtitle %}Manage shipper and call center monthly salary{% endblock %}
 
 {% block content %}
 <div class="card" style="padding:18px;border-radius:16px;">
   <div class="toolbar">
-    <a class="btn btn-ghost" href="{% url 'finance_home' %}">← Finance Home</a>
+    <a class="btn btn-ghost" href="{% url 'finance_home' %}">{% ds_text "← Finance Home" %}</a>
   </div>
 
   <div class="section-title">{% if edit_obj %}Edit Salary{% else %}Add Salary{% endif %}</div>
@@ -18,55 +19,55 @@
     <input type="hidden" name="row_id" value="{% if edit_obj %}{{ edit_obj.id }}{% endif %}">
 
     <div>
-      <div class="label">Role</div>
-      {{ form.role }}
+      <div class="label">{% ds_text "Role" %}</div>
+      {% ds_widget form.role %}
     </div>
 
     <div>
-      <div class="label">Shipper</div>
-      {{ form.shipper }}
+      <div class="label">{% ds_text "Shipper" %}</div>
+      {% ds_widget form.shipper %}
     </div>
 
     <div>
-      <div class="label">Staff Name</div>
-      {{ form.staff_name }}
+      <div class="label">{% ds_text "Staff Name" %}</div>
+      {% ds_widget form.staff_name %}
     </div>
 
     <div>
-      <div class="label">Monthly Salary (USD)</div>
-      {{ form.monthly_salary_usd }}
+      <div class="label">{% ds_text "Monthly Salary (USD)" %}</div>
+      {% ds_widget form.monthly_salary_usd %}
     </div>
 
     <div>
-      <div class="label">Note</div>
-      {{ form.note }}
+      <div class="label">{% ds_text "Note" %}</div>
+      {% ds_widget form.note %}
     </div>
 
     <div>
-      <div class="label">Active</div>
-      <div style="padding-top:10px;">{{ form.is_active }}</div>
+      <div class="label">{% ds_text "Active" %}</div>
+      <div style="padding-top:10px;">{% ds_widget form.is_active %}</div>
     </div>
 
     <div class="form-actions">
-      <button class="btn" type="submit">Save</button>
-      <a class="btn btn-ghost" href="{% url 'staff_salary_list' %}">Clear</a>
+      <button class="btn" type="submit">{% ds_text "Save" %}</button>
+      <a class="btn btn-ghost" href="{% url 'staff_salary_list' %}">{% ds_text "Clear" %}</a>
     </div>
   </form>
 
-  <div class="section-title" style="margin-top:18px;">Salary List</div>
+  <div class="section-title" style="margin-top:18px;">{% ds_text "Salary List" %}</div>
 
   <div style="overflow:auto;">
     <table class="ds-table list-table">
       <thead>
         <tr>
           <th>#</th>
-          <th>Role</th>
-          <th>Shipper</th>
-          <th>Staff Name</th>
-          <th>Monthly Salary</th>
-          <th>Active</th>
-          <th>Note</th>
-          <th>Action</th>
+          <th>{% ds_text "Role" %}</th>
+          <th>{% ds_text "Shipper" %}</th>
+          <th>{% ds_text "Staff Name" %}</th>
+          <th>{% ds_text "Monthly Salary" %}</th>
+          <th>{% ds_text "Active" %}</th>
+          <th>{% ds_text "Note" %}</th>
+          <th>{% ds_text "Action" %}</th>
         </tr>
       </thead>
       <tbody>
@@ -77,20 +78,20 @@
             <td>{% if r.shipper %}{{ r.shipper.name }}{% else %}-{% endif %}</td>
             <td>{{ r.staff_name|default:"-" }}</td>
             <td>${{ r.monthly_salary_usd|floatformat:2 }}</td>
-            <td>{% if r.is_active %}YES{% else %}NO{% endif %}</td>
+            <td>{% if r.is_active %}{% ds_text "YES" %}{% else %}{% ds_text "NO" %}{% endif %}</td>
             <td>{{ r.note|default:"-" }}</td>
             <td>
-              <a class="mini-btn" href="{% url 'staff_salary_list' %}?edit={{ r.id }}">Edit</a>
+              <a class="mini-btn" href="{% url 'staff_salary_list' %}?edit={{ r.id }}">{% ds_text "Edit" %}</a>
               <form method="post" style="display:inline;">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="delete">
                 <input type="hidden" name="row_id" value="{{ r.id }}">
-                <button class="mini-btn mini-danger js-confirm" type="submit" data-title="Delete Salary" data-text="Delete this salary row?">Delete</button>
+                <button class="mini-btn mini-danger js-confirm" type="submit" data-title="Delete Salary" data-text="Delete this salary row?">{% ds_text "Delete" %}</button>
               </form>
             </td>
           </tr>
         {% empty %}
-          <tr><td colspan="8" style="text-align:center;opacity:.7;">No data.</td></tr>
+          <tr><td colspan="8" style="text-align:center;opacity:.7;">{% ds_text "No data." %}</td></tr>
         {% endfor %}
       </tbody>
     </table>

@@ -96,3 +96,19 @@ class Account(models.Model):
             self.is_seller_owner = False
 
         super().save(*args, **kwargs)
+
+
+class LiveScanDraft(models.Model):
+    """One persistent, isolated scan queue per staff user and workflow."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    workflow = models.CharField(max_length=16, choices=[
+        ("pp", "Assign PP"), ("province", "Assign Province"), ("cod", "Province COD"),
+    ])
+    data = models.JSONField(default=dict)
+    revision = models.PositiveBigIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "workflow"], name="unique_staff_live_scan_workflow"),
+        ]

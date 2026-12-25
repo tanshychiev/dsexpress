@@ -1,0 +1,9 @@
+{% load shipper_language %}
+<div class="ds-collection-money">
+  <div class="ds-money-heading"><span>{% if daily %}{% shiptext "Today's collections · receipts" %}{% else %}{% shiptext "Money received" %}{% endif %}</span><strong>{% if money.received != None %}${{ money.received|floatformat:2 }}{% else %}—{% endif %}</strong></div>
+  {% if not daily %}<div class="ds-money-expected"><span>{% shiptext "Total assigned COD" %}: ${{ money.assigned|floatformat:2 }}</span><span>{% shiptext "Delivered COD" %}: ${{ money.expected|floatformat:2 }}</span></div>{% endif %}
+  <div class="ds-money-grid"><div><span>{% shiptext "Cash USD" %}</span><b>${{ money.cash_usd|floatformat:2 }}</b></div><div><span>{% shiptext "Cash KHR" %}</span><b>៛{{ money.cash_khr|floatformat:0 }}</b></div><div><span>{% shiptext "ABA USD" %}</span><b>${{ money.aba_usd|floatformat:2 }}</b></div><div><span>{% shiptext "ABA KHR" %}</span><b>៛{{ money.aba_khr|floatformat:0 }}</b></div></div>
+  {% if not daily and money.difference != None %}<p class="ds-money-expected">{% shiptext "Difference" %}: ${{ money.difference|floatformat:2 }}</p>{% endif %}
+  {% if money.rate %}<p class="sub">1 USD = {{ money.rate|floatformat:0 }} KHR · {% shiptext "Recorded payments only" %}</p>{% endif %}
+  {% if money.missing_payment %}<p class="ds-money-warning">{{ money.missing_payment }} · {% shiptext "Delivered orders without payment records" %}</p>{% endif %}
+</div>

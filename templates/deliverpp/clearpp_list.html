@@ -1,15 +1,16 @@
 {% extends "base.html" %}
-{% block title %}Clear Delivery PP{% endblock %}
-{% block page_title %}Clear Delivery PP{% endblock %}
-{% block page_subtitle %}Batch List{% endblock %}
+{% load ds_language %}
+{% block title %}{% ds_text "Clear Delivery PP" %}{% endblock %}
+{% block page_title %}{% ds_text "Clear Delivery PP" %}{% endblock %}
+{% block page_subtitle %}{% ds_text "Batch List" %}{% endblock %}
 
 {% block content %}
 <div class="page-wrap">
 
   <div class="page-head-row">
     <div>
-      <div class="content-title">Clear Delivery PP</div>
-      <div class="content-subtitle">Search Deliver PP batches and clear step-by-step.</div>
+      <div class="content-title">{% ds_text "Clear Delivery PP" %}</div>
+      <div class="content-subtitle">{% ds_text "Search Deliver PP batches and clear step-by-step." %}</div>
     </div>
   </div>
 
@@ -18,29 +19,29 @@
       <input type="hidden" name="show" value="1">
 
       <div class="field-box">
-        <label>Assign Date From</label>
+        <label>{% ds_text "Assign Date From" %}</label>
         <input type="date" name="assign_date_from" value="{{ assign_date_from }}" class="input">
       </div>
 
       <div class="field-box">
-        <label>Assign Date To</label>
+        <label>{% ds_text "Assign Date To" %}</label>
         <input type="date" name="assign_date_to" value="{{ assign_date_to }}" class="input">
       </div>
 
       <div class="field-box">
-        <label>Time From</label>
+        <label>{% ds_text "Time From" %}</label>
         <input type="time" name="assign_time_from" value="{{ assign_time_from }}" class="input">
       </div>
 
       <div class="field-box">
-        <label>Time To</label>
+        <label>{% ds_text "Time To" %}</label>
         <input type="time" name="assign_time_to" value="{{ assign_time_to }}" class="input">
       </div>
 
       <div class="field-box">
-        <label>Shipper</label>
+        <label>{% ds_text "Shipper" %}</label>
         <select name="shipper_id" class="input">
-          <option value="">-- All --</option>
+          <option value="">{% ds_text "-- All --" %}</option>
           {% for s in shippers %}
             <option value="{{ s.id }}" {% if shipper_id|stringformat:"s" == s.id|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>
           {% endfor %}
@@ -48,29 +49,29 @@
       </div>
 
       <div class="field-box" style="min-width:170px;">
-        <label>Batch Search</label>
-        <input name="batch_id" value="{{ batch_id }}" class="input" placeholder="Batch id / remark">
+        <label>{% ds_text "Batch Search" %}</label>
+        <input name="batch_id" value="{{ batch_id }}" class="input" placeholder="{% ds_text "Batch id / remark" %}">
       </div>
 
       <div class="field-box">
-        <label>Status</label>
+        <label>{% ds_text "Status" %}</label>
         <select name="status" class="input">
-          <option value="">-- All --</option>
-          <option value="PENDING" {% if status == "PENDING" %}selected{% endif %}>Pending</option>
-          <option value="DONE" {% if status == "DONE" %}selected{% endif %}>Done</option>
-          <option value="CANCEL" {% if status == "CANCEL" %}selected{% endif %}>Cancel</option>
+          <option value="">{% ds_text "-- All --" %}</option>
+          <option value="PENDING" {% if status == "PENDING" %}selected{% endif %}>{% ds_text "Pending" %}</option>
+          <option value="DONE" {% if status == "DONE" %}selected{% endif %}>{% ds_text "Done" %}</option>
+          <option value="CANCEL" {% if status == "CANCEL" %}selected{% endif %}>{% ds_text "Cancel" %}</option>
         </select>
       </div>
 
       <div class="field-actions">
-        <button type="submit" class="btn btn-search-black">Search</button>
-        <a href="{% url 'clearpp_list' %}" class="btn-reset-link">Reset</a>
+        <button type="submit" class="btn btn-search-black">{% ds_text "Search" %}</button>
+        <a href="{% url 'clearpp_list' %}" class="btn-reset-link">{% ds_text "Reset" %}</a>
       </div>
     </form>
   </div>
 
   <div class="rate-line">
-    Rate: {{ settings_obj.usd_to_khr_rate }} KHR/USD · Tolerance: {{ settings_obj.balance_tolerance_khr }} KHR
+    {% ds_text "Rate:" %} {{ settings_obj.usd_to_khr_rate }} KHR/USD · Tolerance: {{ settings_obj.balance_tolerance_khr }} KHR
   </div>
 
   <div class="card table-card">
@@ -79,21 +80,21 @@
         <thead>
           <tr>
             <th>N</th>
-            <th>BATCH</th>
-            <th>SHIPPER</th>
-            <th>CREATED DATE</th>
-            <th>BATCH STATUS</th>
-            <th>TOTAL PC</th>
-            <th>CLEAR STATE</th>
-            <th>CLEARED BY</th>
-            <th>CLEARED DATE</th>
-            <th>ACTION</th>
+            <th>{% ds_text "BATCH" %}</th>
+            <th>{% ds_text "SHIPPER" %}</th>
+            <th>{% ds_text "CREATED DATE" %}</th>
+            <th>{% ds_text "BATCH STATUS" %}</th>
+            <th>{% ds_text "TOTAL PC" %}</th>
+            <th>{% ds_text "CLEAR STATE" %}</th>
+            <th>{% ds_text "CLEARED BY" %}</th>
+            <th>{% ds_text "CLEARED DATE" %}</th>
+            <th>{% ds_text "ACTION" %}</th>
           </tr>
         </thead>
         <tbody>
           {% if not show %}
             <tr>
-              <td colspan="10" class="empty-row">Select filters then click Search.</td>
+              <td colspan="10" class="empty-row">{% ds_text "Select filters then click Search." %}</td>
             </tr>
           {% else %}
             {% for r in rows %}
@@ -128,12 +129,12 @@
                   {% endif %}
                 </td>
                 <td>
-                  <a href="{% url 'clearpp_detail' r.batch.id %}" class="action-link">Open</a>
+                  <a href="{% url 'clearpp_detail' r.batch.id %}" class="action-link">{% ds_text "Open" %}</a>
                 </td>
               </tr>
             {% empty %}
               <tr>
-                <td colspan="10" class="empty-row">No batches found.</td>
+                <td colspan="10" class="empty-row">{% ds_text "No batches found." %}</td>
               </tr>
             {% endfor %}
           {% endif %}

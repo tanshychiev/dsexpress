@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% load ds_language %}
 
-{% block title %}Business Growth Tracker{% endblock %}
-{% block page_title %}Business Growth Tracker{% endblock %}
-{% block page_subtitle %}Monthly done, PP, province, customer growth and shop compare{% endblock %}
+{% block title %}{% ds_text "Business Growth Tracker" %}{% endblock %}
+{% block page_title %}{% ds_text "Business Growth Tracker" %}{% endblock %}
+{% block page_subtitle %}{% ds_text "Monthly done, PP, province, customer growth and shop compare" %}{% endblock %}
 
 {% block content %}
 
@@ -416,85 +417,84 @@
 <div class="growth-page">
 
     <div class="growth-hero">
-        <h1>Full Business Growth Tracker</h1>
+        <h1>{% ds_text "Full Business Growth Tracker" %}</h1>
         <p>
-            Track monthly done, PP done, province done, expected growth,
-            goal, new customer, old customer and each shop sent pcs.
+            {% ds_text "Track monthly done, PP done, province done, expected growth, goal, new customer, old customer and each shop sent pcs." %}
         </p>
     </div>
 
     <form class="filter-card" method="get">
         <div class="filter-grid">
             <div class="filter-box">
-                <label>Months</label>
+                <label>{% ds_text "Months" %}</label>
                 <input type="number" name="months" value="{{ months }}" min="3" max="36">
             </div>
 
             <div class="filter-box">
-                <label>Monthly Goal PC</label>
+                <label>{% ds_text "Monthly Goal PC" %}</label>
                 <input type="number" name="monthly_goal" value="{{ monthly_goal }}" min="0">
             </div>
 
             <div class="filter-box">
-                <label>Expected Growth Rate %</label>
+                <label>{% ds_text "Expected Growth Rate %" %}</label>
                 <input type="number" step="0.1" name="expected_growth_rate" value="{{ expected_growth_rate }}">
             </div>
 
             <button class="filter-btn" type="submit">
-                Update Tracker
+                {% ds_text "Update Tracker" %}
             </button>
         </div>
     </form>
 
     <div class="summary-grid">
         <div class="summary-box green">
-            <span>Total Done All</span>
-            <b>{{ growth.total_done_all }} pcs</b>
-            <small>Last {{ months }} months</small>
+            <span>{% ds_text "Total Done All" %}</span>
+            <b>{{ growth.total_done_all }} {% ds_text "pcs" %}</b>
+            <small>{% ds_text "Last" %} {{ months }} {% ds_text "months" %}</small>
         </div>
 
         <div class="summary-box blue">
-            <span>Total Done PP</span>
-            <b>{{ growth.total_done_pp }} pcs</b>
+            <span>{% ds_text "Total Done PP" %}</span>
+            <b>{{ growth.total_done_pp }} {% ds_text "pcs" %}</b>
             <small>Phnom Penh done</small>
         </div>
 
         <div class="summary-box orange">
-            <span>Total Done Province</span>
-            <b>{{ growth.total_done_province }} pcs</b>
-            <small>Province done</small>
+            <span>{% ds_text "Total Done Province" %}</span>
+            <b>{{ growth.total_done_province }} {% ds_text "pcs" %}</b>
+            <small>{% ds_text "Province done" %}</small>
         </div>
 
         <div class="summary-box purple">
-            <span>Total Sent PC</span>
-            <b>{{ growth.total_sent_pc }} pcs</b>
-            <small>Old + new customer sent</small>
+            <span>{% ds_text "Total Sent PC" %}</span>
+            <b>{{ growth.total_sent_pc }} {% ds_text "pcs" %}</b>
+            <small>{% ds_text "Old + new customer sent" %}</small>
         </div>
     </div>
 
     <div class="summary-grid">
         <div class="summary-box green">
-            <span>New Customers</span>
+            <span>{% ds_text "New Customers" %}</span>
             <b>{{ growth.total_new_customers }}</b>
-            <small>Created in each month</small>
+            <small>{% ds_text "Created in each month" %}</small>
         </div>
 
         <div class="summary-box green">
-            <span>New Customer Sent</span>
-            <b>{{ growth.total_new_customer_pc }} pcs</b>
-            <small>PC from new customers</small>
+            <span>{% ds_text "New Customer Sent" %}</span>
+            <b>{{ growth.total_new_customer_pc }} {% ds_text "pcs" %}</b>
+            <small>{% ds_text "PC from new customers" %}</small>
         </div>
 
         <div class="summary-box blue">
-            <span>Old Customer Sent</span>
-            <b>{{ growth.total_old_customer_pc }} pcs</b>
-            <small>PC from old customers</small>
+            <span>{% ds_text "Old Customer Sent" %}</span>
+            <b>{{ growth.total_old_customer_pc }} {% ds_text "pcs" %}</b>
+            <small>{% ds_text "PC from old customers" %}</small>
         </div>
 
         <div class="summary-box orange">
-            <span>Expected Growth</span>
+            <span>{% ds_text "Expected Growth" %}</span>
             <b>{{ expected_growth_rate }}%</b>
-            <small>Your target growth rate</small>
+            <small>{% ds_text "Your target growth rate" %}</small>
         </div>
     </div>
 
@@ -510,65 +510,65 @@
 
         <div class="focus-grid">
             <div class="focus-box">
-                <span>Done All</span>
-                <b>{{ growth.this_month.done_all }} pcs</b>
-                <small>{{ growth.this_month.actual_growth.text }} vs last month</small>
+                <span>{% ds_text "Done All" %}</span>
+                <b>{{ growth.this_month.done_all }} {% ds_text "pcs" %}</b>
+                <small>{{ growth.this_month.actual_growth.text }} {% ds_text "vs last month" %}</small>
             </div>
 
             <div class="focus-box">
-                <span>Expected Growth</span>
+                <span>{% ds_text "Expected Growth" %}</span>
                 <b>{{ growth.this_month.expected_growth_rate }}%</b>
-                <small>Target growth rate</small>
+                <small>{% ds_text "Target growth rate" %}</small>
             </div>
 
             <div class="focus-box">
-                <span>Expected Done</span>
-                <b>{{ growth.this_month.expected_done_by_growth }} pcs</b>
-                <small>Gap {{ growth.this_month.growth_target_gap }} pcs</small>
+                <span>{% ds_text "Expected Done" %}</span>
+                <b>{{ growth.this_month.expected_done_by_growth }} {% ds_text "pcs" %}</b>
+                <small>{% ds_text "Gap" %} {{ growth.this_month.growth_target_gap }} {% ds_text "pcs" %}</small>
             </div>
 
             <div class="focus-box">
-                <span>Expected End Month</span>
-                <b>{{ growth.this_month.expected_end_month }} pcs</b>
-                <small>Auto forecast</small>
+                <span>{% ds_text "Expected End Month" %}</span>
+                <b>{{ growth.this_month.expected_end_month }} {% ds_text "pcs" %}</b>
+                <small>{% ds_text "Auto forecast" %}</small>
             </div>
 
             <div class="focus-box">
-                <span>Monthly Goal</span>
-                <b>{{ growth.this_month.monthly_goal }} pcs</b>
-                <small>Gap {{ growth.this_month.gap_to_goal }} pcs</small>
+                <span>{% ds_text "Monthly Goal" %}</span>
+                <b>{{ growth.this_month.monthly_goal }} {% ds_text "pcs" %}</b>
+                <small>{% ds_text "Gap" %} {{ growth.this_month.gap_to_goal }} {% ds_text "pcs" %}</small>
             </div>
         </div>
 
         <div class="focus-grid" style="margin-top:14px;">
             <div class="focus-box">
-                <span>PP Done</span>
-                <b>{{ growth.this_month.done_pp }} pcs</b>
-                <small>Phnom Penh</small>
+                <span>{% ds_text "PP Done" %}</span>
+                <b>{{ growth.this_month.done_pp }} {% ds_text "pcs" %}</b>
+                <small>{% ds_text "Phnom Penh" %}</small>
             </div>
 
             <div class="focus-box">
-                <span>Province Done</span>
-                <b>{{ growth.this_month.done_province }} pcs</b>
-                <small>Province</small>
+                <span>{% ds_text "Province Done" %}</span>
+                <b>{{ growth.this_month.done_province }} {% ds_text "pcs" %}</b>
+                <small>{% ds_text "Province" %}</small>
             </div>
 
             <div class="focus-box">
-                <span>New Customer</span>
+                <span>{% ds_text "New Customer" %}</span>
                 <b>{{ growth.this_month.new_customer_count }}</b>
-                <small>{{ growth.this_month.new_customer_growth.text }} vs last month</small>
+                <small>{{ growth.this_month.new_customer_growth.text }} {% ds_text "vs last month" %}</small>
             </div>
 
             <div class="focus-box">
-                <span>New Customer PC</span>
-                <b>{{ growth.this_month.new_customer_pc }} pcs</b>
-                <small>{{ growth.this_month.new_pc_percent }}% of total</small>
+                <span>{% ds_text "New Customer PC" %}</span>
+                <b>{{ growth.this_month.new_customer_pc }} {% ds_text "pcs" %}</b>
+                <small>{{ growth.this_month.new_pc_percent }}{% ds_text "% of total" %}</small>
             </div>
 
             <div class="focus-box">
-                <span>Old Customer PC</span>
-                <b>{{ growth.this_month.old_customer_pc }} pcs</b>
-                <small>{{ growth.this_month.old_pc_percent }}% of total</small>
+                <span>{% ds_text "Old Customer PC" %}</span>
+                <b>{{ growth.this_month.old_customer_pc }} {% ds_text "pcs" %}</b>
+                <small>{{ growth.this_month.old_pc_percent }}{% ds_text "% of total" %}</small>
             </div>
         </div>
     </div>
@@ -585,22 +585,22 @@
             <table class="growth-table">
                 <thead>
                     <tr>
-                        <th>Month</th>
-                        <th>Done All</th>
+                        <th>{% ds_text "Month" %}</th>
+                        <th>{% ds_text "Done All" %}</th>
                         <th>PP</th>
-                        <th>Province</th>
-                        <th>Actual Growth</th>
-                        <th>Expected Growth</th>
-                        <th>Expected Done</th>
-                        <th>Growth Status</th>
-                        <th>Expected End</th>
-                        <th>Goal</th>
-                        <th>Achieved</th>
-                        <th>Gap</th>
-                        <th>New Customer</th>
-                        <th>New PC</th>
-                        <th>Old PC</th>
-                        <th>Total Sent</th>
+                        <th>{% ds_text "Province" %}</th>
+                        <th>{% ds_text "Actual Growth" %}</th>
+                        <th>{% ds_text "Expected Growth" %}</th>
+                        <th>{% ds_text "Expected Done" %}</th>
+                        <th>{% ds_text "Growth Status" %}</th>
+                        <th>{% ds_text "Expected End" %}</th>
+                        <th>{% ds_text "Goal" %}</th>
+                        <th>{% ds_text "Achieved" %}</th>
+                        <th>{% ds_text "Gap" %}</th>
+                        <th>{% ds_text "New Customer" %}</th>
+                        <th>{% ds_text "New PC" %}</th>
+                        <th>{% ds_text "Old PC" %}</th>
+                        <th>{% ds_text "Total Sent" %}</th>
                         <th>New PC %</th>
                         <th>Avg PC/New</th>
                     </tr>
@@ -610,9 +610,9 @@
                     {% for m in growth.months %}
                     <tr>
                         <td class="month-name">{{ m.month }}</td>
-                        <td>{{ m.done_all }} pcs</td>
-                        <td class="pp-text">{{ m.done_pp }} pcs</td>
-                        <td class="province-text">{{ m.done_province }} pcs</td>
+                        <td>{{ m.done_all }} {% ds_text "pcs" %}</td>
+                        <td class="pp-text">{{ m.done_pp }} {% ds_text "pcs" %}</td>
+                        <td class="province-text">{{ m.done_province }} {% ds_text "pcs" %}</td>
 
                         <td>
                             <span class="status-pill {{ m.actual_growth.status }}">
@@ -621,7 +621,7 @@
                         </td>
 
                         <td>{{ m.expected_growth_rate }}%</td>
-                        <td>{{ m.expected_done_by_growth }} pcs</td>
+                        <td>{{ m.expected_done_by_growth }} {% ds_text "pcs" %}</td>
 
                         <td>
                             <span class="status-pill {{ m.expected_growth_status }}">
@@ -629,8 +629,8 @@
                             </span>
                         </td>
 
-                        <td>{{ m.expected_end_month }} pcs</td>
-                        <td>{{ m.monthly_goal }} pcs</td>
+                        <td>{{ m.expected_end_month }} {% ds_text "pcs" %}</td>
+                        <td>{{ m.monthly_goal }} {% ds_text "pcs" %}</td>
 
                         <td>
                             <div class="goal-box">
@@ -641,17 +641,17 @@
                             </div>
                         </td>
 
-                        <td>{{ m.gap_to_goal }} pcs</td>
+                        <td>{{ m.gap_to_goal }} {% ds_text "pcs" %}</td>
                         <td>{{ m.new_customer_count }}</td>
-                        <td class="new-text">{{ m.new_customer_pc }} pcs</td>
-                        <td class="old-text">{{ m.old_customer_pc }} pcs</td>
-                        <td>{{ m.total_sent_pc }} pcs</td>
+                        <td class="new-text">{{ m.new_customer_pc }} {% ds_text "pcs" %}</td>
+                        <td class="old-text">{{ m.old_customer_pc }} {% ds_text "pcs" %}</td>
+                        <td>{{ m.total_sent_pc }} {% ds_text "pcs" %}</td>
                         <td>{{ m.new_pc_percent }}%</td>
                         <td>{{ m.avg_pc_per_new_customer }}</td>
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="18">No business growth data found.</td>
+                        <td colspan="18">{% ds_text "No business growth data found." %}</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -662,9 +662,9 @@
     <div class="table-card">
         <div class="shop-compare-head">
             <div>
-                <h2>Customer Shop Monthly Compare</h2>
+                <h2>{% ds_text "Customer Shop Monthly Compare" %}</h2>
                 <p>
-                    Compare each shop sent pcs by month. N = new customer month, O = old customer month.
+                    {% ds_text "Compare each shop sent pcs by month. N = new customer month, O = old customer month." %}
                 </p>
             </div>
 
@@ -672,7 +672,7 @@
                 id="shopCompareSearch"
                 class="shop-search"
                 type="text"
-                placeholder="Search shop name..."
+                placeholder="{% ds_text "Search shop name..." %}"
             >
         </div>
 
@@ -680,15 +680,15 @@
             <table class="growth-table shop-compare-table">
                 <thead>
                     <tr>
-                        <th>Shop</th>
-                        <th>Created Month</th>
-                        <th>Total Sent</th>
-                        <th>New PC</th>
-                        <th>Old PC</th>
-                        <th>New %</th>
-                        <th>Active Months</th>
-                        <th>Avg / Month</th>
-                        <th>Best Month</th>
+                        <th>{% ds_text "Shop" %}</th>
+                        <th>{% ds_text "Created Month" %}</th>
+                        <th>{% ds_text "Total Sent" %}</th>
+                        <th>{% ds_text "New PC" %}</th>
+                        <th>{% ds_text "Old PC" %}</th>
+                        <th>{% ds_text "New %" %}</th>
+                        <th>{% ds_text "Active Months" %}</th>
+                        <th>{% ds_text "Avg / Month" %}</th>
+                        <th>{% ds_text "Best Month" %}</th>
 
                         {% for col in growth.customer_month_columns %}
                         <th>{{ col.label }}</th>
@@ -701,13 +701,13 @@
                     <tr data-shop="{{ row.shop_name|lower }}">
                         <td class="shop-name-cell">{{ row.shop_name }}</td>
                         <td>{{ row.created_month_label }}</td>
-                        <td>{{ row.total_sent }} pcs</td>
-                        <td class="new-text">{{ row.total_new_pc }} pcs</td>
-                        <td class="old-text">{{ row.total_old_pc }} pcs</td>
+                        <td>{{ row.total_sent }} {% ds_text "pcs" %}</td>
+                        <td class="new-text">{{ row.total_new_pc }} {% ds_text "pcs" %}</td>
+                        <td class="old-text">{{ row.total_old_pc }} {% ds_text "pcs" %}</td>
                         <td>{{ row.new_pc_percent }}%</td>
                         <td>{{ row.active_months }}</td>
                         <td>{{ row.avg_per_active_month }}</td>
-                        <td>{{ row.best_month }} / {{ row.best_month_pc }} pcs</td>
+                        <td>{{ row.best_month }} / {{ row.best_month_pc }} {% ds_text "pcs" %}</td>
 
                         {% for cell in row.cells %}
                         <td class="{% if cell.is_new_month %}new-month-cell{% endif %}">
@@ -723,7 +723,7 @@
                                 {% endif %}
 
                                 {% if cell.is_new_month %}
-                                <em>New</em>
+                                <em>{% ds_text "New" %}</em>
                                 {% endif %}
                             </div>
                         </td>
@@ -731,7 +731,7 @@
                     </tr>
                     {% empty %}
                     <tr>
-                        <td colspan="30">No shop compare data found.</td>
+                        <td colspan="30">{% ds_text "No shop compare data found." %}</td>
                     </tr>
                     {% endfor %}
                 </tbody>

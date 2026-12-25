@@ -23,7 +23,9 @@ def send_update(u):
             f'Time: {recorded_time}\n'
             f'Shipper: {u.item.assignment.shipper.name}\n'
             f'Note: {u.note or "-"}')
-    if u.kind != 'DELIVERED':
+    if u.voided_at:
+        text = 'SUPERSEDED DELIVERY RECORD (NOT CURRENT)\n' + text
+    elif u.kind != 'DELIVERED':
         text = 'REMARK – PENDING CALL CENTER REVIEW\n' + text
     method='sendDocument' if u.has_photo else 'sendMessage'
     if u.has_photo and not u.jpeg: raise TelegramError('Local proof missing; cannot send.')

@@ -4,6 +4,7 @@ import re
 from decimal import Decimal
 from typing import Dict, List, Optional, Set, Tuple
 
+from accounts.live_scan import live_scan
 from django.apps import apps
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -663,16 +664,17 @@ def _collect_return_orders_for_pp(
 # CREATE
 # ============================================================
 @login_required
+@live_scan("pp")
 def pp_delivery_create(request):
     SK_NORMAL = "pp_scan_normal"
     SK_RET = "pp_scan_ret"
     SK_LAST_TEXT = "pp_last_scan_text"
 
-    request.session.setdefault(SK_NORMAL, [])
-    request.session.setdefault(SK_RET, [])
-    request.session.setdefault(SK_LAST_TEXT, "")
+    request.live_scan_data.setdefault(SK_NORMAL, [])
+    request.live_scan_data.setdefault(SK_RET, [])
+    request.live_scan_data.setdefault(SK_LAST_TEXT, "")
 
-    scan_value = request.session.get(SK_LAST_TEXT, "")
+    scan_value = request.live_scan_data.get(SK_LAST_TEXT, "")
 
     ReturnBatch, ReturnBatchItem, ReturnLabel, ReturnLabelItem = get_return_models()
     return_ok = all([ReturnBatch, ReturnBatchItem, ReturnLabel, ReturnLabelItem])
@@ -681,18 +683,18 @@ def pp_delivery_create(request):
         action = request.POST.get("action", "")
 
         if action == "scan_clear":
-            request.session[SK_NORMAL] = []
-            request.session[SK_RET] = []
-            request.session[SK_LAST_TEXT] = ""
-            request.session.modified = True
+            request.live_scan_data[SK_NORMAL] = []
+            request.live_scan_data[SK_RET] = []
+            request.live_scan_data[SK_LAST_TEXT] = ""
+            
             return redirect("deliverpp_new")
 
         if action == "scan_add":
             scan_value = (request.POST.get("scan_codes") or "").strip()
             codes = _parse_lines(scan_value)
 
-            normal_set = set(request.session.get(SK_NORMAL, []))
-            ret_set = set(request.session.get(SK_RET, []))
+            normal_set = set(request.live_scan_data.get(SK_NORMAL, []))
+            ret_set = set(request.live_scan_data.get(SK_RET, []))
 
             for c in codes:
                 r = _normalize_ret_code(c)
@@ -701,27 +703,27 @@ def pp_delivery_create(request):
                 else:
                     normal_set.add(c.strip())
 
-            request.session[SK_NORMAL] = sorted(normal_set)
-            request.session[SK_RET] = sorted(ret_set)
-            request.session[SK_LAST_TEXT] = scan_value
-            request.session.modified = True
+            request.live_scan_data[SK_NORMAL] = sorted(normal_set)
+            request.live_scan_data[SK_RET] = sorted(ret_set)
+            request.live_scan_data[SK_LAST_TEXT] = ""
+            
             return redirect("deliverpp_new")
 
         if action == "remove_scan":
             code = (request.POST.get("code") or "").strip()
             r = _normalize_ret_code(code)
 
-            normal_list = request.session.get(SK_NORMAL, [])
-            ret_list = request.session.get(SK_RET, [])
+            normal_list = request.live_scan_data.get(SK_NORMAL, [])
+            ret_list = request.live_scan_data.get(SK_RET, [])
 
             if r:
                 ret_list = [x for x in ret_list if x != r]
             else:
                 normal_list = [x for x in normal_list if x != code]
 
-            request.session[SK_NORMAL] = normal_list
-            request.session[SK_RET] = ret_list
-            request.session.modified = True
+            request.live_scan_data[SK_NORMAL] = normal_list
+            request.live_scan_data[SK_RET] = ret_list
+            
             return redirect("deliverpp_new")
 
         if action == "confirm_create":
@@ -732,8 +734,12 @@ def pp_delivery_create(request):
                 messages.error(request, "Please select shipper.")
                 return redirect("deliverpp_new")
 
-            normal_codes = request.session.get(SK_NORMAL, [])
-            ret_codes = request.session.get(SK_RET, [])
+            if not _get_pp_shippers().filter(pk=int(shipper_id)).exists():
+                messages.error(request, "Selected shipper is invalid.")
+                return redirect("deliverpp_new")
+
+            normal_codes = request.live_scan_data.get(SK_NORMAL, [])
+            ret_codes = request.live_scan_data.get(SK_RET, [])
 
             normal_found = list(Order.objects.filter(tracking_no__in=normal_codes))
             normal_ok: List[Order] = []
@@ -836,16 +842,16 @@ def pp_delivery_create(request):
                 )
                 _safe_recalc_batch_totals(batch, save=True)
 
-            request.session[SK_NORMAL] = []
-            request.session[SK_RET] = []
-            request.session[SK_LAST_TEXT] = ""
-            request.session.modified = True
+            request.live_scan_data[SK_NORMAL] = []
+            request.live_scan_data[SK_RET] = []
+            request.live_scan_data[SK_LAST_TEXT] = ""
+            
 
             messages.success(request, f"Created {batch.code}")
             return redirect("deliverpp_detail", batch_id=batch.id)
 
-    normal_codes = request.session.get(SK_NORMAL, [])
-    ret_codes = request.session.get(SK_RET, [])
+    normal_codes = request.live_scan_data.get(SK_NORMAL, [])
+    ret_codes = request.live_scan_data.get(SK_RET, [])
 
     found_qs = Order.objects.filter(tracking_no__in=normal_codes).select_related("seller")
     found_map = {o.tracking_no: o for o in found_qs}
@@ -1781,7 +1787,12 @@ def _pp_print_context(batch):
         except Exception:
             pass
 
+    from shipdispatch.models import Assignment
+    from shipdispatch.rider_services import batch_summary
+    assignment = Assignment.objects.filter(pp_batch=batch).first()
+    shipper_summary = batch_summary(assignment) if assignment else None
     return {
+        "shipper_summary": shipper_summary,
         "batch": batch,
         "items": items,
         "return_blocks": return_blocks,

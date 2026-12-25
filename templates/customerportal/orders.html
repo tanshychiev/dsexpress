@@ -1,10 +1,13 @@
+{% load ds_language %}
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{% ds_lang %}">
 <head>
+{% include "includes/ds_language_head.html" %}
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Orders</title>
+  <title>{% ds_text "My Orders" %}</title>
 
   <style>
     *{ box-sizing:border-box; }
@@ -773,51 +776,55 @@
       }
     }
   </style>
+
+<link rel="stylesheet" href="{% static 'css/mobile_refresh.css' %}?v=20261223">
+<script defer src="{% static 'js/mobile_refresh.js' %}?v=20261223"></script>
 </head>
 <body>
   <div class="phone-wrap">
     <div class="top-header">
 <div class="top-row">
         <div class="left-top">
-          <a href="{% url 'portal:dashboard' %}" class="top-btn" aria-label="Back to dashboard">‹</a>
+          <a href="{% url 'portal:dashboard' %}" class="top-btn" aria-label="{% ds_text "Back to dashboard" %}">‹</a>
           <img src="{% static 'img/ds-logo.png' %}" alt="DS Express" class="logo">
-          <div class="page-title">My Orders</div>
+          <div class="page-title">{% ds_text "My Orders" %}</div>
         </div>
 
+        {% include "includes/ds_language_switch.html" %}
         <a href="#" class="top-btn">🔔</a>
       </div>
     </div>
 
     <div class="content">
       <div class="status-tabs">
-        <a class="status-tab {% if status_filter == 'DONE' %}active{% endif %}" href="?from={{ date_from }}&to={{ date_to }}&status=DONE&search=1">Delivered</a>
-        <a class="status-tab {% if status_filter == 'PROCESSING' %}active{% endif %}" href="?from={{ date_from }}&to={{ date_to }}&status=PROCESSING&search=1">Processing</a>
-        <a class="status-tab {% if status_filter == 'RETURN' %}active{% endif %}" href="?from={{ date_from }}&to={{ date_to }}&status=RETURN&search=1">Return</a>
-        <a class="status-tab {% if status_filter == 'ALL' %}active{% endif %}" href="?from={{ date_from }}&to={{ date_to }}&status=ALL&search=1">All</a>
+        <a class="status-tab {% if status_filter == 'DONE' %}active{% endif %}" href="?from={{ date_from }}&to={{ date_to }}&status=DONE&search=1">{% ds_text "Delivered" %}</a>
+        <a class="status-tab {% if status_filter == 'PROCESSING' %}active{% endif %}" href="?from={{ date_from }}&to={{ date_to }}&status=PROCESSING&search=1">{% ds_text "Processing" %}</a>
+        <a class="status-tab {% if status_filter == 'RETURN' %}active{% endif %}" href="?from={{ date_from }}&to={{ date_to }}&status=RETURN&search=1">{% ds_text "Return" %}</a>
+        <a class="status-tab {% if status_filter == 'ALL' %}active{% endif %}" href="?from={{ date_from }}&to={{ date_to }}&status=ALL&search=1">{% ds_text "All" %}</a>
       </div>
 
       <form method="get" class="filter-card">
         <div class="filter-head">
           <div>
-            <div class="filter-title">Sent Date</div>
-            <div class="filter-sub">Choose fast range or custom date</div>
+            <div class="filter-title">{% ds_text "Sent Date" %}</div>
+            <div class="filter-sub">{% ds_text "Choose fast range or custom date" %}</div>
           </div>
         </div>
 
         <div class="quick-range">
-          <button type="button" class="quick-btn" data-range="today">Today</button>
-          <button type="button" class="quick-btn" data-range="yesterday">Yesterday</button>
-          <button type="button" class="quick-btn" data-range="last7">Last 7 Days</button>
+          <button type="button" class="quick-btn" data-range="today">{% ds_text "Today" %}</button>
+          <button type="button" class="quick-btn" data-range="yesterday">{% ds_text "Yesterday" %}</button>
+          <button type="button" class="quick-btn" data-range="last7">{% ds_text "Last 7 Days" %}</button>
         </div>
 
         <div class="date-grid">
           <div class="date-box">
-            <label>From</label>
+            <label>{% ds_text "From" %}</label>
             <input type="text" id="date_from" name="from" class="date-input js-date-input" value="{{ date_from }}" readonly>
           </div>
 
           <div class="date-box">
-            <label>To</label>
+            <label>{% ds_text "To" %}</label>
             <input type="text" id="date_to" name="to" class="date-input js-date-input" value="{{ date_to }}" readonly>
           </div>
         </div>
@@ -825,28 +832,28 @@
         <input type="hidden" name="status" value="{{ status_filter }}">
         <input type="hidden" name="search" value="1">
 
-        <button type="submit" class="search-btn">Search Orders</button>
+        <button type="submit" class="search-btn">{% ds_text "Search Orders" %}</button>
 
         <div class="summary-stack">
           <div class="summary-line">
-            <div class="summary-fill fill-total">Total Sent: {{ total_sent }} pcs</div>
+            <div class="summary-fill fill-total">{% ds_text "Total Sent:" %} {{ total_sent }} {% ds_text "pcs" %}</div>
           </div>
 
           <div class="summary-line">
             <div class="summary-fill fill-done" style="width: {{ total_done_pct }}%;">
-              Delivered: {{ total_done }} pcs
+              {% ds_text "Delivered:" %} {{ total_done }} {% ds_text "pcs" %}
             </div>
           </div>
 
           <div class="summary-line">
             <div class="summary-fill fill-processing" style="width: {{ total_processing_pct }}%;">
-              Processing: {{ total_processing }} pcs
+              {% ds_text "Processing:" %} {{ total_processing }} {% ds_text "pcs" %}
             </div>
           </div>
 
           <div class="summary-line">
             <div class="summary-fill fill-return" style="width: {{ total_return_pct }}%;">
-              Return: {{ total_return }} pcs
+              {% ds_text "Return:" %} {{ total_return }} {% ds_text "pcs" %}
             </div>
           </div>
         </div>
@@ -861,7 +868,7 @@
                   <div class="top-meta">
                     <div class="top-meta-left">
                       <div class="order-number">#{{ forloop.counter }}</div>
-                      <div class="date-label">Sent Date</div>
+                      <div class="date-label">{% ds_text "Sent Date" %}</div>
                       <div class="date-value">
                         {% if order.created_at %}
                           {{ order.created_at|date:"Y-m-d" }}
@@ -873,17 +880,17 @@
 
                     <div class="status-badge">
                       {% if order.main_status == "DONE" %}
-                        DONE
+                        {% ds_text "DONE" %}
                       {% elif order.main_status == "PROCESSING" %}
-                        PROCESSING
+                        {% ds_text "PROCESSING" %}
                       {% else %}
-                        RETURN
+                        {% ds_text "RETURN" %}
                       {% endif %}
                     </div>
                   </div>
 
                   <div class="head-tracking">
-                    Tracking: {{ order.tracking_no|default:order.id }}
+                    {% ds_text "Tracking:" %} {{ order.tracking_no|default:order.id }}
                   </div>
                 </div>
 
@@ -916,7 +923,7 @@
 
                   <div class="bottom-row">
                     <div class="remarks-box">
-                      <div class="remarks-label">Reason / Note</div>
+                      <div class="remarks-label">{% ds_text "Reason / Note" %}</div>
                       <div class="remarks-text">
                         {{ order.reason|default:order.remark|default:"-" }}
                       </div>
@@ -924,11 +931,11 @@
 
                     <div class="status-text {% if order.main_status == 'DONE' %}text-done{% elif order.main_status == 'PROCESSING' %}text-processing{% else %}text-return{% endif %}">
                       {% if order.main_status == "DONE" %}
-                        Delivered
+                        {% ds_text "Delivered" %}
                       {% elif order.main_status == "PROCESSING" %}
-                        Processing
+                        {% ds_text "Processing" %}
                       {% else %}
-                        Return
+                        {% ds_text "Return" %}
                       {% endif %}
                     </div>
                   </div>
@@ -944,7 +951,7 @@
   </div>
 
   <div class="date-modal-layer" id="dateModal" aria-hidden="true">
-    <div class="date-modal-panel" role="dialog" aria-modal="true" aria-label="Choose date">
+    <div class="date-modal-panel" role="dialog" aria-modal="true" aria-label="{% ds_text "Choose date" %}">
       <div class="date-modal-grip"></div>
       <div class="date-modal-top">
         <button type="button" class="date-arrow" id="datePrev">‹</button>
@@ -953,20 +960,20 @@
       </div>
 
       <div class="date-week">
-        <div>Sun</div>
-        <div>Mon</div>
-        <div>Tue</div>
-        <div>Wed</div>
-        <div>Thu</div>
-        <div>Fri</div>
-        <div>Sat</div>
+        <div>{% ds_text "Sun" %}</div>
+        <div>{% ds_text "Mon" %}</div>
+        <div>{% ds_text "Tue" %}</div>
+        <div>{% ds_text "Wed" %}</div>
+        <div>{% ds_text "Thu" %}</div>
+        <div>{% ds_text "Fri" %}</div>
+        <div>{% ds_text "Sat" %}</div>
       </div>
 
       <div class="date-days" id="dateDays"></div>
 
       <div class="date-modal-actions">
-        <button type="button" class="date-action clear" id="dateClear">Clear</button>
-        <button type="button" class="date-action today" id="dateToday">Today</button>
+        <button type="button" class="date-action clear" id="dateClear">{% ds_text "Clear" %}</button>
+        <button type="button" class="date-action today" id="dateToday">{% ds_text "Today" %}</button>
       </div>
     </div>
   </div>

@@ -1,7 +1,10 @@
+{% load ds_language %}
 {% load static %}
 <!doctype html>
-<html lang="en">
+<html lang="{% ds_lang %}">
 <head>
+{% include "includes/ds_language_head.html" %}
+
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>DS Express • Staff Login</title>
@@ -419,6 +422,9 @@
     }
   </style>
   <link rel="stylesheet" href="{% static 'css/mobile_all.css' %}?v=20260908">
+
+<link rel="stylesheet" href="{% static 'css/mobile_refresh.css' %}?v=20261223">
+<script defer src="{% static 'js/mobile_refresh.js' %}?v=20261223"></script>
 </head>
 <body>
   <div class="bg-shape bg-1"></div>
@@ -431,99 +437,98 @@
         <div class="brand-badge">DS</div>
         <div class="brand-text">
           <h1>DS Express</h1>
-          <p>Management System</p>
+          <p>{% ds_text "Management System" %}</p>
         </div>
       </div>
 
-      <div class="eyebrow">Internal Operations Access</div>
+      <div class="eyebrow">{% ds_text "Internal Operations Access" %}</div>
 
       <h2 class="hero-title">
-        Smarter control for <span class="accent">orders, delivery, reports,</span> and daily operations.
+        {% ds_text "Smarter control for" %} <span class="accent">{% ds_text "orders, delivery, reports," %}</span> {% ds_text "and daily operations." %}
       </h2>
 
       <p class="hero-desc">
-        Secure staff access to your DS Express internal workflow. Manage parcel flow,
-        import orders, monitor shipper activity, and keep COD operations organized in one place.
+        {% ds_text "Secure staff access to your DS Express internal workflow. Manage parcel flow, import orders, monitor shipper activity, and keep COD operations organized in one place." %}
       </p>
 
       <div class="feature-grid">
         <div class="feature">
           <div class="feature-icon">📦</div>
-          <h3>Order Control</h3>
-          <p>Create, import, update, and monitor parcel activity faster.</p>
+          <h3>{% ds_text "Order Control" %}</h3>
+          <p>{% ds_text "Create, import, update, and monitor parcel activity faster." %}</p>
         </div>
 
         <div class="feature">
           <div class="feature-icon">🚚</div>
-          <h3>Delivery Ops</h3>
-          <p>Handle province, PP, and return workflows with clearer tracking.</p>
+          <h3>{% ds_text "Delivery Ops" %}</h3>
+          <p>{% ds_text "Handle province, PP, and return workflows with clearer tracking." %}</p>
         </div>
 
         <div class="feature">
           <div class="feature-icon">📊</div>
-          <h3>Reports & COD</h3>
-          <p>Track performance, delivery results, and COD movement in one system.</p>
+          <h3>{% ds_text "Reports & COD" %}</h3>
+          <p>{% ds_text "Track performance, delivery results, and COD movement in one system." %}</p>
         </div>
       </div>
     </section>
 
     <section class="panel">
-      <div class="login-card">
+      <div class="login-card"><div class="ds-language-login">{% include "includes/ds_language_switch.html" %}</div>
         <div class="card-top">
           <div class="mini-brand">
             <div class="mini-logo">DS</div>
             <div>
               <strong>DS Express</strong>
-              <span>Staff Access</span>
+              <span>{% ds_text "Staff Access" %}</span>
             </div>
           </div>
-          <div class="status-pill">Secure Login</div>
+          <div class="status-pill">{% ds_text "Secure Login" %}</div>
         </div>
 
-        <h1 class="login-title">Welcome back</h1>
+        <h1 class="login-title">{% ds_text "Welcome back" %}</h1>
         <p class="login-sub">
-          Sign in to continue to the internal DS Express management system.
+          {% ds_text "Sign in to continue to the internal DS Express management system." %}
         </p>
 
         {% if form.non_field_errors %}
           <div class="err">{{ form.non_field_errors }}</div>
         {% elif form.errors %}
-          <div class="err">Username or password is wrong.</div>
+          <div class="err">{% ds_text "Username or password is wrong." %}</div>
         {% endif %}
 
         <form method="post">
           {% csrf_token %}
 
           <div class="field">
-            <label for="id_username">Username</label>
+            <label for="id_username">{% ds_text "Username" %}</label>
             <div class="input-wrap">
               <span class="input-icon">👤</span>
-              {{ form.username }}
+              {% ds_widget form.username %}
             </div>
           </div>
 
           <div class="field">
-            <label for="id_password">Password</label>
+            <label for="id_password">{% ds_text "Password" %}</label>
             <div class="input-wrap">
               <span class="input-icon">🔒</span>
-              {{ form.password }}
+              {% ds_widget form.password %}
             </div>
           </div>
 
           <div class="field-row">
             <label class="remember">
               <input type="checkbox">
-              <span>Keep me signed in</span>
+              <span>{% ds_text "Keep me signed in" %}</span>
             </label>
-            <div class="note">DS Express staff only</div>
+            <div class="note">{% ds_text "DS Express staff only" %}</div>
           </div>
 
-          <button type="submit" class="submit-btn">Login to System</button>
+          <button type="submit" class="submit-btn">{% ds_text "Login to System" %}</button>
         </form>
 
         <div class="bottom-strip">
-          <span>Module: <strong>Internal System</strong></span>
-          <span>Status: <strong>Active</strong></span>
+          <span>{% ds_text "Module:" %} <strong>{% ds_text "Internal System" %}</strong></span>
+          <span>{% ds_text "Status:" %} <strong>{% ds_text "Active" %}</strong></span>
         </div>
       </div>
     </section>

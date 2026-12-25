@@ -1,118 +1,118 @@
 {% extends "base.html" %}
+{% load ds_language %}
 
-{% block title %}Complete Province COD Sent{% endblock %}
-{% block page_title %}Province COD{% endblock %}
-{% block page_subtitle %}Scan, Review & Complete Sent{% endblock %}
+{% block title %}{% ds_text "Complete Province COD Sent" %}{% endblock %}
+{% block page_title %}{% ds_text "Province COD" %}{% endblock %}
+{% block page_subtitle %}{% ds_text "Scan, Review & Complete Sent" %}{% endblock %}
 
 {% block content %}
 
 <div class="province-page">
 
   <!-- HERO -->
-  <div class="province-hero">
+  <div class="province-hero" data-live-part="hero">
     <div class="province-hero-left">
-      <div class="province-kicker">PROVINCE COD DELIVERY</div>
-      <h2>Scan, Review &amp; Complete Province COD Sent</h2>
+      <div class="province-kicker">{% ds_text "PROVINCE COD DELIVERY" %}</div>
+      <h2>{% ds_text "Scan, Review & Complete Province COD Sent" %}</h2>
       <p>
-        Scan tracking codes, check allowed orders, assign a carrier, then complete
-        the selected orders as sent.
+        {% ds_text "Scan tracking codes, check allowed orders, assign a carrier, then complete the selected orders as sent." %}
       </p>
     </div>
 
     <div class="province-hero-stats">
       <div class="province-stat">
-        <span>Total</span>
+        <span>{% ds_text "Total" %}</span>
         <strong>{{ total_count }}</strong>
       </div>
 
       <div class="province-stat">
-        <span>Allowed</span>
+        <span>{% ds_text "Allowed" %}</span>
         <strong>{{ found_count }}</strong>
       </div>
 
       <div class="province-stat">
-        <span>Error</span>
+        <span>{% ds_text "Error" %}</span>
         <strong>{{ error_count }}</strong>
       </div>
 
       <div class="province-stat">
-        <span>Not Found</span>
+        <span>{% ds_text "Not Found" %}</span>
         <strong>{{ not_found_count }}</strong>
       </div>
     </div>
   </div>
+
+  {% include "includes/live_scan_panel.html" %}
 
   <!-- SCAN CARD -->
   <div class="province-card province-scan-card">
 
     <div class="province-card-head">
       <div>
-        <h3>Scan Tracking Codes</h3>
-        <p>One tracking code per line. Add first, review the result, then complete sent.</p>
+        <h3>{% ds_text "Scan Tracking Codes" %}</h3>
+        <p>{% ds_text "One tracking code per line. Add first, review the result, then complete sent." %}</p>
       </div>
 
       <form
         method="post"
         class="province-clear-form"
-        onsubmit="return confirm('Clear all scanned codes?');"
+        onsubmit="return confirm((window.dsUI||((v)=>v))('Clear all scanned codes?'));"
       >
-        {% csrf_token %}
+        {% csrf_token %}{% include "includes/live_scan_revision.html" %}
         <input type="hidden" name="action" value="scan_clear">
         <button class="province-btn province-btn-clear" type="submit">
-          Clear All
+          {% ds_text "Clear All" %}
         </button>
       </form>
     </div>
 
     <form method="post">
-      {% csrf_token %}
+      {% csrf_token %}{% include "includes/live_scan_revision.html" %}
       <input type="hidden" name="action" value="scan_add">
 
-      <label class="province-label">Scan tracking code</label>
+      <label class="province-label">{% ds_text "Scan tracking code" %}</label>
 
       <textarea
         name="scan_codes"
         class="province-textarea"
         autofocus
-        placeholder="Example:
-DS00001234
-DS00001235
-DS00001236"
-      >{{ scan_value|default:"" }}</textarea>
+        placeholder="{% ds_text "Example: DS00001234 DS00001235 DS00001236" %}"
+      ></textarea>
 
       <button class="province-btn province-btn-primary province-btn-full" type="submit">
-        + Add Codes
+        {% ds_text "+ Add Codes" %}
       </button>
     </form>
   </div>
 
+  <div data-live-part="preview">
   <!-- SUMMARY -->
   <div class="province-card province-summary-card">
     <div class="province-summary-item">
-      <span>Total</span>
+      <span>{% ds_text "Total" %}</span>
       <strong>{{ total_count }}</strong>
     </div>
 
     <div class="province-summary-item green">
-      <span>Allowed</span>
+      <span>{% ds_text "Allowed" %}</span>
       <strong>{{ found_count }}</strong>
     </div>
 
     <div class="province-summary-item orange">
-      <span>Error</span>
+      <span>{% ds_text "Error" %}</span>
       <strong>{{ error_count }}</strong>
     </div>
 
     <div class="province-summary-item red">
-      <span>Not Found</span>
+      <span>{% ds_text "Not Found" %}</span>
       <strong>{{ not_found_count }}</strong>
     </div>
   </div>
 
   {% if rows_error %}
     <div class="province-alert">
-      <strong>Some orders cannot be completed.</strong>
-      Remove invalid orders before clicking Complete Sent.
+      <strong>{% ds_text "Some orders cannot be completed." %}</strong>
+      {% ds_text "Remove invalid orders before clicking Complete Sent." %}
     </div>
   {% endif %}
 
@@ -120,28 +120,28 @@ DS00001236"
   <div class="province-card">
     <div class="province-section-head">
       <div>
-        <h3>Order Preview</h3>
-        <p>Check each order before assigning the carrier and completing sent.</p>
+        <h3>{% ds_text "Order Preview" %}</h3>
+        <p>{% ds_text "Check each order before assigning the carrier and completing sent." %}</p>
       </div>
 
       <div class="province-mini-badge">
-        {{ found_count }} Allowed
+        {{ found_count }} {% ds_text "Allowed" %}
       </div>
     </div>
 
     <div class="province-table-wrap">
-      <table class="province-table">
+      <table data-live-table class="province-table">
         <thead>
           <tr>
             <th>N</th>
-            <th>Tracking</th>
-            <th>Seller</th>
-            <th>Receiver Location</th>
-            <th>Customer</th>
-            <th>Phone</th>
+            <th>{% ds_text "Tracking" %}</th>
+            <th>{% ds_text "Seller" %}</th>
+            <th>{% ds_text "Receiver Location" %}</th>
+            <th>{% ds_text "Customer" %}</th>
+            <th>{% ds_text "Phone" %}</th>
             <th>COD</th>
-            <th>Status</th>
-            <th>Action</th>
+            <th>{% ds_text "Status" %}</th>
+            <th>{% ds_text "Action" %}</th>
           </tr>
         </thead>
 
@@ -167,19 +167,19 @@ DS00001236"
               <td><strong>${{ r.cod|floatformat:2 }}</strong></td>
 
               <td>
-                <span class="province-badge bad">{{ r.status }}</span>
+                <span class="province-badge bad">{% ds_text r.status %}</span>
               </td>
 
               <td>
                 <form
                   method="post"
                   style="display:inline;"
-                  onsubmit="return confirm('Remove this order from the list?');"
+                  onsubmit="return confirm((window.dsUI||((v)=>v))('Remove this order from the list?'));"
                 >
-                  {% csrf_token %}
+                  {% csrf_token %}{% include "includes/live_scan_revision.html" %}
                   <input type="hidden" name="action" value="remove_scan">
                   <input type="hidden" name="code" value="{{ r.tracking_no }}">
-                  <button type="submit" class="province-trash" title="Remove">🗑</button>
+                  <button type="submit" class="province-trash" title="{% ds_text "Remove" %}">🗑</button>
                 </form>
               </td>
             </tr>
@@ -204,7 +204,7 @@ DS00001236"
                 <td><strong>${{ r.cod|floatformat:2 }}</strong></td>
 
                 <td>
-                  <span class="province-badge gray">{{ r.status }}</span>
+                  <span class="province-badge gray">{% ds_text r.status %}</span>
                 </td>
 
                 <td>
@@ -224,8 +224,8 @@ DS00001236"
                   <td colspan="9">
                     <div class="province-empty">
                       <div class="province-empty-icon">🚚</div>
-                      <strong>No order codes.</strong>
-                      <span>Scan tracking codes to preview Province COD orders here.</span>
+                      <strong>{% ds_text "No order codes." %}</strong>
+                      <span>{% ds_text "Scan tracking codes to preview Province COD orders here." %}</span>
                     </div>
                   </td>
                 </tr>
@@ -239,19 +239,19 @@ DS00001236"
               <td>—</td>
               <td>
                 <span class="province-code error-code">{{ code }}</span>
-                <div class="province-row-note">Tracking code not found</div>
+                <div class="province-row-note">{% ds_text "Tracking code not found" %}</div>
               </td>
               <td colspan="6"></td>
               <td>
                 <form
                   method="post"
                   style="display:inline;"
-                  onsubmit="return confirm('Remove this code from the list?');"
+                  onsubmit="return confirm((window.dsUI||((v)=>v))('Remove this code from the list?'));"
                 >
-                  {% csrf_token %}
+                  {% csrf_token %}{% include "includes/live_scan_revision.html" %}
                   <input type="hidden" name="action" value="remove_scan">
                   <input type="hidden" name="code" value="{{ code }}">
-                  <button type="submit" class="province-trash" title="Remove">🗑</button>
+                  <button type="submit" class="province-trash" title="{% ds_text "Remove" %}">🗑</button>
                 </form>
               </td>
             </tr>
@@ -261,26 +261,26 @@ DS00001236"
     </div>
   </div>
 
+  </div>
   <!-- CONFIRM -->
   <div class="province-card province-save-card">
     <div class="province-section-head">
       <div>
-        <h3>Complete Province COD Sent</h3>
+        <h3>{% ds_text "Complete Province COD Sent" %}</h3>
         <p>
-          Select the carrier and complete all checked orders. They will become DONE
-          in the normal Delivery Report.
+          {% ds_text "Select the carrier and complete all checked orders. They will become DONE in the normal Delivery Report." %}
         </p>
       </div>
     </div>
 
     <form method="post" id="confirmForm" class="province-save-form">
-      {% csrf_token %}
+      {% csrf_token %}{% include "includes/live_scan_revision.html" %}
       <input type="hidden" name="action" value="confirm_sent">
 
       <div class="province-field">
-        <label class="province-label">Please Assign Carrier</label>
+        <label class="province-label">{% ds_text "Please Assign Carrier" %}</label>
         <select class="province-input" name="shipper_id" required>
-          <option value="">-- Select carrier --</option>
+          <option value="">{% ds_text "-- Select carrier --" %}</option>
           {% for s in shippers %}
             <option value="{{ s.id }}">{{ s.name }}</option>
           {% endfor %}
@@ -288,26 +288,26 @@ DS00001236"
       </div>
 
       <div class="province-field province-field-grow">
-        <label class="province-label">Remark</label>
+        <label class="province-label">{% ds_text "Remark" %}</label>
         <input
           class="province-input"
           name="remark"
-          placeholder="Remark..."
+          placeholder="{% ds_text "Remark..." %}"
         >
       </div>
 
       <div class="province-save-actions">
         <a class="province-btn province-btn-light" href="{% url 'provincecod:batch_list' %}">
-          Back
+          {% ds_text "Back" %}
         </a>
 
         <button
           class="province-btn province-btn-save js-confirm"
           type="submit"
-          data-title="Complete Province COD Sent"
-          data-text="This will mark all checked orders as DONE in Delivery Report and move their original COD to Province COD tracking. Continue?"
+          data-title="{% ds_text "Complete Province COD Sent" %}"
+          data-text="{% ds_text "This will mark all checked orders as DONE in Delivery Report and move their original COD to Province COD tracking. Continue?" %}"
         >
-          Complete Sent
+          {% ds_text "Complete Sent" %}
         </button>
       </div>
     </form>

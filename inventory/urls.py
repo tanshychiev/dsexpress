@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import views, history_views
 
 app_name = "inventory"
 
@@ -17,6 +17,8 @@ urlpatterns = [
     path("adjust/", views.adjust_stock_view, name="adjust"),
     path("confirm/", views.confirm_stock_view, name="confirm"),
     path("history/", views.history, name="history"),
+    path("history/export/", history_views.export, name="history_export"),
+    path("history/products/", history_views.product_search, name="history_products"),
 
     # Product edit
     path(

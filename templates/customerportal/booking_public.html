@@ -1,6 +1,7 @@
 {% extends "customerportal/base.html" %}
+{% load ds_language %}
 {% load static %}
-{% block title %}Booking{% endblock %}
+{% block title %}{% ds_text "Booking" %}{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'customerportal/css/booking.css' %}">
@@ -16,21 +17,21 @@
     </div>
 
     <div class="pickup-card">
-      <h1>Pickup details</h1>
+      <h1>{% ds_text "Pickup details" %}</h1>
 
       <form method="post" class="pickup-form">
         {% csrf_token %}
         {{ form.non_field_errors }}
 
         <div class="pickup-field">
-          <label for="id_pickup_location">Sender location</label>
+          <label for="id_pickup_location">{% ds_text "Sender location" %}</label>
 
           <div class="location-search-box">
             <input
               type="text"
               id="id_pickup_location"
               name="pickup_location"
-              placeholder="Search or enter sender location"
+              placeholder="{% ds_text "Search or enter sender location" %}"
               value="{{ form.pickup_location.value|default:'' }}"
               required
             >
@@ -38,7 +39,7 @@
           </div>
 
           <button type="button" id="currentLocationBtn" class="pickup-map-action">
-            Use Current Location
+            {% ds_text "Use Current Location" %}
           </button>
 
           <input type="hidden" id="id_latitude" name="latitude">
@@ -50,12 +51,12 @@
         </div>
 
         <div class="pickup-field">
-          <label for="id_name">Sender name <span>*</span></label>
+          <label for="id_name">{% ds_text "Sender name" %} <span>*</span></label>
           <input
             type="text"
             id="id_name"
             name="name"
-            placeholder="Enter sender name"
+            placeholder="{% ds_text "Enter sender name" %}"
             value="{{ form.name.value|default:'' }}"
             required
           >
@@ -65,12 +66,12 @@
         </div>
 
         <div class="pickup-field">
-          <label for="id_phone">Sender number <span>*</span></label>
+          <label for="id_phone">{% ds_text "Sender number" %} <span>*</span></label>
           <input
             type="text"
             id="id_phone"
             name="phone"
-            placeholder="Enter sender phone"
+            placeholder="{% ds_text "Enter sender phone" %}"
             value="{{ form.phone.value|default:'' }}"
             required
           >
@@ -80,12 +81,12 @@
         </div>
 
         <div class="pickup-field">
-          <label for="id_total_pc">Total PC</label>
+          <label for="id_total_pc">{% ds_text "Total PC" %}</label>
           <input
             type="number"
             id="id_total_pc"
             name="total_pc"
-            placeholder="How many parcels?"
+            placeholder="{% ds_text "How many parcels?" %}"
             value="{{ form.total_pc.value|default:'' }}"
             min="1"
             required
@@ -96,7 +97,7 @@
         </div>
 
         <button type="submit" class="pickup-confirm-btn">
-          Confirm
+          {% ds_text "Confirm" %}
         </button>
       </form>
     </div>
@@ -107,12 +108,12 @@
 <div class="pickup-popup show">
   <div class="pickup-popup-card">
     <div class="pickup-popup-icon">✓</div>
-    <h3>Thank you 🎉</h3>
+    <h3>{% ds_text "Thank you 🎉" %}</h3>
     <p>
-      Thank you for booking with <strong>DS Express</strong>.<br><br>
-      Our team will contact you shortly to confirm your pickup.
+      {% ds_text "Thank you for booking with" %} <strong>DS Express</strong>.<br><br>
+      {% ds_text "Our team will contact you shortly to confirm your pickup." %}
     </p>
-    <a href="{% url 'portal:home' %}" class="pickup-popup-btn">OK</a>
+    <a href="{% url 'portal:home' %}" class="pickup-popup-btn">{% ds_text "OK" %}</a>
   </div>
 </div>
 {% endif %}

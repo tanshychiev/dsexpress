@@ -1,12 +1,15 @@
+{% load ds_language %}
 {% load static portal_uploads %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{% ds_lang %}">
 <head>
+{% include "includes/ds_language_head.html" %}
+
   <meta charset="utf-8">
 
   <meta
     name="viewport"
-    content="width=device-width, initial-scale=1, maximum-scale=1"
+    content="width=device-width, initial-scale=1"
   >
 
   {% static 'img/ds-internal-icon-180.png' as ds_internal_180 %}
@@ -14,7 +17,7 @@
   {% static 'img/ds-internal-icon-512.png' as ds_internal_512 %}
   {% static 'img/manifest/ds-internal.webmanifest' as ds_internal_manifest %}
 
-  <title>{% block title %}DS Internal{% endblock %}</title>
+  <title>{% block title %}{% ds_text "DS Internal" %}{% endblock %}</title>
 
   <link rel="icon" type="image/png" href="{{ ds_internal_192 }}?v=20260712internal1">
   <link rel="shortcut icon" type="image/png" href="{{ ds_internal_192 }}?v=20260712internal1">
@@ -904,6 +907,9 @@
 
   {% block extra_css %}{% endblock %}
   <link rel="stylesheet" href="{% static 'css/mobile_all.css' %}?v=20260908-internal3">
+
+<link rel="stylesheet" href="{% static 'css/mobile_refresh.css' %}?v=20261223">
+<script defer src="{% static 'js/mobile_refresh.js' %}?v=20261223"></script>
 </head>
 
 <body{% if request.system_lock and request.system_lock.active %} class="system-is-locked"{% endif %}>
@@ -916,18 +922,18 @@
         <img
           class="brand-logo"
           src="{{ ds_internal_192 }}?v=20260712internal1"
-          alt="DS Internal"
+          alt="{% ds_text "DS Internal" %}"
         >
         <span class="brand-text">
-          <strong class="brand-name">DS INTERNAL</strong>
-          <small class="brand-sub">Management System</small>
+          <strong class="brand-name">{% ds_text "DS INTERNAL" %}</strong>
+          <small class="brand-sub">{% ds_text "Management System" %}</small>
         </span>
       </a>
 
-      <nav class="menu" aria-label="Main navigation">
+      <nav class="menu" aria-label="{% ds_text "Main navigation" %}">
         {% customer_upload_pending_count as customer_upload_pending_count %}
 
-        <div class="menu-title open" data-target="group-orders">Orders</div>
+        <div class="menu-title open" data-target="group-orders">{% ds_text "Orders" %}</div>
         <div class="menu-group" id="group-orders">
           <a class="menu-item {% if request.path == '/orders/' or request.path|slice:':8' == '/orders/' and request.path != '/orders/import/' and request.path|slice:':14' != '/orders/sheet/' and request.path|slice:':15' != '/orders/update/' and request.path != '/orders/create/' %}active{% endif %}" href="/orders/">
             <span class="menu-icon-wrap">
@@ -936,7 +942,7 @@
                 <path d="M8 9h8M8 13h8M8 17h5"></path>
               </svg>
             </span>
-            <span class="menu-label">Orders</span>
+            <span class="menu-label">{% ds_text "Orders" %}</span>
           </a>
 
           <a class="menu-item {% if request.resolver_match.url_name == 'order_sheet' or request.resolver_match.url_name == 'order_sheet_detail' %}active{% endif %}" href="{% url 'order_sheet' %}">
@@ -954,7 +960,7 @@
                 <path d="M5 21h14a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2"></path>
               </svg>
             </span>
-            <span class="menu-label">Import Orders</span>
+            <span class="menu-label">{% ds_text "Import Orders" %}</span>
           </a>
 
           <a class="menu-item {% if request.resolver_match and request.resolver_match.url_name == 'staff_customer_upload_list' or request.resolver_match and request.resolver_match.url_name == 'staff_customer_upload_detail' %}active{% endif %}" href="{% url 'staff_customer_upload_list' %}">
@@ -965,7 +971,7 @@
                 <path d="M5 21h14a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2"></path>
               </svg>
             </span>
-            <span class="menu-label">Customer Uploads{% if customer_upload_pending_count %} ({{ customer_upload_pending_count }}){% endif %}</span>
+            <span class="menu-label">{% ds_text "Customer Uploads" %}{% if customer_upload_pending_count %} ({{ customer_upload_pending_count }}){% endif %}</span>
           </a>
 
           <a class="menu-item {% if request.path|slice:':15' == '/orders/update/' or request.path == '/orders/update/upload/' %}active{% endif %}" href="/orders/update/upload/">
@@ -977,7 +983,7 @@
                 <path d="M17.5 14v7M14 17.5h7"></path>
               </svg>
             </span>
-            <span class="menu-label">Bulk Update</span>
+            <span class="menu-label">{% ds_text "Bulk Update" %}</span>
           </a>
 
           <a class="menu-item {% if request.path == '/orders/create/' %}active{% endif %}" href="/orders/create/">
@@ -987,13 +993,13 @@
                 <path d="M12 7v10M7 12h10"></path>
               </svg>
             </span>
-            <span class="menu-label">Create Order</span>
+            <span class="menu-label">{% ds_text "Create Order" %}</span>
           </a>
         </div>
 
         <div class="menu-sep"></div>
 
-        <div class="menu-title" data-target="group-master">Master Data</div>
+        <div class="menu-title" data-target="group-master">{% ds_text "Master Data" %}</div>
         <div class="menu-group hidden-sec" id="group-master">
           <a class="menu-item {% if '/sellers/' in request.path %}active{% endif %}" href="{% url 'seller_list' %}">
             <span class="menu-icon-wrap">
@@ -1004,7 +1010,7 @@
                 <path d="M9 19v-5h6v5"></path>
               </svg>
             </span>
-            <span class="menu-label">Sellers</span>
+            <span class="menu-label">{% ds_text "Sellers" %}</span>
           </a>
 
           <a class="menu-item {% if '/shippers/' in request.path %}active{% endif %}" href="{% url 'shipper_list' %}">
@@ -1016,13 +1022,13 @@
                 <circle cx="18" cy="18" r="2"></circle>
               </svg>
             </span>
-            <span class="menu-label">Shippers</span>
+            <span class="menu-label">{% ds_text "Shippers" %}</span>
           </a>
         </div>
 
         <div class="menu-sep"></div>
 
-        <div class="menu-title" data-target="group-users">Users</div>
+        <div class="menu-title" data-target="group-users">{% ds_text "Users" %}</div>
         <div class="menu-group hidden-sec" id="group-users">
           <a class="menu-item {% if request.path|slice:':7' == '/users/' and '/roles/' not in request.path and '/permissions/' not in request.path and '/create/' not in request.path or '/edit/' in request.path or '/delete/' in request.path %}active{% endif %}" href="{% url 'user_list' %}">
             <span class="menu-icon-wrap">
@@ -1033,7 +1039,7 @@
                 <path d="M16 14c3.5 0 5 2 5 5"></path>
               </svg>
             </span>
-            <span class="menu-label">Staff / Seller / Shipper Accounts</span>
+            <span class="menu-label">{% ds_text "Staff / Seller / Shipper Accounts" %}</span>
           </a>
 
           <a class="menu-item {% if request.path|slice:':13' == '/users/roles/' %}active{% endif %}" href="{% url 'role_list' %}">
@@ -1043,13 +1049,13 @@
                 <path d="m9 12 2 2 4-4"></path>
               </svg>
             </span>
-            <span class="menu-label">Roles</span>
+            <span class="menu-label">{% ds_text "Roles" %}</span>
           </a>
         </div>
 
         <div class="menu-sep"></div>
 
-        <div class="menu-title" data-target="group-ops">Operations</div>
+        <div class="menu-title" data-target="group-ops">{% ds_text "Operations" %}</div>
         <div class="menu-group hidden-sec" id="group-ops">
           <a class="menu-item {% if request.path|slice:':10' == '/province/' %}active{% endif %}" href="{% url 'province_list' %}">
             <span class="menu-icon-wrap">
@@ -1060,7 +1066,7 @@
                 <circle cx="16" cy="18" r="2"></circle>
               </svg>
             </span>
-            <span class="menu-label">Deliver To Province</span>
+            <span class="menu-label">{% ds_text "Deliver To Province" %}</span>
           </a>
 
           <a class="menu-item {% if request.resolver_match and request.resolver_match.namespace == 'provincecod' and request.resolver_match.url_name != 'report' %}active{% endif %}" href="{% url 'provincecod:batch_list' %}">
@@ -1070,7 +1076,7 @@
                 <path d="M7 12h10M12 8v8"></path>
               </svg>
             </span>
-            <span class="menu-label">Province COD</span>
+            <span class="menu-label">{% ds_text "Province COD" %}</span>
           </a>
 
           <a class="menu-item {% if request.path|slice:':13' == '/returnshop/' %}active{% endif %}" href="{% url 'returnshop_list' %}">
@@ -1080,7 +1086,7 @@
                 <path d="M5 7c2-3 5-4 8-4 5 0 8 4 8 9s-3 9-8 9c-4 0-7-2-8-5"></path>
               </svg>
             </span>
-            <span class="menu-label">Return To Shop</span>
+            <span class="menu-label">{% ds_text "Return To Shop" %}</span>
           </a>
 
           <a class="menu-item {% if request.resolver_match and request.resolver_match.url_name == 'deliverpp_list' or request.resolver_match and request.resolver_match.url_name == 'deliverpp_new' or request.resolver_match and request.resolver_match.url_name == 'deliverpp_detail' or request.resolver_match and request.resolver_match.url_name == 'deliverpp_print' %}active{% endif %}" href="{% url 'deliverpp_list' %}">
@@ -1092,18 +1098,18 @@
                 <circle cx="18" cy="18" r="2"></circle>
               </svg>
             </span>
-            <span class="menu-label">Deliver in PP</span>
+            <span class="menu-label">{% ds_text "Deliver in PP" %}</span>
           </a>
 
           {% if request.user.is_superuser or perms.shipdispatch.change_assignment %}
           <a class="menu-item" href="/shipper-app/control/">
-            <span class="menu-icon-wrap">&#9745;</span><span class="menu-label">Shipper Assignment</span>
+            <span class="menu-icon-wrap">&#9745;</span><span class="menu-label">{% ds_text "Shipper Assignment" %}</span>
           </a>
-          <a class="menu-item" href="/shipper-app/control/remarks/"><span class="menu-icon-wrap">&#128172;</span><span class="menu-label">Shipper Support <b id="ds-support-count" style="color:#b45309"></b></span></a>
+          <a class="menu-item" href="/shipper-app/control/remarks/"><span class="menu-icon-wrap">&#128172;</span><span class="menu-label">{% ds_text "Shipper Support" %} <b id="ds-support-count" style="color:#b45309"></b></span></a>
           <script>(function(){let last=null;async function ping(){try{const r=await fetch('/shipper-app/support/counts/',{cache:'no-store'});if(!r.ok)return;const d=await r.json();const el=document.getElementById('ds-support-count');if(el)el.textContent=d.open?'('+d.open+')':'';if(last!==null&&d.open>last)document.title='('+d.open+') Shipper Support';last=d.open;}catch(e){}}ping();setInterval(ping,5000)})();</script>
           {% endif %}
 
-          <a class="menu-item {% if request.resolver_match and request.resolver_match.url_name == 'clearpp_list' or request.resolver_match and request.resolver_match.url_name == 'clearpp_settings' or request.resolver_match and request.resolver_match.url_name == 'clearpp_detail' or request.resolver_match and request.resolver_match.url_name == 'clearpp_toggle_tick' or request.resolver_match and request.resolver_match.url_name == 'clearpp_set_tick_many' or request.resolver_match and request.resolver_match.url_name == 'clearpp_clear_delivery' or request.resolver_match and request.resolver_match.url_name == 'clearpp_undo_clear' or request.resolver_match and request.resolver_match.url_name == 'clearpp_cancel' %}active{% endif %}" href="{% url 'clearpp_list' %}" title="Update delivery status and collect COD from Phnom Penh shippers">
+          <a class="menu-item {% if request.resolver_match and request.resolver_match.url_name == 'clearpp_list' or request.resolver_match and request.resolver_match.url_name == 'clearpp_settings' or request.resolver_match and request.resolver_match.url_name == 'clearpp_detail' or request.resolver_match and request.resolver_match.url_name == 'clearpp_toggle_tick' or request.resolver_match and request.resolver_match.url_name == 'clearpp_set_tick_many' or request.resolver_match and request.resolver_match.url_name == 'clearpp_clear_delivery' or request.resolver_match and request.resolver_match.url_name == 'clearpp_undo_clear' or request.resolver_match and request.resolver_match.url_name == 'clearpp_cancel' %}active{% endif %}" href="{% url 'clearpp_list' %}" title="{% ds_text "Update delivery status and collect COD from Phnom Penh shippers" %}">
             <span class="menu-icon-wrap">
               <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true">
                 <!-- Delivery order / status sheet -->
@@ -1117,10 +1123,10 @@
                 <path d="M19.3 14.6c-.4-.5-2.1-.5-2.1.5 0 1 2.1.8 2.1 1.9 0 1-1.8 1.1-2.5.4"></path>
               </svg>
             </span>
-            <span class="menu-label">Clear Delivery PP</span>
+            <span class="menu-label">{% ds_text "Clear Delivery PP" %}</span>
           </a>
 
-          <a class="menu-item {% if request.resolver_match and request.resolver_match.namespace == 'pickupbooking' %}active{% endif %}" href="{% url 'pickupbooking:home' %}" title="Customer pickup and Grab / external rider completion">
+          <a class="menu-item {% if request.resolver_match and request.resolver_match.namespace == 'pickupbooking' %}active{% endif %}" href="{% url 'pickupbooking:home' %}" title="{% ds_text "Customer pickup and Grab / external rider completion" %}">
             <span class="menu-icon-wrap">
               <svg class="menu-icon" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M4 7h16v11H4z"></path>
@@ -1129,13 +1135,13 @@
                 <path d="m13 10 2 2-2 2"></path>
               </svg>
             </span>
-            <span class="menu-label">Pickup / Booking</span>
+            <span class="menu-label">{% ds_text "Pickup / Booking" %}</span>
           </a>
         </div>
 
         <div class="menu-sep"></div>
 
-        <div class="menu-title {% if request.path|slice:':11' == '/inventory/' %}open{% endif %}" data-target="group-inventory">Inventory</div>
+        <div class="menu-title {% if request.path|slice:':11' == '/inventory/' %}open{% endif %}" data-target="group-inventory">{% ds_text "Inventory" %}</div>
         <div class="menu-group {% if request.path|slice:':11' != '/inventory/' %}hidden-sec{% endif %}" id="group-inventory">
           <a class="menu-item {% if request.path == '/inventory/' %}active{% endif %}" href="{% url 'inventory:list' %}">
             <span class="menu-icon-wrap">
@@ -1145,12 +1151,12 @@
                 <path d="M12 12v9"></path>
               </svg>
             </span>
-            <span class="menu-label">Inventory</span>
+            <span class="menu-label">{% ds_text "Inventory" %}</span>
           </a>
 
           <a class="menu-item {% if request.resolver_match.url_name == 'daily_summary' or request.resolver_match.url_name == 'daily_detail' %}active{% endif %}" href="{% url 'inventory:daily_summary' %}">
             <span class="menu-icon-wrap"><svg class="menu-icon" viewBox="0 0 24 24"><path d="M4 3h16v18H4z M8 8h8 M8 12h8 M8 16h5"></path></svg></span>
-            <span class="menu-label">Daily Shop Report</span>
+            <span class="menu-label">{% ds_text "Daily Shop Report" %}</span>
           </a>
 
 
@@ -1163,7 +1169,7 @@
                 <path d="M12 11v6M9 14h6"></path>
               </svg>
             </span>
-            <span class="menu-label">Stock In</span>
+            <span class="menu-label">{% ds_text "Stock In" %}</span>
           </a>
 
           <a class="menu-item {% if request.path == '/inventory/stock-in/list/' or '/inventory/stock-in/receipt/' in request.path %}active{% endif %}" href="{% url 'inventory:stock_in_list' %}">
@@ -1175,7 +1181,7 @@
                 <path d="M8 17h5"></path>
               </svg>
             </span>
-            <span class="menu-label">Stock In List</span>
+            <span class="menu-label">{% ds_text "Stock In List" %}</span>
           </a>
 
           <a class="menu-item {% if request.path == '/inventory/adjust/' %}active{% endif %}" href="{% url 'inventory:adjust' %}">
@@ -1186,7 +1192,7 @@
                 <circle cx="8" cy="17" r="2"></circle>
               </svg>
             </span>
-            <span class="menu-label">Adjust Stock</span>
+            <span class="menu-label">{% ds_text "Adjust Stock" %}</span>
           </a>
 
           <a class="menu-item {% if request.path == '/inventory/confirm/' %}active{% endif %}" href="{% url 'inventory:confirm' %}">
@@ -1196,7 +1202,7 @@
                 <path d="m8 12 3 3 5-6"></path>
               </svg>
             </span>
-            <span class="menu-label">Confirm Stock</span>
+            <span class="menu-label">{% ds_text "Confirm Stock" %}</span>
           </a>
 
           <a class="menu-item {% if request.path == '/inventory/history/' %}active{% endif %}" href="{% url 'inventory:history' %}">
@@ -1207,13 +1213,13 @@
                 <path d="M12 7v5l3 2"></path>
               </svg>
             </span>
-            <span class="menu-label">Stock History</span>
+            <span class="menu-label">{% ds_text "Stock History" %}</span>
           </a>
         </div>
 
         <div class="menu-sep"></div>
 
-        <div class="menu-title" data-target="group-reports">Reports</div>
+        <div class="menu-title" data-target="group-reports">{% ds_text "Reports" %}</div>
         <div class="menu-group hidden-sec" id="group-reports">
           <a class="menu-item {% if request.resolver_match and request.resolver_match.url_name == 'delivery_report' or request.resolver_match and request.resolver_match.url_name == 'delivery_report_png' or request.resolver_match and request.resolver_match.url_name == 'delivery_report_pdf' or request.resolver_match and request.resolver_match.url_name == 'delivery_report_upload' %}active{% endif %}" href="{% url 'delivery_report' %}">
             <span class="menu-icon-wrap">
@@ -1221,7 +1227,7 @@
                 <path d="M4 20V10M10 20V4M16 20v-7M22 20V7M2 20h21"></path>
               </svg>
             </span>
-            <span class="menu-label">Delivery Report</span>
+            <span class="menu-label">{% ds_text "Delivery Report" %}</span>
           </a>
 
           <a class="menu-item {% if request.resolver_match and request.resolver_match.namespace == 'provincecod' and request.resolver_match.url_name == 'report' %}active{% endif %}" href="{% url 'provincecod:report' %}">
@@ -1231,7 +1237,7 @@
                 <path d="M7 12h10M12 8v8"></path>
               </svg>
             </span>
-            <span class="menu-label">Province COD Orders</span>
+            <span class="menu-label">{% ds_text "Province COD Orders" %}</span>
           </a>
 
           <a class="menu-item {% if request.resolver_match and request.resolver_match.url_name == 'shipper_cod_report' or request.resolver_match and request.resolver_match.url_name == 'shipper_cod_report_pdf' %}active{% endif %}" href="{% url 'shipper_cod_report' %}">
@@ -1242,7 +1248,7 @@
                 <path d="M6 10h5M6 13h3"></path>
               </svg>
             </span>
-            <span class="menu-label">Shipper COD</span>
+            <span class="menu-label">{% ds_text "Shipper COD" %}</span>
           </a>
 
           <a class="menu-item {% if request.resolver_match and request.resolver_match.url_name == 'shipper_commission_report' or request.resolver_match and request.resolver_match.url_name == 'shipper_commission_report_pdf' %}active{% endif %}" href="{% url 'shipper_commission_report' %}">
@@ -1253,7 +1259,7 @@
                 <path d="m10 8-2 4 2 4M14 8l2 4-2 4"></path>
               </svg>
             </span>
-            <span class="menu-label">Shipper Commission</span>
+            <span class="menu-label">{% ds_text "Shipper Commission" %}</span>
           </a>
 
           <a class="menu-item {% if request.resolver_match and request.resolver_match.url_name == 'profit_dashboard' %}active{% endif %}" href="{% url 'profit_dashboard' %}">
@@ -1263,7 +1269,7 @@
                 <path d="m4 9 6-4 6 7 6-6"></path>
               </svg>
             </span>
-            <span class="menu-label">Profit Dashboard</span>
+            <span class="menu-label">{% ds_text "Profit Dashboard" %}</span>
           </a>
 
           <a class="menu-item {% if request.resolver_match and request.resolver_match.url_name == 'business_growth_tracker' %}active{% endif %}" href="{% url 'business_growth_tracker' %}">
@@ -1273,13 +1279,13 @@
                 <path d="M15 6h6v6"></path>
               </svg>
             </span>
-            <span class="menu-label">Business Growth Tracker</span>
+            <span class="menu-label">{% ds_text "Business Growth Tracker" %}</span>
           </a>
         </div>
 
         <div class="menu-sep"></div>
 
-        <div class="menu-title {% if request.path|slice:':10' == '/invoices/' or request.path|slice:':24' == '/orders/receive-invoice/' %}open{% endif %}" data-target="group-finance">Finance</div>
+        <div class="menu-title {% if request.path|slice:':10' == '/invoices/' or request.path|slice:':24' == '/orders/receive-invoice/' %}open{% endif %}" data-target="group-finance">{% ds_text "Finance" %}</div>
         <div class="menu-group {% if request.path|slice:':10' != '/invoices/' and request.path|slice:':24' != '/orders/receive-invoice/' %}hidden-sec{% endif %}" id="group-finance">
           <a class="menu-item {% if request.resolver_match and request.resolver_match.url_name == 'finance_home' %}active{% endif %}" href="{% url 'finance_home' %}">
             <span class="menu-icon-wrap">
@@ -1288,7 +1294,7 @@
                 <path d="m12 3 9 4H3z"></path>
               </svg>
             </span>
-            <span class="menu-label">Finance Home</span>
+            <span class="menu-label">{% ds_text "Finance Home" %}</span>
           </a>
 
           <!-- Existing Goods Received Invoice: unchanged order records -->
@@ -1299,7 +1305,7 @@
                 <path d="M8 8h8M8 12h8M8 16h4"></path>
               </svg>
             </span>
-            <span class="menu-label">Goods Received Invoice</span>
+            <span class="menu-label">{% ds_text "Goods Received Invoice" %}</span>
           </a>
 
           <!-- Separate Issue Tax Invoice system -->
@@ -1310,7 +1316,7 @@
                 <path d="M8 9h8M8 13h8M8 17h5"></path>
               </svg>
             </span>
-            <span class="menu-label">Issue Tax Invoice</span>
+            <span class="menu-label">{% ds_text "Issue Tax Invoice" %}</span>
           </a>
 
           <a class="menu-item {% if request.resolver_match and request.resolver_match.namespace == 'invoices' and request.resolver_match.url_name == 'create' %}active{% endif %}" href="/invoices/new/">
@@ -1320,7 +1326,7 @@
                 <path d="M12 8v8M8 12h8"></path>
               </svg>
             </span>
-            <span class="menu-label">Create Tax Invoice</span>
+            <span class="menu-label">{% ds_text "Create Tax Invoice" %}</span>
           </a>
 
           <a class="menu-item {% if request.resolver_match and request.resolver_match.url_name == 'staff_salary_list' %}active{% endif %}" href="{% url 'staff_salary_list' %}">
@@ -1330,7 +1336,7 @@
                 <path d="M7 10h4M7 14h2M16 9v6M14 11h4M14 13h4"></path>
               </svg>
             </span>
-            <span class="menu-label">Staff Salary</span>
+            <span class="menu-label">{% ds_text "Staff Salary" %}</span>
           </a>
 
           <a class="menu-item {% if request.resolver_match and request.resolver_match.url_name == 'monthly_expense_list' %}active{% endif %}" href="{% url 'monthly_expense_list' %}">
@@ -1339,7 +1345,7 @@
                 <path d="m13 2-8 12h7l-1 8 8-12h-7z"></path>
               </svg>
             </span>
-            <span class="menu-label">Monthly Electricity</span>
+            <span class="menu-label">{% ds_text "Monthly Electricity" %}</span>
           </a>
 
           <a class="menu-item {% if request.resolver_match and request.resolver_match.url_name == 'province_expense_list' %}active{% endif %}" href="{% url 'province_expense_list' %}">
@@ -1349,7 +1355,7 @@
                 <path d="M8 9h8M8 13h5M8 17h3"></path>
               </svg>
             </span>
-            <span class="menu-label">Province Expense</span>
+            <span class="menu-label">{% ds_text "Province Expense" %}</span>
           </a>
         </div>
       </nav>
@@ -1361,7 +1367,7 @@
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M10 4H4v16h6M14 8l4 4-4 4M8 12h10"></path>
             </svg>
-            <span class="logout-label">Logout</span>
+            <span class="logout-label">{% ds_text "Logout" %}</span>
           </button>
         </form>
       </div>
@@ -1370,30 +1376,31 @@
     <main class="main">
       <header class="topbar">
         <div class="topbar-left">
-          <button class="toggle-btn" id="toggleBtn" type="button" aria-label="Toggle navigation">
+          <button class="toggle-btn" id="toggleBtn" type="button" aria-label="{% ds_text "Toggle navigation" %}">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M4 7h16M4 12h16M4 17h16"></path>
             </svg>
           </button>
 
           <div class="page-head">
-            <div class="page-title">{% block page_title %}Dashboard{% endblock %}</div>
-            <div class="page-subtitle">{% block page_subtitle %}Welcome{% endblock %}</div>
+            <div class="page-title">{% block page_title %}{% ds_text "Dashboard" %}{% endblock %}</div>
+            <div class="page-subtitle">{% block page_subtitle %}{% ds_text "Welcome" %}{% endblock %}</div>
           </div>
         </div>
 
         <div class="topbar-right">
-          <input class="topbar-search" type="text" placeholder="Search tracking / phone...">
+{% include "includes/ds_language_switch.html" %}
+          <input class="topbar-search" type="text" placeholder="{% ds_text "Search tracking / phone..." %}">
 
           {% if request.system_lock and request.system_lock.active %}
-            <div class="system-lock-pill" title="{{ request.system_lock.reason|default:'System editing is paused' }}">SYSTEM LOCKED</div>
+            <div class="system-lock-pill" title="{{ request.system_lock.reason|default:'System editing is paused' }}">{% ds_text "SYSTEM LOCKED" %}</div>
           {% endif %}
 
           <div class="user-mini">
             <div class="user-badge">DS</div>
             <div class="user-meta">
               <div class="user-name">{{ request.user.username|default:"admin" }}</div>
-              <div class="user-role">Online</div>
+              <div class="user-role">{% ds_text "Online" %}</div>
             </div>
           </div>
         </div>
@@ -1403,18 +1410,18 @@
         {% if request.system_lock and request.system_lock.active %}
           <div class="system-lock-banner">
             <div>
-              <strong>SYSTEM LOCKED — data editing is paused.</strong>
+              <strong>{% ds_text "SYSTEM LOCKED — data editing is paused." %}</strong>
               <div class="system-lock-meta">
-                Locked by: <b>{{ request.system_lock.locked_by.username|default:"Unknown" }}</b>
-                {% if request.system_lock.locked_at %} · Since: {{ request.system_lock.locked_at|date:"d M Y H:i" }}{% endif %}<br>
-                Reason: <b>{{ request.system_lock.reason|default:"No reason provided" }}</b><br>
-                Search and view are still available. Create, edit, delete, reason/note changes, bulk actions and other data changes are blocked.
+                {% ds_text "Locked by:" %} <b>{{ request.system_lock.locked_by.username|default:"Unknown" }}</b>
+                {% if request.system_lock.locked_at %} {% ds_text "· Since:" %} {{ request.system_lock.locked_at|date:"d M Y H:i" }}{% endif %}<br>
+                {% ds_text "Reason:" %} <b>{{ request.system_lock.reason|default:"No reason provided" }}</b><br>
+                {% ds_text "Search and view are still available. Create, edit, delete, reason/note changes, bulk actions and other data changes are blocked." %}
               </div>
             </div>
             {% if request.can_unlock_system %}
               <form method="post" action="{% url 'system_unlock' %}">
                 {% csrf_token %}
-                <button class="system-lock-unlock" type="submit" onclick="return confirm('Unlock the DS Express system now?');">Unlock System</button>
+                <button class="system-lock-unlock" type="submit" onclick="return confirm('Unlock the DS Express system now?');">{% ds_text "Unlock System" %}</button>
               </form>
             {% endif %}
           </div>
@@ -1424,7 +1431,7 @@
           <div style="margin-bottom:14px;">
             {% for message in messages %}
               <div class="msg msg-{{ message.tags|default:'info' }}">
-                {{ message }}
+                {% ds_text message %}
               </div>
             {% endfor %}
           </div>
@@ -1439,12 +1446,12 @@
     <div class="modal-backdrop" id="confirmBackdrop"></div>
 
     <div class="modal-card">
-      <div class="modal-title" id="confirmTitle">Confirm</div>
-      <div class="modal-text" id="confirmText">Are you sure?</div>
+      <div class="modal-title" id="confirmTitle">{% ds_text "Confirm" %}</div>
+      <div class="modal-text" id="confirmText">{% ds_text "Are you sure?" %}</div>
 
       <div class="modal-actions">
-        <button type="button" class="btnx-ghost" id="confirmNoBtn">No</button>
-        <button type="button" class="btnx" id="confirmYesBtn">Yes, continue</button>
+        <button type="button" class="btnx-ghost" id="confirmNoBtn">{% ds_text "No" %}</button>
+        <button type="button" class="btnx" id="confirmYesBtn">{% ds_text "Yes, continue" %}</button>
       </div>
     </div>
   </div>
@@ -1518,8 +1525,8 @@
 
       function openModal(title, text, form) {
         pendingForm = form;
-        titleEl.textContent = title || "Confirm";
-        textEl.textContent = text || "Are you sure?";
+        titleEl.textContent = title || window.dsUI("Confirm");
+        textEl.textContent = text || window.dsUI("Are you sure?");
         modal.classList.add("show");
       }
 
@@ -1645,5 +1652,6 @@
   {% block extra_js %}{% endblock %}
 
   {% include "includes/global_page_loader.html" %}
+{% if request.user.is_authenticated and request.user.is_staff %}{% include "includes/quick_operations.html" %}{% endif %}
 </body>
 </html>

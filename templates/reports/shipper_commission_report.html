@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% load ds_language %}
 
-{% block title %}Shipper Commission Report{% endblock %}
-{% block page_title %}Shipper Commission Report{% endblock %}
-{% block page_subtitle %}Daily Shipper Commission{% endblock %}
+{% block title %}{% ds_text "Shipper Commission Report" %}{% endblock %}
+{% block page_title %}{% ds_text "Shipper Commission Report" %}{% endblock %}
+{% block page_subtitle %}{% ds_text "Daily Shipper Commission" %}{% endblock %}
 
 {% block content %}
 <div class="card" style="padding:18px;border-radius:16px;">
@@ -11,44 +12,44 @@
     <input type="hidden" name="search" value="1">
 
     <div style="min-width:180px;">
-      <div class="label">Date From</div>
+      <div class="label">{% ds_text "Date From" %}</div>
       <input class="input" type="date" name="date_from" value="{{ date_from }}">
     </div>
 
     <div style="min-width:180px;">
-      <div class="label">Date To</div>
+      <div class="label">{% ds_text "Date To" %}</div>
       <input class="input" type="date" name="date_to" value="{{ date_to }}">
     </div>
 
-    <button class="btn" type="submit" name="action" value="show" style="height:40px;">Show</button>
+    <button class="btn" type="submit" name="action" value="show" style="height:40px;">{% ds_text "Show" %}</button>
 
     {% if searched %}
-      <button class="btn btn-green" type="submit" name="action" value="excel" style="height:40px;">Download Excel</button>
+      <button class="btn btn-green" type="submit" name="action" value="excel" style="height:40px;">{% ds_text "Download Excel" %}</button>
 
       <a
         class="btn btn-red"
         style="height:40px;display:inline-flex;align-items:center;text-decoration:none;"
         href="{% url 'shipper_commission_report_pdf' %}?search=1&date_from={{ date_from }}&date_to={{ date_to }}"
       >
-        Download PDF
+        {% ds_text "Download PDF" %}
       </a>
     {% endif %}
   </form>
 
   {% if searched %}
     <div style="margin-top:20px;text-align:center;">
-      <div style="font-size:30px;font-weight:900;line-height:1.2;">Delivery Commission Report</div>
+      <div style="font-size:30px;font-weight:900;line-height:1.2;">{% ds_text "Delivery Commission Report" %}</div>
       <div style="font-size:14px;opacity:.8;">
-        From {{ date_from|default:"-" }} To {{ date_to|default:"-" }}
+        {% ds_text "From" %} {{ date_from|default:"-" }} {% ds_text "To" %} {{ date_to|default:"-" }}
       </div>
       <div style="font-size:13px;opacity:.75;margin-top:4px;">
         Morning = 12:00 AM - 11:59 AM | Afternoon = 12:00 PM - 11:59 PM
       </div>
       <div style="font-size:13px;opacity:.75;margin-top:2px;">
-        Rule: from 11th total done × 1500៛
+        {% ds_text "Rule: from 11th total done × 1500៛" %}
       </div>
       <div style="font-size:13px;opacity:.75;margin-top:2px;">
-        Total Done = Done PP PC + Done Return Batch
+        {% ds_text "Total Done = Done PP PC + Done Return Batch" %}
       </div>
     </div>
 
@@ -73,15 +74,15 @@
           <thead>
             <tr>
               <th style="text-align:center;">#</th>
-              <th style="text-align:center;">Date</th>
-              <th style="text-align:right;">Morning Assign</th>
-              <th style="text-align:right;">Afternoon Assign</th>
-              <th style="text-align:right;">Done Morning</th>
-              <th style="text-align:right;">Done Afternoon</th>
-              <th style="text-align:right;">Done PP PC</th>
-              <th style="text-align:right;">Done Return Batch</th>
-              <th style="text-align:right;">Total Done</th>
-              <th style="text-align:right;">Commission (៛)</th>
+              <th style="text-align:center;">{% ds_text "Date" %}</th>
+              <th style="text-align:right;">{% ds_text "Morning Assign" %}</th>
+              <th style="text-align:right;">{% ds_text "Afternoon Assign" %}</th>
+              <th style="text-align:right;">{% ds_text "Done Morning" %}</th>
+              <th style="text-align:right;">{% ds_text "Done Afternoon" %}</th>
+              <th style="text-align:right;">{% ds_text "Done PP PC" %}</th>
+              <th style="text-align:right;">{% ds_text "Done Return Batch" %}</th>
+              <th style="text-align:right;">{% ds_text "Total Done" %}</th>
+              <th style="text-align:right;">{% ds_text "Commission (៛)" %}</th>
             </tr>
           </thead>
 
@@ -108,13 +109,13 @@
               </tr>
             {% empty %}
               <tr>
-                <td colspan="10" style="text-align:center;opacity:.7;">No data.</td>
+                <td colspan="10" style="text-align:center;opacity:.7;">{% ds_text "No data." %}</td>
               </tr>
             {% endfor %}
 
             <tr class="total-row">
               <td style="text-align:center;">-</td>
-              <td><b>Total</b></td>
+              <td><b>{% ds_text "Total" %}</b></td>
               <td class="num"><b>{{ grp.shipper_total.morning_assign }}</b></td>
               <td class="num"><b>{{ grp.shipper_total.afternoon_assign }}</b></td>
               <td class="num"><b>{{ grp.shipper_total.done_morning }}</b></td>
@@ -128,10 +129,10 @@
         </table>
       </div>
     {% empty %}
-      <div style="margin-top:20px;text-align:center;opacity:.7;">No data.</div>
+      <div style="margin-top:20px;text-align:center;opacity:.7;">{% ds_text "No data." %}</div>
     {% endfor %}
 
-    <div class="shipper-title">Grand Total</div>
+    <div class="shipper-title">{% ds_text "Grand Total" %}</div>
 
     <div style="overflow:auto;">
       <table class="ds-table commission-table">
@@ -149,21 +150,21 @@
 
         <thead>
           <tr>
-            <th style="text-align:left;">Summary</th>
-            <th style="text-align:right;">Morning Assign</th>
-            <th style="text-align:right;">Afternoon Assign</th>
-            <th style="text-align:right;">Done Morning</th>
-            <th style="text-align:right;">Done Afternoon</th>
-            <th style="text-align:right;">Done PP PC</th>
-            <th style="text-align:right;">Done Return Batch</th>
-            <th style="text-align:right;">Total Done</th>
-            <th style="text-align:right;">Commission (៛)</th>
+            <th style="text-align:left;">{% ds_text "Summary" %}</th>
+            <th style="text-align:right;">{% ds_text "Morning Assign" %}</th>
+            <th style="text-align:right;">{% ds_text "Afternoon Assign" %}</th>
+            <th style="text-align:right;">{% ds_text "Done Morning" %}</th>
+            <th style="text-align:right;">{% ds_text "Done Afternoon" %}</th>
+            <th style="text-align:right;">{% ds_text "Done PP PC" %}</th>
+            <th style="text-align:right;">{% ds_text "Done Return Batch" %}</th>
+            <th style="text-align:right;">{% ds_text "Total Done" %}</th>
+            <th style="text-align:right;">{% ds_text "Commission (៛)" %}</th>
           </tr>
         </thead>
 
         <tbody>
           <tr class="total-row">
-            <td><b>Grand Total</b></td>
+            <td><b>{% ds_text "Grand Total" %}</b></td>
             <td class="num"><b>{{ report.grand_total.morning_assign }}</b></td>
             <td class="num"><b>{{ report.grand_total.afternoon_assign }}</b></td>
             <td class="num"><b>{{ report.grand_total.done_morning }}</b></td>

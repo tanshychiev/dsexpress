@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load ds_language %}
 {% block title %}{{ heading }} · DS Express{% endblock %}
 {% block page_title %}{{ heading }}{% endblock %}
 {% block page_subtitle %}Issue Tax Invoice · Separate from Goods Received Invoice{% endblock %}
@@ -8,26 +9,26 @@
 </style>
 {% endblock %}
 {% block content %}
-<div class="tx-wrap"><div class="tx-hero"><div><h1>{{ heading }}</h1><p>Modern DS Express billing · Customer records · Unique invoice numbers</p></div><a class="tx-back" href="{% url 'invoices:list' %}">← All Invoices</a></div>
+<div class="tx-wrap"><div class="tx-hero"><div><h1>{{ heading }}</h1><p>Modern DS Express billing · Customer records · Unique invoice numbers</p></div><a class="tx-back" href="{% url 'invoices:list' %}">{% ds_text "← All Invoices" %}</a></div>
 <form method="post" id="tax-form">{% csrf_token %}{{ form.non_field_errors }}
-<div class="tx-card"><h2 class="tx-title">Invoice Details</h2><div class="tx-grid">
-<div class="tx-field"><label for="{{ form.invoice_number.id_for_label }}">Invoice Number</label>{{ form.invoice_number }}<div class="tx-tip">Optional. Leave empty for auto number; duplicates are blocked.</div><div class="tx-error">{{ form.invoice_number.errors }}</div></div>
-<div class="tx-field"><label for="{{ form.date.id_for_label }}">Invoice Date</label>{{ form.date }}<div class="tx-error">{{ form.date.errors }}</div></div>
-<div class="tx-field"><label for="{{ form.due_date.id_for_label }}">Due Date (optional)</label>{{ form.due_date }}{{ form.due_date.errors }}</div>
-<div class="tx-field"><label for="{{ form.saved_customer.id_for_label }}">Saved Customer</label>{{ form.saved_customer }}<div class="tx-tip">Select a customer to fill contact details.</div></div>
-<div class="tx-field"><label for="{{ form.customer_name.id_for_label }}">Customer Name *</label>{{ form.customer_name }}<div class="tx-error">{{ form.customer_name.errors }}</div></div>
-<div class="tx-field"><label for="{{ form.customer_phone.id_for_label }}">Customer Phone</label>{{ form.customer_phone }}</div>
-<div class="tx-field"><label for="{{ form.customer_vattin.id_for_label }}">Customer VAT TIN (optional)</label>{{ form.customer_vattin }}</div>
-<div class="tx-field"><label for="{{ form.currency.id_for_label }}">Currency</label>{{ form.currency }}</div>
-<div class="tx-field"><label for="{{ form.vat_mode.id_for_label }}">VAT 10% Mode</label>{{ form.vat_mode }}<div class="tx-tip">Included = tax inside entered amounts; Excluded = add 10%.</div></div>
-<div class="tx-field tx-wide"><label for="{{ form.customer_address.id_for_label }}">Customer Address</label>{{ form.customer_address }}</div>
-<div class="tx-field"><label for="{{ form.notes.id_for_label }}">Notes</label>{{ form.notes }}</div>
+<div class="tx-card"><h2 class="tx-title">{% ds_text "Invoice Details" %}</h2><div class="tx-grid">
+<div class="tx-field"><label for="{{ form.invoice_number.id_for_label }}">{% ds_text "Invoice Number" %}</label>{% ds_widget form.invoice_number %}<div class="tx-tip">{% ds_text "Optional. Leave empty for auto number; duplicates are blocked." %}</div><div class="tx-error">{{ form.invoice_number.errors }}</div></div>
+<div class="tx-field"><label for="{{ form.date.id_for_label }}">{% ds_text "Invoice Date" %}</label>{% ds_widget form.date %}<div class="tx-error">{{ form.date.errors }}</div></div>
+<div class="tx-field"><label for="{{ form.due_date.id_for_label }}">{% ds_text "Due Date (optional)" %}</label>{{ form.due_date }}{{ form.due_date.errors }}</div>
+<div class="tx-field"><label for="{{ form.saved_customer.id_for_label }}">{% ds_text "Saved Customer" %}</label>{% ds_widget form.saved_customer %}<div class="tx-tip">{% ds_text "Select a customer to fill contact details." %}</div></div>
+<div class="tx-field"><label for="{{ form.customer_name.id_for_label }}">{% ds_text "Customer Name *" %}</label>{% ds_widget form.customer_name %}<div class="tx-error">{{ form.customer_name.errors }}</div></div>
+<div class="tx-field"><label for="{{ form.customer_phone.id_for_label }}">{% ds_text "Customer Phone" %}</label>{% ds_widget form.customer_phone %}</div>
+<div class="tx-field"><label for="{{ form.customer_vattin.id_for_label }}">{% ds_text "Customer VAT TIN (optional)" %}</label>{% ds_widget form.customer_vattin %}</div>
+<div class="tx-field"><label for="{{ form.currency.id_for_label }}">{% ds_text "Currency" %}</label>{% ds_widget form.currency %}</div>
+<div class="tx-field"><label for="{{ form.vat_mode.id_for_label }}">{% ds_text "VAT 10% Mode" %}</label>{% ds_widget form.vat_mode %}<div class="tx-tip">{% ds_text "Included = tax inside entered amounts; Excluded = add 10%." %}</div></div>
+<div class="tx-field tx-wide"><label for="{{ form.customer_address.id_for_label }}">{% ds_text "Customer Address" %}</label>{% ds_widget form.customer_address %}</div>
+<div class="tx-field"><label for="{{ form.notes.id_for_label }}">{% ds_text "Notes" %}</label>{% ds_widget form.notes %}</div>
 </div></div>
-<div class="tx-card"><h2 class="tx-title">Invoice Items</h2><p style="font-size:12px;color:#6b7c70;margin-top:-8px">Enter the total amount for each row (not a price per item).</p>{{ items.management_form }}<div class="tx-error">{{ items.non_form_errors }}</div>
-<div class="tx-table-scroll"><table class="tx-table"><thead><tr><th>Description</th><th>QTY</th><th>Total Amount</th><th>Remove</th></tr></thead><tbody id="tx-rows">{% for f in items %}<tr class="tx-line">{% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}<td>{{ f.description }}<div class="tx-error">{{ f.description.errors }}</div></td><td class="qty">{{ f.quantity }}<div class="tx-error">{{ f.quantity.errors }}</div></td><td class="amt">{{ f.total_amount }}<div class="tx-error">{{ f.total_amount.errors }}</div></td><td class="tx-remove">{{ f.DELETE }}</td></tr>{% endfor %}</tbody></table></div>
-<div class="tx-actions"><button class="tx-btn subtle" type="button" id="tx-add">+ Add Row</button></div><div class="tx-summary"><div><span>Subtotal (excl. VAT)</span><strong id="tx-subtotal">0.00</strong></div><div><span>VAT 10%</span><strong id="tx-vat">0.00</strong></div><div class="strong"><span>Grand Total</span><strong id="tx-grand">0.00</strong></div><div style="font-size:10px;color:#658070">Amounts in <span id="tx-currency">KHR</span>. Invoice saved with customer details.</div></div>
-<div class="tx-actions"><button type="submit" class="tx-btn">Save Tax Invoice</button><a href="{% url 'invoices:list' %}" style="color:#5e7364;font-size:12px">Cancel</a></div></div></form></div>
-<template id="tx-empty"><tr class="tx-line">{% with f=items.empty_form %}{% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}<td>{{ f.description }}</td><td class="qty">{{ f.quantity }}</td><td class="amt">{{ f.total_amount }}</td><td class="tx-remove">{{ f.DELETE }}</td>{% endwith %}</tr></template>
+<div class="tx-card"><h2 class="tx-title">{% ds_text "Invoice Items" %}</h2><p style="font-size:12px;color:#6b7c70;margin-top:-8px">{% ds_text "Enter the total amount for each row (not a price per item)." %}</p>{{ items.management_form }}<div class="tx-error">{{ items.non_form_errors }}</div>
+<div class="tx-table-scroll"><table class="tx-table"><thead><tr><th>{% ds_text "Description" %}</th><th>{% ds_text "QTY" %}</th><th>{% ds_text "Total Amount" %}</th><th>{% ds_text "Remove" %}</th></tr></thead><tbody id="tx-rows">{% for f in items %}<tr class="tx-line">{% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}<td>{% ds_widget f.description %}<div class="tx-error">{{ f.description.errors }}</div></td><td class="qty">{% ds_widget f.quantity %}<div class="tx-error">{{ f.quantity.errors }}</div></td><td class="amt">{% ds_widget f.total_amount %}<div class="tx-error">{{ f.total_amount.errors }}</div></td><td class="tx-remove">{% ds_widget f.DELETE %}</td></tr>{% endfor %}</tbody></table></div>
+<div class="tx-actions"><button class="tx-btn subtle" type="button" id="tx-add">{% ds_text "+ Add Row" %}</button></div><div class="tx-summary"><div><span>{% ds_text "Subtotal (excl. VAT)" %}</span><strong id="tx-subtotal">0.00</strong></div><div><span>VAT 10%</span><strong id="tx-vat">0.00</strong></div><div class="strong"><span>{% ds_text "Grand Total" %}</span><strong id="tx-grand">0.00</strong></div><div style="font-size:10px;color:#658070">Amounts in <span id="tx-currency">KHR</span>. Invoice saved with customer details.</div></div>
+<div class="tx-actions"><button type="submit" class="tx-btn">{% ds_text "Save Tax Invoice" %}</button><a href="{% url 'invoices:list' %}" style="color:#5e7364;font-size:12px">{% ds_text "Cancel" %}</a></div></div></form></div>
+<template id="tx-empty"><tr class="tx-line">{% with f=items.empty_form %}{% for hidden in f.hidden_fields %}{{ hidden }}{% endfor %}<td>{% ds_widget f.description %}</td><td class="qty">{% ds_widget f.quantity %}</td><td class="amt">{% ds_widget f.total_amount %}</td><td class="tx-remove">{% ds_widget f.DELETE %}</td>{% endwith %}</tr></template>
 <script>
 (function(){
 const customerData={ {% for c in customers %}"{{ c.pk }}":{name:"{{ c.name|escapejs }}",phone:"{{ c.phone|escapejs }}",vattin:"{{ c.vattin|escapejs }}",address:"{{ c.address|escapejs }}"},{% endfor %} };

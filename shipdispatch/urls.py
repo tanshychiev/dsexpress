@@ -12,3 +12,17 @@ urlpatterns += [path('report/',support.report_picker,name='report_picker')]
 
 urlpatterns += [path('support/image/<int:pk>/',support.chat_image,name='support_image')]
 urlpatterns += [path('support/case/<int:pk>/resolve/',support.quick_resolve,name='support_quick_resolve')]
+
+# Mobile rider workflow, with a separate internal assistance / correction entry.
+from . import rider_views
+urlpatterns += [
+    path('inbound/',rider_views.inbound_page,name='inbound'),
+    path('workflow/lookup/',rider_views.lookup,name='workflow_lookup'),
+    path('workflow/submit/',rider_views.submit,name='workflow_submit'),
+    path('workflow/collection-lookup/',rider_views.collection_lookup,name='collection_lookup'),
+    path('control/<int:pk>/rider/',rider_views.staff_page,name='staff_rider'),
+]
+from . import collection_views
+urlpatterns += [path("collection/reorder/", collection_views.reorder, name="collection_reorder")]
+# Replace the previous delivery page without changing its public URL or route name.
+urlpatterns = [path('delivery/',rider_views.delivery_page,name='delivery') if p.name=='delivery' else p for p in urlpatterns]

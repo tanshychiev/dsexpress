@@ -5,12 +5,8 @@ TRANSLATIONS = {'DS EXPRESS · SHIPPER APP': 'DS EXPRESS · កម្មវិ�
 REASONS = {'ភ្ញៀវប្តូរទីតាំង': ('ភ្ញៀវប្តូរទីតាំង', 'Customer changed location'), 'ដូរដាក់អ្នកដឹកផ្សេង': ('ដូរដាក់អ្នកដឹកផ្សេង', 'Transfer to another shipper'), 'ភ្ញៀវ CANCEL': ('ភ្ញៀវបោះបង់', 'Customer cancelled'), 'ផ្សេងៗ (Other)': ('ផ្សេងៗ', 'Other')}
 
 def language(context):
-    request = context.get('request')
-    match = getattr(request, 'resolver_match', None)
-    if match is not None and (match.namespace != 'shipdispatch' or match.url_name not in ('home','delivery','login','support','support_thread','support_order','report_picker')):
-        return 'en'
-    if match and match.url_name in ('support','support_thread','support_order','report_picker') and getattr(request.user,'is_staff',False): return 'en'
-    return 'en' if getattr(request, 'COOKIES', {}).get('ds_shipper_lang') == 'en' else 'km'
+    from accounts.ds_localization import get_language
+    return get_language(context.get('request'))
 
 @register.simple_tag(takes_context=True)
 def shiplang(context):
@@ -21,7 +17,8 @@ def shiptext(context, value):
     value = str(value)
     if value in REASONS:
         return REASONS[value][0 if language(context)=='km' else 1]
-    return TRANSLATIONS.get(value, value) if language(context)=='km' else value
+    from accounts.ds_localization import translate_ui
+    return translate_ui(context.get('request'), value) if language(context)=='km' else value
 
 @register.simple_tag(takes_context=True)
 def shipdict(context):

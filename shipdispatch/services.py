@@ -8,7 +8,7 @@ from masterdata.models import Shipper
 from orders.models import Order, SystemLock
 from deliverpp.models import PPDeliveryBatch, PPDeliveryItem
 from deliverpp.views import _set_order_status_after_pp_assign, _safe_recalc_batch_totals, _order_is_in_any_return_batch
-from .models import Assignment, AssignmentItem, Reservation, ParcelPhoto, ControlScan
+from .models import Assignment, AssignmentItem, Reservation, ParcelPhoto, ControlScan, ReturnRecord
 
 class DispatchError(Exception): pass
 
@@ -38,6 +38,10 @@ def check_order(order, own_reservation=False):
 def valid_photo(order, now):
     return ParcelPhoto.objects.filter(order=order,captured_at__gt=now-timedelta(hours=getattr(settings,'SHIPDISPATCH_PHOTO_HOURS',48))).order_by('-captured_at','-pk').first()
 
+def latest_return_photo(order):
+    record = ReturnRecord.objects.filter(item__order=order, item__removed_at__isnull=True, voided_at__isnull=True).select_related('photo').order_by('-created_at','-pk').first()
+    return record.photo if record else None
+
 def normalize_image(upload):
     if upload.size > 12*1024*1024: raise DispatchError('Photo must be under 12 MB.')
     try:
@@ -49,7 +53,7 @@ def normalize_image(upload):
         raise DispatchError('Invalid image. Please take a JPEG photo.')
 
 @transaction.atomic
-def add_parcel(shipper, user, code, upload=None, *, assisted_reason=None, batch_id=None, new_collection=False):
+def add_parcel(shipper, user, code, upload=None, *, assisted_reason=None, batch_id=None, new_collection=False, reuse_photo_id=None):
     unlocked()
     if assisted_reason is not None:
         assisted_reason=assisted_reason.strip()
@@ -68,6 +72,11 @@ def add_parcel(shipper, user, code, upload=None, *, assisted_reason=None, batch_
     except Order.DoesNotExist: raise DispatchError('Tracking number not found.')
     check_order(order)
     photo=None; reused=False
+    if not upload and reuse_photo_id:
+        photo=latest_return_photo(order)
+        if not photo or str(photo.pk)!=str(reuse_photo_id):
+            raise DispatchError('Return photo changed. Scan again.')
+        reused=True
     if not photo:
         if not upload: return {'photo_required': True}
         jpeg=normalize_image(upload)

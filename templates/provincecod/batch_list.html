@@ -1,26 +1,27 @@
 {% extends "base.html" %}
-{% block title %}Province COD{% endblock %}
-{% block page_title %}Province COD{% endblock %}
-{% block page_subtitle %}Batch List{% endblock %}
+{% load ds_language %}
+{% block title %}{% ds_text "Province COD" %}{% endblock %}
+{% block page_title %}{% ds_text "Province COD" %}{% endblock %}
+{% block page_subtitle %}{% ds_text "Batch List" %}{% endblock %}
 
 {% block content %}
 <div class="page-wrap">
 
   <div class="page-head-row">
     <div>
-      <div class="content-title">Province COD</div>
+      <div class="content-title">{% ds_text "Province COD" %}</div>
       <div class="content-subtitle">
-        Batch List · Send province COD orders and follow collection status
+        {% ds_text "Batch List · Send province COD orders and follow collection status" %}
       </div>
     </div>
 
     <div class="head-actions">
       <a class="btn btn-report-link" href="{% url 'provincecod:report' %}">
-        Province COD Report
+        {% ds_text "Province COD Report" %}
       </a>
 
       <a class="btn btn-blue-action" href="{% url 'provincecod:batch_create' %}">
-        + New Province COD Batch
+        {% ds_text "+ New Province COD Batch" %}
       </a>
     </div>
   </div>
@@ -28,29 +29,29 @@
   <div class="card filter-card">
     <form method="get" class="filter-row">
       <div class="field-box">
-        <label>Date From</label>
+        <label>{% ds_text "Date From" %}</label>
         <input type="date" name="date_from" value="{{ date_from }}" class="input">
       </div>
 
       <div class="field-box">
-        <label>Date To</label>
+        <label>{% ds_text "Date To" %}</label>
         <input type="date" name="date_to" value="{{ date_to }}" class="input">
       </div>
 
       <div class="field-box">
-        <label>Status</label>
+        <label>{% ds_text "Status" %}</label>
         <select name="status" class="input">
-          <option value="">-- All --</option>
-          <option value="PENDING" {% if status == "PENDING" %}selected{% endif %}>Pending</option>
-          <option value="SENT" {% if status == "SENT" %}selected{% endif %}>Sent</option>
-          <option value="CANCELLED" {% if status == "CANCELLED" %}selected{% endif %}>Cancelled</option>
+          <option value="">{% ds_text "-- All --" %}</option>
+          <option value="PENDING" {% if status == "PENDING" %}selected{% endif %}>{% ds_text "Pending" %}</option>
+          <option value="SENT" {% if status == "SENT" %}selected{% endif %}>{% ds_text "Sent" %}</option>
+          <option value="CANCELLED" {% if status == "CANCELLED" %}selected{% endif %}>{% ds_text "Cancelled" %}</option>
         </select>
       </div>
 
       <div class="field-box">
-        <label>Carrier</label>
+        <label>{% ds_text "Carrier" %}</label>
         <select name="shipper" class="input">
-          <option value="">-- All --</option>
+          <option value="">{% ds_text "-- All --" %}</option>
           {% for s in shippers %}
             <option value="{{ s.id }}"
               {% if shipper_id|stringformat:"s" == s.id|stringformat:"s" %}selected{% endif %}>
@@ -61,8 +62,8 @@
       </div>
 
       <div class="field-actions">
-        <button type="submit" class="btn btn-search-black">Search</button>
-        <a href="{% url 'provincecod:batch_list' %}" class="btn btn-reset-link">Reset</a>
+        <button type="submit" class="btn btn-search-black">{% ds_text "Search" %}</button>
+        <a href="{% url 'provincecod:batch_list' %}" class="btn btn-reset-link">{% ds_text "Reset" %}</a>
       </div>
     </form>
   </div>
@@ -73,15 +74,15 @@
         <thead>
           <tr>
             <th>N</th>
-            <th>BATCH</th>
-            <th>DATE</th>
-            <th>CARRIER</th>
-            <th>ASSIGN BY</th>
-            <th>TOTAL SHOP</th>
-            <th>TOTAL PC</th>
-            <th>ORIGINAL COD</th>
-            <th>STATUS</th>
-            <th>ACTION</th>
+            <th>{% ds_text "BATCH" %}</th>
+            <th>{% ds_text "DATE" %}</th>
+            <th>{% ds_text "CARRIER" %}</th>
+            <th>{% ds_text "ASSIGN BY" %}</th>
+            <th>{% ds_text "TOTAL SHOP" %}</th>
+            <th>{% ds_text "TOTAL PC" %}</th>
+            <th>{% ds_text "ORIGINAL COD" %}</th>
+            <th>{% ds_text "STATUS" %}</th>
+            <th>{% ds_text "ACTION" %}</th>
           </tr>
         </thead>
 
@@ -101,30 +102,30 @@
                   {% if r.status == 'SENT' %}status-green
                   {% elif r.status == 'CANCELLED' %}status-red
                   {% else %}status-yellow{% endif %}">
-                  {{ r.status }}
+                  {% ds_text r.status %}
                 </span>
               </td>
 
               <td>
                 <div class="row-actions">
                   <a href="{% url 'provincecod:batch_detail' r.id %}" class="action-link">
-                    Open
+                    {% ds_text "Open" %}
                   </a>
 
                   <a href="{% url 'provincecod:batch_print' r.pk %}" class="action-link" target="_blank" rel="noopener">
-                    Print
+                    {% ds_text "Print" %}
                   </a>
 
                   {% if r.status != "CANCELLED" %}
                     <details class="manage-menu">
-                      <summary>Edit</summary>
+                      <summary>{% ds_text "Edit" %}</summary>
                       <div class="manage-panel">
 
                         <form method="post" action="{% url 'provincecod:batch_detail' r.id %}">
                           {% csrf_token %}
                           <input type="hidden" name="action" value="change_shipper">
 
-                          <label>Carrier</label>
+                          <label>{% ds_text "Carrier" %}</label>
                           <select name="shipper_id" class="manage-input" required>
                             {% for s in shippers %}
                               <option value="{{ s.id }}"
@@ -135,7 +136,7 @@
                           </select>
 
                           <button type="submit" class="manage-btn manage-blue">
-                            Save Carrier
+                            {% ds_text "Save Carrier" %}
                           </button>
                         </form>
 
@@ -146,7 +147,7 @@
                             {% csrf_token %}
                             <input type="hidden" name="action" value="undo_batch">
                             <button type="submit" class="manage-btn manage-orange">
-                              Undo Batch
+                              {% ds_text "Undo Batch" %}
                             </button>
                           </form>
                         {% endif %}
@@ -157,7 +158,7 @@
                           {% csrf_token %}
                           <input type="hidden" name="action" value="delete_batch">
                           <button type="submit" class="manage-btn manage-red">
-                            Delete Batch
+                            {% ds_text "Delete Batch" %}
                           </button>
                         </form>
 
@@ -169,7 +170,7 @@
             </tr>
           {% empty %}
             <tr>
-              <td colspan="10" class="empty-row">No Province COD batch.</td>
+              <td colspan="10" class="empty-row">{% ds_text "No Province COD batch." %}</td>
             </tr>
           {% endfor %}
         </tbody>

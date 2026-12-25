@@ -1,3 +1,4 @@
+from accounts.live_scan import live_scan
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
@@ -291,19 +292,20 @@ def province_list(request):
 # NEW (SCAN / CREATE)
 # ==========================================================
 @login_required
+@live_scan("province")
 def province_new(request):
     codes_key = _scan_key_new_codes()
     text_key = _scan_key_new_text()
 
-    scanned_codes = request.session.get(codes_key, [])
-    scan_value = request.session.get(text_key, "")
+    scanned_codes = request.live_scan_data.get(codes_key, [])
+    scan_value = request.live_scan_data.get(text_key, "")
 
     if request.method == "POST":
         action = request.POST.get("action") or ""
         posted_scan = request.POST.get("scan_codes", "") or ""
 
-        request.session[text_key] = posted_scan
-        request.session.modified = True
+        request.live_scan_data[text_key] = ""
+        
 
         if action == "scan_add":
             codes = _parse_codes(posted_scan)
@@ -311,7 +313,7 @@ def province_new(request):
                 messages.error(request, "Please scan tracking code(s).")
                 return redirect("province_new")
 
-            existing = request.session.get(codes_key, [])
+            existing = request.live_scan_data.get(codes_key, [])
             seen = set(existing)
             added = 0
             for c in codes:
@@ -320,25 +322,26 @@ def province_new(request):
                     seen.add(c)
                     added += 1
 
-            request.session[codes_key] = existing
-            request.session.modified = True
-            messages.success(request, f"Added {added} code(s).")
+            request.live_scan_data[codes_key] = existing
+            
+            if not request.live_scan_ajax:
+                messages.success(request, f"Added {added} code(s).")
             return redirect("province_new")
 
         if action == "scan_clear":
-            request.session[codes_key] = []
-            request.session[text_key] = ""
-            request.session.modified = True
+            request.live_scan_data[codes_key] = []
+            request.live_scan_data[text_key] = ""
+            
             messages.success(request, "Cleared scanned list.")
             return redirect("province_new")
 
         if action == "remove_scan":
             code = (request.POST.get("code") or "").strip()
-            existing = request.session.get(codes_key, [])
+            existing = request.live_scan_data.get(codes_key, [])
             if code and code in existing:
                 existing = [x for x in existing if x != code]
-                request.session[codes_key] = existing
-                request.session.modified = True
+                request.live_scan_data[codes_key] = existing
+                
                 messages.success(request, f"Removed {code}.")
             return redirect("province_new")
 
@@ -354,11 +357,15 @@ def province_new(request):
                 messages.error(request, "Please assign shipper.")
                 return redirect("province_new")
 
+            if not Shipper.objects.filter(pk=int(shipper_id), is_active=True).exists():
+                messages.error(request, "Selected province shipper is invalid.")
+                return redirect("province_new")
+
             if not checked_ids:
                 messages.error(request, "Please tick at least 1 shipment.")
                 return redirect("province_new")
 
-            scanned_codes = request.session.get(codes_key, [])
+            scanned_codes = request.live_scan_data.get(codes_key, [])
             found_orders, _notfound_codes = _get_orders_by_tracking(scanned_codes)
 
             allowed_map = {}
@@ -429,8 +436,8 @@ def province_new(request):
                                 note=f"Completed from province batch #{batch.id}",
                             )
 
-                request.session[codes_key] = []
-                request.session.modified = True
+                request.live_scan_data[codes_key] = [c for c in scanned_codes if c not in {o.tracking_no for o in selected_orders}]
+                
                 messages.success(request, "Province batch created.")
                 return redirect("province_detail", pk=batch.id)
 
@@ -441,8 +448,8 @@ def province_new(request):
                 )
                 return redirect("province_new")
 
-    scanned_codes = request.session.get(codes_key, [])
-    scan_value = request.session.get(text_key, "")
+    scanned_codes = request.live_scan_data.get(codes_key, [])
+    scan_value = request.live_scan_data.get(text_key, "")
     found_orders, notfound_codes = _get_orders_by_tracking(scanned_codes)
 
     allowed_orders, error_orders = [], []
@@ -490,6 +497,7 @@ def province_new(request):
         "rows_error": rows_error,
         "rows_allowed": rows_allowed,
         "notfound": notfound,
+        "not_found_codes": notfound_codes,
         "error_count": error_count,
         "found_count": found_count,
         "total_count": total_count,

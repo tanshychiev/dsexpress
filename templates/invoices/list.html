@@ -1,7 +1,8 @@
 {% extends 'base.html' %}
-{% block title %}Tax Invoice Register · DS Express{% endblock %}
-{% block page_title %}Tax Invoices{% endblock %}
-{% block page_subtitle %}Create, manage and print customer tax invoices{% endblock %}
+{% load ds_language %}
+{% block title %}{% ds_text "Tax Invoice Register · DS Express" %}{% endblock %}
+{% block page_title %}{% ds_text "Tax Invoices" %}{% endblock %}
+{% block page_subtitle %}{% ds_text "Create, manage and print customer tax invoices" %}{% endblock %}
 {% block extra_css %}
 <style>
   .inv-page{max-width:1500px;margin:0 auto;display:grid;gap:20px}
@@ -61,42 +62,42 @@
 <div class="inv-page">
   <section class="inv-hero">
     <div>
-      <div class="inv-eyebrow">DS Express / Finance Management</div>
-      <h1>Tax Invoice Register</h1>
+      <div class="inv-eyebrow">{% ds_text "DS Express / Finance Management" %}</div>
+      <h1>{% ds_text "Tax Invoice Register" %}</h1>
       <p>Manage customer invoices, check their status, and keep your billing records organised in one place.</p>
     </div>
-    <a href="{% url 'invoices:create' %}" class="inv-create"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Create Tax Invoice</a>
+    <a href="{% url 'invoices:create' %}" class="inv-create"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>{% ds_text "Create Tax Invoice" %}</a>
   </section>
-  <section class="inv-stats" aria-label="Invoice overview">
-    <article class="inv-stat"><div class="inv-stat-top"><span class="inv-stat-label">Total Invoices</span><span class="inv-icon"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span></div><div class="inv-stat-num">{{ total_count }}</div><div class="inv-stat-foot">All matching invoices</div></article>
-    <article class="inv-stat"><div class="inv-stat-top"><span class="inv-stat-label">Issued</span><span class="inv-icon blue"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg></span></div><div class="inv-stat-num">{{ issued_count }}</div><div class="inv-stat-foot">Successfully issued</div></article>
-    <article class="inv-stat"><div class="inv-stat-top"><span class="inv-stat-label">Drafts</span><span class="inv-icon amber"><svg viewBox="0 0 24 24"><path d="M4 20h16M5 17l10-10 3 3L8 20H5zM14 8l3-3 3 3-3 3"/></svg></span></div><div class="inv-stat-num">{{ draft_count }}</div><div class="inv-stat-foot">Ready for review</div></article>
-    <article class="inv-stat"><div class="inv-stat-top"><span class="inv-stat-label">Void</span><span class="inv-icon red"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 8l8 8M16 8l-8 8"/></svg></span></div><div class="inv-stat-num">{{ void_count }}</div><div class="inv-stat-foot">Cancelled invoice records</div></article>
+  <section class="inv-stats" aria-label="{% ds_text "Invoice overview" %}">
+    <article class="inv-stat"><div class="inv-stat-top"><span class="inv-stat-label">{% ds_text "Total Invoices" %}</span><span class="inv-icon"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span></div><div class="inv-stat-num">{{ total_count }}</div><div class="inv-stat-foot">All matching invoices</div></article>
+    <article class="inv-stat"><div class="inv-stat-top"><span class="inv-stat-label">{% ds_text "Issued" %}</span><span class="inv-icon blue"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/><rect x="3" y="3" width="18" height="18" rx="4"/></svg></span></div><div class="inv-stat-num">{{ issued_count }}</div><div class="inv-stat-foot">{% ds_text "Successfully issued" %}</div></article>
+    <article class="inv-stat"><div class="inv-stat-top"><span class="inv-stat-label">{% ds_text "Drafts" %}</span><span class="inv-icon amber"><svg viewBox="0 0 24 24"><path d="M4 20h16M5 17l10-10 3 3L8 20H5zM14 8l3-3 3 3-3 3"/></svg></span></div><div class="inv-stat-num">{{ draft_count }}</div><div class="inv-stat-foot">{% ds_text "Ready for review" %}</div></article>
+    <article class="inv-stat"><div class="inv-stat-top"><span class="inv-stat-label">{% ds_text "Void" %}</span><span class="inv-icon red"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 8l8 8M16 8l-8 8"/></svg></span></div><div class="inv-stat-num">{{ void_count }}</div><div class="inv-stat-foot">{% ds_text "Cancelled invoice records" %}</div></article>
   </section>
   <section class="inv-panel">
-    <div class="inv-panel-head"><div><h2>All Tax Invoices</h2><p>Search and manage DS Express issued and draft invoices</p></div><span class="inv-total-chip">{{ total_count }} records</span></div>
-    <form class="inv-filter" method="get" aria-label="Filter invoices">
-      <div class="inv-filter-field"><label for="inv-q" class="inv-filter-label">Customer / Invoice No.</label><input class="inv-control" id="inv-q" type="search" name="q" value="{{ q }}" placeholder="Search customer or CI number..."></div>
-      <div class="inv-filter-field"><label for="inv-start" class="inv-filter-label">From Date</label><input class="inv-control" id="inv-start" type="date" name="start" value="{{ start }}"></div>
-      <div class="inv-filter-field"><label for="inv-end" class="inv-filter-label">To Date</label><input class="inv-control" id="inv-end" type="date" name="end" value="{{ end }}"></div>
-      <div class="inv-filter-field"><label for="inv-status" class="inv-filter-label">Status</label><select class="inv-control" name="status" id="inv-status"><option value="">All statuses</option><option value="DRAFT" {% if status == 'DRAFT' %}selected{% endif %}>Draft</option><option value="ISSUED" {% if status == 'ISSUED' %}selected{% endif %}>Issued</option><option value="VOID" {% if status == 'VOID' %}selected{% endif %}>Void</option></select></div>
-      <button type="submit" class="inv-search-btn"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.7"/><path d="m16 16 5 5"/></svg>Search</button>
-      <a class="inv-reset" href="{% url 'invoices:list' %}">Reset</a>
+    <div class="inv-panel-head"><div><h2>{% ds_text "All Tax Invoices" %}</h2><p>Search and manage DS Express issued and draft invoices</p></div><span class="inv-total-chip">{{ total_count }} records</span></div>
+    <form class="inv-filter" method="get" aria-label="{% ds_text "Filter invoices" %}">
+      <div class="inv-filter-field"><label for="inv-q" class="inv-filter-label">{% ds_text "Customer / Invoice No." %}</label><input class="inv-control" id="inv-q" type="search" name="q" value="{{ q }}" placeholder="Search customer or CI number..."></div>
+      <div class="inv-filter-field"><label for="inv-start" class="inv-filter-label">{% ds_text "From Date" %}</label><input class="inv-control" id="inv-start" type="date" name="start" value="{{ start }}"></div>
+      <div class="inv-filter-field"><label for="inv-end" class="inv-filter-label">{% ds_text "To Date" %}</label><input class="inv-control" id="inv-end" type="date" name="end" value="{{ end }}"></div>
+      <div class="inv-filter-field"><label for="inv-status" class="inv-filter-label">{% ds_text "Status" %}</label><select class="inv-control" name="status" id="inv-status"><option value="">{% ds_text "All statuses" %}</option><option value="DRAFT" {% if status == 'DRAFT' %}selected{% endif %}>{% ds_text "Draft" %}</option><option value="ISSUED" {% if status == 'ISSUED' %}selected{% endif %}>{% ds_text "Issued" %}</option><option value="VOID" {% if status == 'VOID' %}selected{% endif %}>{% ds_text "Void" %}</option></select></div>
+      <button type="submit" class="inv-search-btn"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.7"/><path d="m16 16 5 5"/></svg>{% ds_text "Search" %}</button>
+      <a class="inv-reset" href="{% url 'invoices:list' %}">{% ds_text "Reset" %}</a>
     </form>
     {% if invoices %}
-    <div class="inv-table-scroll"><table class="inv-table"><thead><tr><th>Invoice No.</th><th>Invoice Date</th><th>Customer</th><th>Status</th><th>Amount</th><th>Action</th></tr></thead><tbody>
+    <div class="inv-table-scroll"><table class="inv-table"><thead><tr><th>{% ds_text "Invoice No." %}</th><th>{% ds_text "Invoice Date" %}</th><th>{% ds_text "Customer" %}</th><th>{% ds_text "Status" %}</th><th>{% ds_text "Amount" %}</th><th>{% ds_text "Action" %}</th></tr></thead><tbody>
       {% for invoice in invoices %}<tr>
         <td><a class="inv-number" href="{% url 'invoices:detail' invoice.pk %}">{{ invoice.number }}</a></td>
         <td>{{ invoice.date|date:'d M Y' }}</td>
         <td><div class="inv-customer">{{ invoice.customer_name }}</div><div class="inv-customer-sub">{{ invoice.customer_phone|default:'DS Express customer' }}</div></td>
-        <td><span class="inv-status {% if invoice.status == 'ISSUED' %}issued{% elif invoice.status == 'VOID' %}void{% else %}draft{% endif %}">{{ invoice.get_status_display }}</span></td>
+        <td><span class="inv-status {% if invoice.status == 'ISSUED' %}issued{% elif invoice.status == 'VOID' %}void{% else %}draft{% endif %}">{% ds_text invoice.get_status_display %}</span></td>
         <td><span class="inv-money">{{ invoice.grand_total|floatformat:2 }}</span><span class="inv-currency">{{ invoice.currency }}</span></td>
-        <td><a class="inv-action" href="{% url 'invoices:detail' invoice.pk %}">View <svg viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></td>
+        <td><a class="inv-action" href="{% url 'invoices:detail' invoice.pk %}">{% ds_text "View" %} <svg viewBox="0 0 24 24" style="width:13px;height:13px"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></a></td>
       </tr>{% endfor %}
     </tbody></table></div>
     {% else %}<div class="inv-empty"><div class="inv-empty-graphic"><svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></div>
-      {% if filters_active %}<h3>No matching invoices</h3><p>Try a different customer name, status, or date range.</p><a href="{% url 'invoices:list' %}" class="inv-create">Clear Filters</a>
-      {% else %}<h3>No tax invoices yet</h3><p>Create your first tax invoice by entering the customer, date, quantity and fee.<br>It will appear here after you save it.</p><a href="{% url 'invoices:create' %}" class="inv-create">+ Create First Invoice</a>{% endif %}
+      {% if filters_active %}<h3>No matching invoices</h3><p>Try a different customer name, status, or date range.</p><a href="{% url 'invoices:list' %}" class="inv-create">{% ds_text "Clear Filters" %}</a>
+      {% else %}<h3>{% ds_text "No tax invoices yet" %}</h3><p>Create your first tax invoice by entering the customer, date, quantity and fee.<br>It will appear here after you save it.</p><a href="{% url 'invoices:create' %}" class="inv-create">{% ds_text "+ Create First Invoice" %}</a>{% endif %}
     </div>{% endif %}
     <div class="inv-panel-foot">Showing up to 200 most recent matching invoices. Goods Received Invoices are managed separately.</div>
   </section>

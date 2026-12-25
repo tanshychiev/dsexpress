@@ -1,11 +1,12 @@
 {% extends "inventory/base_inventory.html" %}
-{% block title %}Adjust Stock - DS Express{% endblock %}
+{% load ds_language %}
+{% block title %}{% ds_text "Adjust Stock - DS Express" %}{% endblock %}
 
 {% block inventory_content %}
 <div class="inv-head">
   <div>
-    <h1 class="inv-title">Adjust Stock</h1>
-    <div class="inv-sub">Fix wrong stock by real count or +/- adjustment.</div>
+    <h1 class="inv-title">{% ds_text "Adjust Stock" %}</h1>
+    <div class="inv-sub">{% ds_text "Fix wrong stock by real count or +/- adjustment." %}</div>
   </div>
 </div>
 
@@ -15,40 +16,40 @@
 
     <div class="form-grid">
       <div class="form-row seller-search-wrap">
-        <label>Shop / Seller</label>
-        <input class="ds-input" id="sellerSearch" type="text" value="{{ selected_seller_display }}" placeholder="Type shop name / code / phone" autocomplete="off">
+        <label>{% ds_text "Shop / Seller" %}</label>
+        <input class="ds-input" id="sellerSearch" type="text" value="{{ selected_seller_display }}" placeholder="{% ds_text "Type shop name / code / phone" %}" autocomplete="off">
         <input type="hidden" id="sellerId" name="seller_id" value="{{ selected_seller_id }}">
         <div id="sellerDropdown" class="search-dropdown"></div>
       </div>
 
       <div class="form-row seller-search-wrap">
-        <label>Product</label>
+        <label>{% ds_text "Product" %}</label>
         <input class="ds-input" id="productSearch" type="text" value="{{ selected_product_display }}" placeholder="Type product / SKU / type" autocomplete="off">
         <input type="hidden" id="productId" name="product_id" value="{{ selected_product_id }}">
         <div id="productDropdown" class="search-dropdown"></div>
       </div>
 
       <div class="form-row">
-        <label>Real Qty</label>
+        <label>{% ds_text "Real Qty" %}</label>
         <input class="ds-input" name="real_qty" type="number" placeholder="Example: 48">
-        <div class="form-help">Use this if you counted real physical stock.</div>
+        <div class="form-help">{% ds_text "Use this if you counted real physical stock." %}</div>
       </div>
 
       <div class="form-row">
-        <label>Adjustment +/-</label>
+        <label>{% ds_text "Adjustment +/-" %}</label>
         <input class="ds-input" name="diff_qty" type="number" placeholder="Example: -2 or 10">
-        <div class="form-help">Use this if you only want add/remove quantity.</div>
+        <div class="form-help">{% ds_text "Use this if you only want add/remove quantity." %}</div>
       </div>
 
       <div class="form-row">
-        <label>Note</label>
+        <label>{% ds_text "Note" %}</label>
         <textarea class="ds-input" name="note" rows="2"></textarea>
       </div>
     </div>
 
     <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
-      <button class="btn-green" type="submit">Adjust Stock</button>
-      <a class="btn-soft" href="{% url 'inventory:list' %}">Cancel</a>
+      <button class="btn-green" type="submit">{% ds_text "Adjust Stock" %}</button>
+      <a class="btn-soft" href="{% url 'inventory:list' %}">{% ds_text "Cancel" %}</a>
     </div>
   </form>
 </div>

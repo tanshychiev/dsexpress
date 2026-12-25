@@ -1,12 +1,15 @@
+{% load ds_language %}
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{% ds_lang %}">
 <head>
+{% include "includes/ds_language_head.html" %}
+
   <meta charset="UTF-8">
 
   <meta
     name="viewport"
-    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover"
+    content="width=device-width, initial-scale=1.0, viewport-fit=cover"
   >
 
   {% static 'img/ds-app-icon-180.png' as ds_icon_180 %}
@@ -512,6 +515,9 @@
       }
     }
   </style>
+
+<link rel="stylesheet" href="{% static 'css/mobile_refresh.css' %}?v=20261223">
+<script defer src="{% static 'js/mobile_refresh.js' %}?v=20261223"></script>
 </head>
 
 <body class="{% block body_class %}{% endblock %} {% if request.user.is_authenticated %}portal-auth-page{% endif %}">
@@ -541,19 +547,20 @@
     </a>
 
     <nav class="top-nav">
-      <a href="{% url 'portal:home' %}">Home</a>
-      <a href="{% url 'portal:booking_public' %}">Request Pickup</a>
+      <a href="{% url 'portal:home' %}">{% ds_text "Home" %}</a>
+      <a href="{% url 'portal:booking_public' %}">{% ds_text "Request Pickup" %}</a>
 
       {% if request.user.is_authenticated %}
-        <a href="{% url 'portal:dashboard' %}">Dashboard</a>
-        <a href="{% url 'portal:change_password' %}">Profile</a>
-        <a href="{% url 'portal:logout' %}">Logout</a>
+        <a href="{% url 'portal:dashboard' %}">{% ds_text "Dashboard" %}</a>
+        <a href="{% url 'portal:change_password' %}">{% ds_text "Profile" %}</a>
+        <a href="{% url 'portal:logout' %}">{% ds_text "Logout" %}</a>
       {% else %}
-        <a href="{% url 'portal:login' %}">Seller Login</a>
+        <a href="{% url 'portal:login' %}">{% ds_text "Seller Login" %}</a>
       {% endif %}
     </nav>
 
-    <button class="menu-toggle" type="button" id="menuToggle" aria-label="Open menu">
+    {% include "includes/ds_language_switch.html" %}
+    <button class="menu-toggle" type="button" id="menuToggle" aria-label="{% ds_text "Open menu" %}">
       <span></span>
       <span></span>
       <span></span>
@@ -561,15 +568,15 @@
   </div>
 
   <div class="mobile-menu" id="mobileMenu">
-    <a href="{% url 'portal:home' %}">Home</a>
-    <a href="{% url 'portal:booking_public' %}">Request Pickup</a>
+    <a href="{% url 'portal:home' %}">{% ds_text "Home" %}</a>
+    <a href="{% url 'portal:booking_public' %}">{% ds_text "Request Pickup" %}</a>
 
     {% if request.user.is_authenticated %}
-      <a href="{% url 'portal:dashboard' %}">Dashboard</a>
-      <a href="{% url 'portal:change_password' %}">Profile</a>
-      <a href="{% url 'portal:logout' %}">Logout</a>
+      <a href="{% url 'portal:dashboard' %}">{% ds_text "Dashboard" %}</a>
+      <a href="{% url 'portal:change_password' %}">{% ds_text "Profile" %}</a>
+      <a href="{% url 'portal:logout' %}">{% ds_text "Logout" %}</a>
     {% else %}
-      <a href="{% url 'portal:login' %}">Seller Login</a>
+      <a href="{% url 'portal:login' %}">{% ds_text "Seller Login" %}</a>
     {% endif %}
   </div>
 </header>
@@ -586,13 +593,13 @@
       </div>
       <div>
         <div class="footer-title">DS EXPRESS</div>
-        <div class="footer-sub">Fast COD delivery for modern businesses</div>
+        <div class="footer-sub">{% ds_text "Fast COD delivery for modern businesses" %}</div>
       </div>
     </div>
 
     <div class="footer-links">
-      <a href="{% url 'portal:booking_public' %}">Book a Pickup</a>
-      <a href="{% url 'portal:login' %}">Seller Portal</a>
+      <a href="{% url 'portal:booking_public' %}">{% ds_text "Book a Pickup" %}</a>
+      <a href="{% url 'portal:login' %}">{% ds_text "Seller Portal" %}</a>
     </div>
   </div>
 </footer>

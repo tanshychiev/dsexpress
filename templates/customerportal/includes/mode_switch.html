@@ -1,3 +1,4 @@
+{% load ds_language %}
 ```html
 {% comment %}
 Usage:
@@ -19,17 +20,17 @@ Desktop page:
       title="Switch to mobile mode"
     >
       <span class="portal-mode-icon">📱</span>
-      <span class="portal-mode-text">Mobile</span>
+      <span class="portal-mode-text">{% ds_text "Mobile" %}</span>
     </a>
   {% else %}
     <a
       href="{% url 'portal:computer_dashboard' %}"
       class="portal-mode-button"
       onclick="savePortalMode('desktop')"
-      title="Switch to desktop mode"
+      title="{% ds_text "Switch to desktop mode" %}"
     >
       <span class="portal-mode-icon">🖥️</span>
-      <span class="portal-mode-text">Desktop</span>
+      <span class="portal-mode-text">{% ds_text "Desktop" %}</span>
     </a>
   {% endif %}
 

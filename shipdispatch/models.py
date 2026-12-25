@@ -20,6 +20,8 @@ class Assignment(models.Model):
     verified_at = models.DateTimeField(null=True, blank=True)
     verified_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name='dispatch_verified')
     pp_batch = models.OneToOneField('deliverpp.PPDeliveryBatch', null=True, blank=True, on_delete=models.PROTECT)
+    work_finished_at = models.DateTimeField(null=True, blank=True)
+    work_finished_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name="dispatch_finished_runs")
     telegram_summary_id = models.BigIntegerField(null=True, blank=True)
     telegram_sent_photos = models.PositiveIntegerField(default=0)
     telegram_final_updated = models.BooleanField(default=False)
@@ -32,6 +34,7 @@ class AssignmentItem(models.Model):
     order = models.ForeignKey('orders.Order', on_delete=models.PROTECT)
     photo = models.ForeignKey(ParcelPhoto, on_delete=models.PROTECT)
     reused_photo = models.BooleanField(default=False)
+    route_position = models.PositiveIntegerField(null=True, blank=True)
     added_at = models.DateTimeField(default=timezone.now)
     added_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT)
     removed_at = models.DateTimeField(null=True, blank=True)
@@ -72,8 +75,34 @@ class DeliveryUpdate(models.Model):
     review_reason = models.CharField(max_length=250, blank=True, default='')
     purged_at = models.DateTimeField(null=True, blank=True)
     shipper_seen_message_id = models.PositiveBigIntegerField(default=0)
+    cash_usd = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    cash_khr = models.PositiveBigIntegerField(null=True, blank=True)
+    aba_usd = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    aba_khr = models.PositiveBigIntegerField(null=True, blank=True)
+    payment_rate = models.PositiveIntegerField(null=True, blank=True)
+    expected_cod = models.DecimalField(max_digits=12, decimal_places=2, null=True, blank=True)
+    staff_reason = models.CharField(max_length=250, blank=True, default='')
+    voided_at = models.DateTimeField(null=True, blank=True)
+    voided_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name='dispatch_voided_deliveries')
+    void_reason = models.CharField(max_length=250, blank=True, default='')
     class Meta:
-        constraints = [models.UniqueConstraint(fields=['item'], condition=models.Q(kind='DELIVERED'), name='dispatch_one_delivery_draft')]
+        constraints = [models.UniqueConstraint(fields=['item'], condition=models.Q(kind='DELIVERED', voided_at__isnull=True), name='dispatch_active_delivery_draft')]
+
+
+class ReturnRecord(models.Model):
+    # Records a shipper's physical return only. Never changes Order or PP statuses.
+    item = models.ForeignKey(AssignmentItem, on_delete=models.PROTECT, related_name='return_records')
+    photo = models.ForeignKey(ParcelPhoto, on_delete=models.PROTECT, related_name='return_records')
+    note = models.CharField(max_length=500, blank=True, default='')
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name='dispatch_return_records')
+    created_at = models.DateTimeField(default=timezone.now, db_index=True)
+    staff_reason = models.CharField(max_length=250, blank=True, default='')
+    voided_at = models.DateTimeField(null=True, blank=True)
+    voided_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.PROTECT, related_name='dispatch_voided_returns')
+    void_reason = models.CharField(max_length=250, blank=True, default='')
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['item'], condition=models.Q(voided_at__isnull=True), name='dispatch_active_return_record')]
+
 
 
 class SupportMessage(models.Model):

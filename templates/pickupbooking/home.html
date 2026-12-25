@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% load ds_language %}
 
-{% block title %}Pickup / Booking | DS Express{% endblock %}
-{% block page_title %}Pickup / Booking{% endblock %}
-{% block page_subtitle %}Scan and complete Customer Pickup or Grab orders{% endblock %}
+{% block title %}{% ds_text "Pickup / Booking | DS Express" %}{% endblock %}
+{% block page_title %}{% ds_text "Pickup / Booking" %}{% endblock %}
+{% block page_subtitle %}{% ds_text "Scan and complete Customer Pickup or Grab orders" %}{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -654,15 +655,15 @@
 
   <div class="pb-topbar">
     <div class="pb-tabs">
-      <a class="pb-tab active" href="{% url 'pickupbooking:home' %}">Pickup / Booking</a>
-      <a class="pb-tab" href="{% url 'pickupbooking:history' %}">History</a>
+      <a class="pb-tab active" href="{% url 'pickupbooking:home' %}">{% ds_text "Pickup / Booking" %}</a>
+      <a class="pb-tab" href="{% url 'pickupbooking:history' %}">{% ds_text "History" %}</a>
     </div>
   </div>
 
   <section class="pb-hero">
     <div class="pb-hero-copy">
-      <div class="pb-kicker">QUICK COMPLETE</div>
-      <h2>Scan, confirm and complete pickup orders</h2>
+      <div class="pb-kicker">{% ds_text "QUICK COMPLETE" %}</div>
+      <h2>{% ds_text "Scan, confirm and complete pickup orders" %}</h2>
       <p>
         For Customer Pickup and Grab / External Rider orders. No delivery batch is required.
         Confirm the amounts, add a note if needed, then complete immediately.
@@ -671,15 +672,15 @@
 
     <div class="pb-defaults">
       <div class="pb-default">
-        <span>COD Default</span>
+        <span>{% ds_text "COD Default" %}</span>
         <strong>$0.00</strong>
       </div>
       <div class="pb-default">
-        <span>Delivery Fee</span>
+        <span>{% ds_text "Delivery Fee" %}</span>
         <strong>$0.00</strong>
       </div>
       <div class="pb-default">
-        <span>Additional Fee</span>
+        <span>{% ds_text "Additional Fee" %}</span>
         <strong>$0.00</strong>
       </div>
     </div>
@@ -687,8 +688,8 @@
 
   <section class="pb-card">
     <div class="pb-card-head">
-      <h3>Find Order</h3>
-      <p>Scan the DS tracking barcode or enter the tracking number manually.</p>
+      <h3>{% ds_text "Find Order" %}</h3>
+      <p>{% ds_text "Scan the DS tracking barcode or enter the tracking number manually." %}</p>
     </div>
     <div class="pb-card-body">
       <form method="get" autocomplete="off">
@@ -699,11 +700,11 @@
               type="text"
               name="tracking"
               value="{{ tracking }}"
-              placeholder="Scan or enter tracking number"
+              placeholder="{% ds_text "Scan or enter tracking number" %}"
               autofocus
             >
           </div>
-          <button class="pb-btn pb-btn-primary" type="submit">Find Order</button>
+          <button class="pb-btn pb-btn-primary" type="submit">{% ds_text "Find Order" %}</button>
         </div>
         <div class="pb-scan-note">
           Pickup / Booking starts COD, Delivery Fee and Additional Fee at $0.00.
@@ -725,45 +726,45 @@
       <div class="pb-card-body">
         <div class="pb-order-hero">
           <div class="pb-highlight">
-            <div class="pb-highlight-label">Shop / Seller</div>
+            <div class="pb-highlight-label">{% ds_text "Shop / Seller" %}</div>
             <div class="pb-highlight-value">
               {{ order.seller.name|default:order.seller_name|default:"-" }}
             </div>
           </div>
 
           <div class="pb-highlight">
-            <div class="pb-highlight-label">Original COD (Customer Payment)</div>
+            <div class="pb-highlight-label">{% ds_text "Original COD (Customer Payment)" %}</div>
             <div class="pb-highlight-value cod">
               ${{ order.cod|default_if_none:"0.00"|floatformat:2 }}
             </div>
-            <div class="pb-original-cod-note">Original COD from the order before any adjustment.</div>
+            <div class="pb-original-cod-note">{% ds_text "Original COD from the order before any adjustment." %}</div>
           </div>
         </div>
 
         <div class="pb-customer-grid">
           <div class="pb-customer-card">
-            <h3 class="pb-customer-title">Customer / Receiver Information</h3>
+            <h3 class="pb-customer-title">{% ds_text "Customer / Receiver Information" %}</h3>
 
             <div class="pb-customer-main">
               <div class="pb-customer-item">
-                <b>Receiver Name</b>
+                <b>{% ds_text "Receiver Name" %}</b>
                 <span>{{ order.receiver_name|default:"-" }}</span>
               </div>
 
               <div class="pb-customer-item">
-                <b>Phone</b>
+                <b>{% ds_text "Phone" %}</b>
                 <span>{{ order.receiver_phone|default:"-" }}</span>
               </div>
 
               <div class="pb-customer-item full">
-                <b>Seller Order Code</b>
+                <b>{% ds_text "Seller Order Code" %}</b>
                 <span>{{ order.seller_order_code|default:"-" }}</span>
               </div>
             </div>
           </div>
 
           <div class="pb-location-card">
-            <h3 class="pb-location-title">Location</h3>
+            <h3 class="pb-location-title">{% ds_text "Location" %}</h3>
             <div class="pb-location-value">
               {{ order.receiver_address|default:"-" }}
             </div>
@@ -778,7 +779,7 @@
           </div>
           <div class="pb-actions">
             <a class="pb-btn pb-btn-ghost" href="{% url 'pickupbooking:history' %}?q={{ order.tracking_no|urlencode }}">
-              Open History
+              {% ds_text "Open History" %}
             </a>
           </div>
         {% else %}
@@ -786,13 +787,13 @@
             {% csrf_token %}
             <input type="hidden" name="tracking_no" value="{{ order.tracking_no }}">
 
-            <h3 class="pb-section-title">Completion Information</h3>
+            <h3 class="pb-section-title">{% ds_text "Completion Information" %}</h3>
 
             <div class="pb-form-grid">
               <div class="pb-field">
-                <label>Pickup Method</label>
+                <label>{% ds_text "Pickup Method" %}</label>
                 <select class="pb-select" name="method" required>
-                  <option value="">Choose method</option>
+                  <option value="">{% ds_text "Choose method" %}</option>
                   {% for value,label in method_choices %}
                     <option value="{{ value }}">{{ label }}</option>
                   {% endfor %}
@@ -808,7 +809,7 @@
               </div>
 
               <div class="pb-field">
-                <label>Delivery Fee</label>
+                <label>{% ds_text "Delivery Fee" %}</label>
                 <div class="money-wrap">
                   <span>$</span>
                   <input class="pb-input" type="number" min="0" step="0.01" name="delivery_fee" value="0.00" required>
@@ -816,7 +817,7 @@
               </div>
 
               <div class="pb-field">
-                <label>Additional Fee</label>
+                <label>{% ds_text "Additional Fee" %}</label>
                 <div class="money-wrap">
                   <span>$</span>
                   <input class="pb-input" type="number" min="0" step="0.01" name="additional_fee" value="0.00" required>
@@ -827,7 +828,7 @@
             <div class="pb-divider"></div>
 
             <div class="pb-field">
-              <label>Reason / Note</label>
+              <label>{% ds_text "Reason / Note" %}</label>
               <textarea
                 class="pb-textarea"
                 name="reason"
@@ -836,13 +837,13 @@
             </div>
 
             <div class="pb-actions">
-              <a class="pb-btn pb-btn-ghost" href="{% url 'pickupbooking:home' %}">Cancel</a>
+              <a class="pb-btn pb-btn-ghost" href="{% url 'pickupbooking:home' %}">{% ds_text "Cancel" %}</a>
               <button
                 class="pb-btn pb-btn-dark"
                 type="submit"
                 onclick="return confirm('Complete this order now?');"
               >
-                Complete Order
+                {% ds_text "Complete Order" %}
               </button>
             </div>
           </form>

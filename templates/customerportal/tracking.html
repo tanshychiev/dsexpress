@@ -1,13 +1,16 @@
+{% load ds_language %}
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{% ds_lang %}">
 <head>
+{% include "includes/ds_language_head.html" %}
+
   <meta charset="UTF-8">
   <meta
     name="viewport"
-    content="width=device-width, initial-scale=1.0, maximum-scale=1.0"
+    content="width=device-width, initial-scale=1.0"
   >
-  <title>Tracking - DS Express</title>
+  <title>{% ds_text "Tracking - DS Express" %}</title>
 
   <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}?v=20260603">
   <link rel="apple-touch-icon" href="{% static 'img/favicon.png' %}?v=20260603">
@@ -973,6 +976,9 @@
       }
     }
   </style>
+
+<link rel="stylesheet" href="{% static 'css/mobile_refresh.css' %}?v=20261223">
+<script defer src="{% static 'js/mobile_refresh.js' %}?v=20261223"></script>
 </head>
 
 <body>
@@ -980,12 +986,13 @@
     <div class="top-header">
       <div class="top-row">
         <div class="left-top">
-          <a href="{% url 'portal:dashboard' %}" class="top-btn" aria-label="Back">‹</a>
+          <a href="{% url 'portal:dashboard' %}" class="top-btn" aria-label="{% ds_text "Back" %}">‹</a>
           <img src="{% static 'img/favicon.png' %}?v=20260603" alt="DS Express" class="logo">
-          <div class="page-title">Tracking</div>
+          <div class="page-title">{% ds_text "Tracking" %}</div>
         </div>
 
-        <a href="#" class="top-btn" aria-label="Notifications">🔔</a>
+        {% include "includes/ds_language_switch.html" %}
+        <a href="#" class="top-btn" aria-label="{% ds_text "Notifications" %}">🔔</a>
       </div>
     </div>
 
@@ -997,57 +1004,57 @@
             class="search-input"
             name="q"
             value="{{ q|default:'' }}"
-            placeholder="Phone, name, tracking ID"
+            placeholder="{% ds_text "Phone, name, tracking ID" %}"
           >
           <div class="search-icon">🔎</div>
         </div>
 
         <div class="tabs">
-          <a class="tab {% if status_filter == 'ALL' %}active{% endif %}" href="?from={{ date_from }}&to={{ date_to }}&status=ALL&search=1&q={{ q|default:''|urlencode }}">All</a>
-          <a class="tab {% if status_filter == 'PROCESSING' %}active{% endif %}" href="?from={{ date_from }}&to={{ date_to }}&status=PROCESSING&search=1&q={{ q|default:''|urlencode }}">Process</a>
-          <a class="tab {% if status_filter == 'DELIVERED' or status_filter == 'DONE' %}active{% endif %}" href="?from={{ date_from }}&to={{ date_to }}&status=DELIVERED&search=1&q={{ q|default:''|urlencode }}">Done</a>
-          <a class="tab {% if status_filter == 'RETURN' or status_filter == 'RETURNED' %}active{% endif %}" href="?from={{ date_from }}&to={{ date_to }}&status=RETURN&search=1&q={{ q|default:''|urlencode }}">Return</a>
+          <a class="tab {% if status_filter == 'ALL' %}active{% endif %}" href="?from={{ date_from }}&to={{ date_to }}&status=ALL&search=1&q={{ q|default:''|urlencode }}">{% ds_text "All" %}</a>
+          <a class="tab {% if status_filter == 'PROCESSING' %}active{% endif %}" href="?from={{ date_from }}&to={{ date_to }}&status=PROCESSING&search=1&q={{ q|default:''|urlencode }}">{% ds_text "Process" %}</a>
+          <a class="tab {% if status_filter == 'DELIVERED' or status_filter == 'DONE' %}active{% endif %}" href="?from={{ date_from }}&to={{ date_to }}&status=DELIVERED&search=1&q={{ q|default:''|urlencode }}">{% ds_text "Done" %}</a>
+          <a class="tab {% if status_filter == 'RETURN' or status_filter == 'RETURNED' %}active{% endif %}" href="?from={{ date_from }}&to={{ date_to }}&status=RETURN&search=1&q={{ q|default:''|urlencode }}">{% ds_text "Return" %}</a>
         </div>
 
         <div class="filter-head">
           <div>
-            <h1 class="filter-title">Sent Date</h1>
-            <p class="filter-sub">Tracking search is limited to recent parcels.</p>
+            <h1 class="filter-title">{% ds_text "Sent Date" %}</h1>
+            <p class="filter-sub">{% ds_text "Tracking search is limited to recent parcels." %}</p>
           </div>
 
-          <div class="limit-badge">60 Days</div>
+          <div class="limit-badge">{% ds_text "60 Days" %}</div>
         </div>
 
         <div class="quick-row">
-          <button type="button" class="quick-btn" data-quick="today">Today</button>
-          <button type="button" class="quick-btn" data-quick="yesterday">Yesterday</button>
-          <button type="button" class="quick-btn" data-quick="last7">7 Days</button>
-          <button type="button" class="quick-btn" data-quick="all60">All</button>
+          <button type="button" class="quick-btn" data-quick="today">{% ds_text "Today" %}</button>
+          <button type="button" class="quick-btn" data-quick="yesterday">{% ds_text "Yesterday" %}</button>
+          <button type="button" class="quick-btn" data-quick="last7">{% ds_text "7 Days" %}</button>
+          <button type="button" class="quick-btn" data-quick="all60">{% ds_text "All" %}</button>
         </div>
 
         <div class="date-grid">
           <div class="field-box">
-            <label>From</label>
+            <label>{% ds_text "From" %}</label>
             <input
               type="text"
               id="date_from"
               name="from"
               class="date-input js-date"
               value="{{ date_from }}"
-              placeholder="From"
+              placeholder="{% ds_text "From" %}"
               readonly
             >
           </div>
 
           <div class="field-box">
-            <label>To</label>
+            <label>{% ds_text "To" %}</label>
             <input
               type="text"
               id="date_to"
               name="to"
               class="date-input js-date"
               value="{{ date_to }}"
-              placeholder="To"
+              placeholder="{% ds_text "To" %}"
               readonly
             >
           </div>
@@ -1057,9 +1064,9 @@
         <input type="hidden" name="search" value="1">
 
         <div class="action-row">
-          <div class="hint-pill">Only last 60 days are available.</div>
+          <div class="hint-pill">{% ds_text "Only last 60 days are available." %}</div>
           <button type="submit" class="search-btn">
-            <span>Search</span>
+            <span>{% ds_text "Search" %}</span>
             <span>→</span>
           </button>
         </div>
@@ -1068,22 +1075,22 @@
       {% if has_searched %}
         <div class="summary-grid">
           <div class="summary-mini">
-            <span>Total</span>
+            <span>{% ds_text "Total" %}</span>
             <strong>{{ total_sent|default:0 }}</strong>
           </div>
 
           <div class="summary-mini">
-            <span>Done</span>
+            <span>{% ds_text "Done" %}</span>
             <strong>{{ total_done|default:0 }}</strong>
           </div>
 
           <div class="summary-mini">
-            <span>Process</span>
+            <span>{% ds_text "Process" %}</span>
             <strong>{{ total_processing|default:0 }}</strong>
           </div>
 
           <div class="summary-mini">
-            <span>Return</span>
+            <span>{% ds_text "Return" %}</span>
             <strong>{{ total_return|default:0 }}</strong>
           </div>
         </div>
@@ -1096,7 +1103,7 @@
                   <div>
                     <div class="tracking-code">{{ order.tracking_no|default:order.id }}</div>
                     <div class="sent-date">
-                      Sent:
+                      {% ds_text "Sent:" %}
                       {% if order.created_at %}
                         {{ order.created_at|date:"d M Y" }}
                       {% else %}
@@ -1106,11 +1113,11 @@
                   </div>
 
                   {% if order.main_status == "DELIVERED" or order.main_status == "DONE" %}
-                    <div class="status-badge badge-delivered">Delivered</div>
+                    <div class="status-badge badge-delivered">{% ds_text "Delivered" %}</div>
                   {% elif order.main_status == "RETURN" or order.main_status == "RETURNED" or order.main_status == "RETURN_ASSIGNED" %}
-                    <div class="status-badge badge-return">Returned</div>
+                    <div class="status-badge badge-return">{% ds_text "Returned" %}</div>
                   {% else %}
-                    <div class="status-badge badge-processing">Processing</div>
+                    <div class="status-badge badge-processing">{% ds_text "Processing" %}</div>
                   {% endif %}
                 </div>
 
@@ -1162,15 +1169,15 @@
                       </div>
 
                       <div class="timeline-labels">
-                        <div class="green">Create</div>
-                        <div class="green">Processing</div>
+                        <div class="green">{% ds_text "Create" %}</div>
+                        <div class="green">{% ds_text "Processing" %}</div>
 
                         {% if order.main_status == "RETURN" or order.main_status == "RETURNED" or order.main_status == "RETURN_ASSIGNED" %}
-                          <div class="red">Returned</div>
+                          <div class="red">{% ds_text "Returned" %}</div>
                         {% elif order.main_status == "DELIVERED" or order.main_status == "DONE" %}
-                          <div class="green">Delivered</div>
+                          <div class="green">{% ds_text "Delivered" %}</div>
                         {% else %}
-                          <div>Delivered</div>
+                          <div>{% ds_text "Delivered" %}</div>
                         {% endif %}
                       </div>
                     </div>
@@ -1181,7 +1188,7 @@
         {% else %}
           <div class="empty-box">
             <div class="empty-icon">🔍</div>
-            No tracking data found in the last 60 days.
+            {% ds_text "No tracking data found in the last 60 days." %}
           </div>
         {% endif %}
       {% endif %}
@@ -1196,26 +1203,26 @@
 
       <div class="picker-top">
         <button type="button" class="picker-nav" id="pickerPrev">‹</button>
-        <div class="picker-month" id="pickerTitle">Month Year</div>
+        <div class="picker-month" id="pickerTitle">{% ds_text "Month Year" %}</div>
         <button type="button" class="picker-nav" id="pickerNext">›</button>
       </div>
 
       <div class="week-row">
-        <div>Sun</div>
-        <div>Mon</div>
-        <div>Tue</div>
-        <div>Wed</div>
-        <div>Thu</div>
-        <div>Fri</div>
-        <div>Sat</div>
+        <div>{% ds_text "Sun" %}</div>
+        <div>{% ds_text "Mon" %}</div>
+        <div>{% ds_text "Tue" %}</div>
+        <div>{% ds_text "Wed" %}</div>
+        <div>{% ds_text "Thu" %}</div>
+        <div>{% ds_text "Fri" %}</div>
+        <div>{% ds_text "Sat" %}</div>
       </div>
 
       <div class="days-grid" id="pickerDays"></div>
 
       <div class="picker-actions">
-        <button type="button" class="sheet-action" id="pickerCancel">Cancel</button>
-        <button type="button" class="sheet-action green" id="pickerClear">Clear</button>
-        <button type="button" class="sheet-action dark" id="pickerToday">Today</button>
+        <button type="button" class="sheet-action" id="pickerCancel">{% ds_text "Cancel" %}</button>
+        <button type="button" class="sheet-action green" id="pickerClear">{% ds_text "Clear" %}</button>
+        <button type="button" class="sheet-action dark" id="pickerToday">{% ds_text "Today" %}</button>
       </div>
     </div>
   </div>

@@ -1,6 +1,7 @@
 {% extends "base.html" %}
-{% block page_title %}Roles{% endblock %}
-{% block page_subtitle %}Manage role permissions{% endblock %}
+{% load ds_language %}
+{% block page_title %}{% ds_text "Roles" %}{% endblock %}
+{% block page_subtitle %}{% ds_text "Manage role permissions" %}{% endblock %}
 
 {% block content %}
 <style>
@@ -27,8 +28,8 @@
   <div class="card">
     <div class="card-head">
       <div>
-        <h1 class="title">Roles</h1>
-        <p class="sub">Manage role permissions</p>
+        <h1 class="title">{% ds_text "Roles" %}</h1>
+        <p class="sub">{% ds_text "Manage role permissions" %}</p>
       </div>
 
       <div class="toolbar">
@@ -37,15 +38,15 @@
             type="text"
             name="q"
             value="{{ q|default:'' }}"
-            placeholder="Search role..."
+            placeholder="{% ds_text "Search role..." %}"
             class="search-input"
           >
-          <button class="btn" type="submit">Search</button>
-          <a class="btn" href="{% url 'role_list' %}">Clear</a>
+          <button class="btn" type="submit">{% ds_text "Search" %}</button>
+          <a class="btn" href="{% url 'role_list' %}">{% ds_text "Clear" %}</a>
         </form>
 
-        <a class="btn" href="{% url 'user_list' %}">Users</a>
-        <a class="btn btn-primary" href="{% url 'role_create' %}">+ Create Role</a>
+        <a class="btn" href="{% url 'user_list' %}">{% ds_text "Users" %}</a>
+        <a class="btn btn-primary" href="{% url 'role_create' %}">{% ds_text "+ Create Role" %}</a>
       </div>
     </div>
 
@@ -53,9 +54,9 @@
       <table>
         <thead>
           <tr>
-            <th>Role</th>
-            <th>Permissions</th>
-            <th style="width:220px;">Action</th>
+            <th>{% ds_text "Role" %}</th>
+            <th>{% ds_text "Permissions" %}</th>
+            <th style="width:220px;">{% ds_text "Action" %}</th>
           </tr>
         </thead>
         <tbody>
@@ -65,22 +66,22 @@
             <td class="perm-preview">
               {% with perms=role.permissions.all %}
                 {% if perms %}
-                  {{ perms|length }} permission{{ perms|length|pluralize }}
+                  {{ perms|length }} {% ds_text "permission" %}{{ perms|length|pluralize }}
                 {% else %}
-                  No permissions
+                  {% ds_text "No permissions" %}
                 {% endif %}
               {% endwith %}
             </td>
             <td>
               <div class="actions">
-                <a class="btn" href="{% url 'role_edit' role.id %}">Edit</a>
-                <a class="btn" href="{% url 'role_delete' role.id %}">Delete</a>
+                <a class="btn" href="{% url 'role_edit' role.id %}">{% ds_text "Edit" %}</a>
+                <a class="btn" href="{% url 'role_delete' role.id %}">{% ds_text "Delete" %}</a>
               </div>
             </td>
           </tr>
           {% empty %}
           <tr>
-            <td colspan="3" class="empty">No roles found.</td>
+            <td colspan="3" class="empty">{% ds_text "No roles found." %}</td>
           </tr>
           {% endfor %}
         </tbody>

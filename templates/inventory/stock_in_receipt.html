@@ -1,38 +1,39 @@
 {% extends "inventory/base_inventory.html" %}
+{% load ds_language %}
 {% load static %}
-{% block title %}Receive Goods Receipt - DS Express{% endblock %}
+{% block title %}{% ds_text "Receive Goods Receipt - DS Express" %}{% endblock %}
 {% block inventory_content %}
 <div class="receipt-actions no-print">
-  <a class="btn-soft" href="{% url 'inventory:stock_in_list' %}">Stock In List</a>
-  <button class="btn-soft" type="button" onclick="window.print()">Print</button>
-  <button class="btn-green" type="button" id="downloadPdfBtn" onclick="downloadReceiptPdf()">Download PDF</button>
+  <a class="btn-soft" href="{% url 'inventory:stock_in_list' %}">{% ds_text "Stock In List" %}</a>
+  <button class="btn-soft" type="button" onclick="window.print()">{% ds_text "Print" %}</button>
+  <button class="btn-green" type="button" id="downloadPdfBtn" onclick="downloadReceiptPdf()">{% ds_text "Download PDF" %}</button>
 </div>
 
 <div class="receipt-sheet" id="receiptSheet">
   <header class="receipt-head">
     <div class="brand-block">
       <img src="{% static 'img/ds-logo.png' %}" alt="DS Express">
-      <div>WAREHOUSE RECEIVING RECORD</div>
+      <div>{% ds_text "WAREHOUSE RECEIVING RECORD" %}</div>
     </div>
     <div class="title-block">
-      <h1>RECEIVE GOODS RECEIPT</h1>
-      <div class="receipt-no"><span>Receipt No.</span><strong>{{ batch_ref }}</strong></div>
+      <h1>{% ds_text "RECEIVE GOODS RECEIPT" %}</h1>
+      <div class="receipt-no"><span>{% ds_text "Receipt No." %}</span><strong>{{ batch_ref }}</strong></div>
     </div>
   </header>
 
   <section class="meta-grid">
-    <div><span>Received Date</span><strong>{{ received_at|date:"d M Y H:i" }}</strong></div>
-    <div><span>Seller / Shop</span><strong>{{ seller.name }}{% if seller.code %} - {{ seller.code }}{% endif %}</strong></div>
+    <div><span>{% ds_text "Received Date" %}</span><strong>{{ received_at|date:"d M Y H:i" }}</strong></div>
+    <div><span>{% ds_text "Seller / Shop" %}</span><strong>{{ seller.name }}{% if seller.code %} - {{ seller.code }}{% endif %}</strong></div>
   </section>
 
   <table class="receipt-table">
     <thead>
       <tr>
         <th class="col-no">#</th>
-        <th class="col-photo">Photo</th>
-        <th>Product</th>
-        <th>SKU / Code</th>
-        <th class="num col-qty">Qty Received</th>
+        <th class="col-photo">{% ds_text "Photo" %}</th>
+        <th>{% ds_text "Product" %}</th>
+        <th>{% ds_text "SKU / Code" %}</th>
+        <th class="num col-qty">{% ds_text "Qty Received" %}</th>
       </tr>
     </thead>
     <tbody>
@@ -43,7 +44,7 @@
           {% if m.product.photo %}
             <img class="product-photo" src="{{ m.product.photo.url }}" alt="{{ m.product.name|default:'Product' }}">
           {% else %}
-            <div class="product-photo-empty">No photo</div>
+            <div class="product-photo-empty">{% ds_text "No photo" %}</div>
           {% endif %}
         </td>
         <td><strong>{{ m.product.name|default:"-" }}</strong></td>
@@ -52,25 +53,25 @@
       </tr>
       {% endfor %}
     </tbody>
-    <tfoot><tr><td colspan="4">TOTAL GOODS RECEIVED</td><td class="num">{{ total_qty }}</td></tr></tfoot>
+    <tfoot><tr><td colspan="4">{% ds_text "TOTAL GOODS RECEIVED" %}</td><td class="num">{{ total_qty }}</td></tr></tfoot>
   </table>
 
-  <div class="note-box"><span>Note</span><div>{{ note|default:"-" }}</div></div>
+  <div class="note-box"><span>{% ds_text "Note" %}</span><div>{{ note|default:"-" }}</div></div>
 
-  <div class="receiving-note"><strong>Receiving Note:</strong> Please ensure goods are permitted for delivery. The sender is responsible for the contents. This receipt confirms quantity received only.</div>
+  <div class="receiving-note"><strong>{% ds_text "Receiving Note:" %}</strong> {% ds_text "Please ensure goods are permitted for delivery. The sender is responsible for the contents. This receipt confirms quantity received only." %}</div>
 
   <section class="signature-grid">
     <div class="signature-box">
-      <div class="signature-space">{% if receiver_signature_url %}<img src="{{ receiver_signature_url }}" alt="Receiver signature">{% endif %}</div>
+      <div class="signature-space">{% if receiver_signature_url %}<img src="{{ receiver_signature_url }}" alt="{% ds_text "Receiver signature" %}">{% endif %}</div>
       <div class="sig-line"></div>
-      <strong>Warehouse / Receiver</strong>
+      <strong>{% ds_text "Warehouse / Receiver" %}</strong>
       <small>{% if received_by %}{{ received_by.get_full_name|default:received_by.username }}{% endif %}</small>
     </div>
     <div class="signature-box">
       <div class="signature-space"></div>
       <div class="sig-line"></div>
-      <strong>Seller / Handover By</strong>
-      <small>Signature</small>
+      <strong>{% ds_text "Seller / Handover By" %}</strong>
+      <small>{% ds_text "Signature" %}</small>
     </div>
   </section>
 

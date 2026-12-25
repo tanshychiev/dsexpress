@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load ds_language %}
 {% block content %}
 <style>
   :root{
@@ -830,12 +831,12 @@
 
 </style>
 
-<div class="od-page-loader" id="odPageLoader" aria-live="polite" aria-label="Loading order details">
+<div class="od-page-loader" id="odPageLoader" aria-live="polite" aria-label="{% ds_text "Loading order details" %}">
   <div class="od-loader-box">
     <div class="od-loader-mark" aria-hidden="true"></div>
     <div>
-      <div class="od-loader-title">Loading order</div>
-      <div class="od-loader-subtitle">Preparing shipment details...</div>
+      <div class="od-loader-title">{% ds_text "Loading order" %}</div>
+      <div class="od-loader-subtitle">{% ds_text "Preparing shipment details..." %}</div>
     </div>
   </div>
 </div>
@@ -853,46 +854,46 @@
             </svg>
           </div>
           <div>
-            <h1 class="od-title">Order Details</h1>
-            <p class="od-subtitle">Shipment status, customer information, and complete order history.</p>
+            <h1 class="od-title">{% ds_text "Order Details" %}</h1>
+            <p class="od-subtitle">{% ds_text "Shipment status, customer information, and complete order history." %}</p>
           </div>
         </div>
 
         <div class="od-top-actions">
           <a class="od-btn" href="{% url 'order_list' %}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg>
-            Back to Orders
+            {% ds_text "Back to Orders" %}
           </a>
           <a class="od-btn" href="{% url 'audit_log_list' %}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11h6"></path><path d="M9 15h6"></path><path d="M9 7h6"></path><rect x="4" y="3" width="16" height="18" rx="2"></rect></svg>
-            Audit Logs
+            {% ds_text "Audit Logs" %}
           </a>
         </div>
       </div>
 
       <div class="od-summary">
         <div class="od-summary-card">
-          <div class="od-summary-label">Tracking Number</div>
+          <div class="od-summary-label">{% ds_text "Tracking Number" %}</div>
           <div class="od-summary-value od-mono">{{ order.tracking_no|default:"-" }}</div>
         </div>
 
         <div class="od-summary-card">
-          <div class="od-summary-label">Current Status</div>
+          <div class="od-summary-label">{% ds_text "Current Status" %}</div>
           <div class="od-summary-value">
             <span class="od-status-badge">
               <span class="od-status-dot"></span>
-              {{ order.get_status_display|default:"Created" }}
+              {% ds_text order.get_status_display|default:"Created" %}
             </span>
           </div>
         </div>
 
         <div class="od-summary-card">
-          <div class="od-summary-label">COD Amount</div>
+          <div class="od-summary-label">{% ds_text "COD Amount" %}</div>
           <div class="od-summary-value od-money">${{ order.cod|default:"0.00" }}</div>
         </div>
 
         <div class="od-summary-card">
-          <div class="od-summary-label">Shop</div>
+          <div class="od-summary-label">{% ds_text "Shop" %}</div>
           <div class="od-summary-value">{{ order.seller.name|default:"-" }}</div>
         </div>
       </div>
@@ -905,13 +906,13 @@
         <div class="od-progress-head">
           <h2 class="od-section-title">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18"></path><path d="m16 5 7 7-7 7"></path><circle cx="5" cy="12" r="2"></circle></svg>
-            Shipment Progress
+            {% ds_text "Shipment Progress" %}
           </h2>
-          <div class="od-current-caption">Current: <strong id="currentStatusText">{{ order.get_status_display|default:"Created" }}</strong></div>
+          <div class="od-current-caption">{% ds_text "Current:" %} <strong id="currentStatusText">{% ds_text order.get_status_display|default:"Created" %}</strong></div>
         </div>
 
         <div class="od-progress-scroll">
-          <div class="od-progress-track" id="dynamicProgressTrack" aria-label="Shipment progress"></div>
+          <div class="od-progress-track" id="dynamicProgressTrack" aria-label="{% ds_text "Shipment progress" %}"></div>
         </div>
 
         <div class="od-exception-banner" id="exceptionBanner">
@@ -925,18 +926,18 @@
         <section class="od-section">
           <div class="od-section-head">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"></path><path d="M14 2v6h6"></path><path d="M9 13h6"></path><path d="M9 17h6"></path></svg>
-            Order Information
+            {% ds_text "Order Information" %}
           </div>
           <div class="od-section-body">
             <div class="od-info-list">
-              <div class="od-info-row"><div class="od-key">Order Code</div><div class="od-value od-strong">{{ order.seller_order_code|default:"-" }}</div></div>
-              <div class="od-info-row"><div class="od-key">Seller Name</div><div class="od-value">{{ order.seller_name|default:"-" }}</div></div>
-              <div class="od-info-row"><div class="od-key">Product</div><div class="od-value">{{ order.product_desc|default:"-" }}</div></div>
-              <div class="od-info-row"><div class="od-key">Quantity</div><div class="od-value">{{ order.quantity|default:"0" }}</div></div>
-              <div class="od-info-row"><div class="od-key">Price</div><div class="od-value od-strong">${{ order.price|default:"0.00" }}</div></div>
-              <div class="od-info-row"><div class="od-key">Delivery Fee</div><div class="od-value">${{ order.delivery_fee|default:"0.00" }}</div></div>
-              <div class="od-info-row"><div class="od-key">Additional Fee</div><div class="od-value">${{ order.additional_fee|default:"0.00" }}</div></div>
-              <div class="od-info-row"><div class="od-key">Province Fee</div><div class="od-value">${{ order.province_fee|default:"0.00" }}</div></div>
+              <div class="od-info-row"><div class="od-key">{% ds_text "Order Code" %}</div><div class="od-value od-strong">{{ order.seller_order_code|default:"-" }}</div></div>
+              <div class="od-info-row"><div class="od-key">{% ds_text "Seller Name" %}</div><div class="od-value">{{ order.seller_name|default:"-" }}</div></div>
+              <div class="od-info-row"><div class="od-key">{% ds_text "Product" %}</div><div class="od-value">{{ order.product_desc|default:"-" }}</div></div>
+              <div class="od-info-row"><div class="od-key">{% ds_text "Quantity" %}</div><div class="od-value">{{ order.quantity|default:"0" }}</div></div>
+              <div class="od-info-row"><div class="od-key">{% ds_text "Price" %}</div><div class="od-value od-strong">${{ order.price|default:"0.00" }}</div></div>
+              <div class="od-info-row"><div class="od-key">{% ds_text "Delivery Fee" %}</div><div class="od-value">${{ order.delivery_fee|default:"0.00" }}</div></div>
+              <div class="od-info-row"><div class="od-key">{% ds_text "Additional Fee" %}</div><div class="od-value">${{ order.additional_fee|default:"0.00" }}</div></div>
+              <div class="od-info-row"><div class="od-key">{% ds_text "Province Fee" %}</div><div class="od-value">${{ order.province_fee|default:"0.00" }}</div></div>
             </div>
           </div>
         </section>
@@ -944,17 +945,17 @@
         <section class="od-section">
           <div class="od-section-head">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21a8 8 0 0 0-16 0"></path><circle cx="12" cy="7" r="4"></circle></svg>
-            Receiver Information
+            {% ds_text "Receiver Information" %}
           </div>
           <div class="od-section-body">
             <div class="od-info-list">
-              <div class="od-info-row"><div class="od-key">Name</div><div class="od-value od-strong">{{ order.receiver_name|default:"-" }}</div></div>
-              <div class="od-info-row"><div class="od-key">Phone</div><div class="od-value">{{ order.receiver_phone|default:"-" }}</div></div>
-              <div class="od-info-row"><div class="od-key">Address</div><div class="od-value">{{ order.receiver_address|default:"-" }}</div></div>
-              <div class="od-info-row"><div class="od-key">Printed</div><div class="od-value"><span class="od-mini-badge blue">{{ order.print_count|default:0 }} time{{ order.print_count|pluralize }}</span></div></div>
-              <div class="od-info-row"><div class="od-key">Created At</div><div class="od-value">{% if order.created_at %}{{ order.created_at|date:"Y-m-d h:i A" }}{% else %}-{% endif %}</div></div>
-              <div class="od-info-row"><div class="od-key">Updated At</div><div class="od-value">{% if order.updated_at %}{{ order.updated_at|date:"Y-m-d h:i A" }}{% else %}-{% endif %}</div></div>
-              <div class="od-info-row"><div class="od-key">Deleted</div><div class="od-value">{% if order.is_deleted %}<span class="od-mini-badge red">Yes</span>{% else %}<span class="od-mini-badge green">No</span>{% endif %}</div></div>
+              <div class="od-info-row"><div class="od-key">{% ds_text "Name" %}</div><div class="od-value od-strong">{{ order.receiver_name|default:"-" }}</div></div>
+              <div class="od-info-row"><div class="od-key">{% ds_text "Phone" %}</div><div class="od-value">{{ order.receiver_phone|default:"-" }}</div></div>
+              <div class="od-info-row"><div class="od-key">{% ds_text "Address" %}</div><div class="od-value">{{ order.receiver_address|default:"-" }}</div></div>
+              <div class="od-info-row"><div class="od-key">{% ds_text "Printed" %}</div><div class="od-value"><span class="od-mini-badge blue">{{ order.print_count|default:0 }} {% ds_text "time" %}{{ order.print_count|pluralize }}</span></div></div>
+              <div class="od-info-row"><div class="od-key">{% ds_text "Created At" %}</div><div class="od-value">{% if order.created_at %}{{ order.created_at|date:"Y-m-d h:i A" }}{% else %}-{% endif %}</div></div>
+              <div class="od-info-row"><div class="od-key">{% ds_text "Updated At" %}</div><div class="od-value">{% if order.updated_at %}{{ order.updated_at|date:"Y-m-d h:i A" }}{% else %}-{% endif %}</div></div>
+              <div class="od-info-row"><div class="od-key">{% ds_text "Deleted" %}</div><div class="od-value">{% if order.is_deleted %}<span class="od-mini-badge red">{% ds_text "Yes" %}</span>{% else %}<span class="od-mini-badge green">{% ds_text "No" %}</span>{% endif %}</div></div>
             </div>
           </div>
         </section>
@@ -965,7 +966,7 @@
         <section class="od-section">
           <div class="od-section-head">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"></path></svg>
-            Remark
+            {% ds_text "Remark" %}
           </div>
           <div class="od-section-body"><div class="od-note-box">{{ order.remark|default_if_none:""|default:"No remark." }}</div></div>
         </section>
@@ -973,7 +974,7 @@
         <section class="od-section">
           <div class="od-section-head">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v4"></path><path d="M12 16h.01"></path></svg>
-            Reason
+            {% ds_text "Reason" %}
           </div>
           <div class="od-section-body"><div class="od-note-box">{{ order.reason|default_if_none:""|default:"No reason." }}</div></div>
         </section>
@@ -984,22 +985,22 @@
         <div class="od-action-left">
           <a class="od-btn od-btn-primary" href="{% url 'order_label' order.id %}" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"></path><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
-            Print Label
+            {% ds_text "Print Label" %}
           </a>
           <a class="od-btn" href="{% url 'order_edit' order.id %}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"></path></svg>
-            Edit Order
+            {% ds_text "Edit Order" %}
           </a>
           <a class="od-btn" href="{% url 'create_order' %}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
-            Create New Shipment
+            {% ds_text "Create New Shipment" %}
           </a>
         </div>
 
         <div class="od-action-right">
           <a class="od-btn od-btn-danger" href="{% url 'order_delete' order.id %}">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="m19 6-1 15H6L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
-            Delete Order
+            {% ds_text "Delete Order" %}
           </a>
         </div>
       </div>
@@ -1009,9 +1010,9 @@
         <div class="od-history-head">
           <h2 class="od-section-title">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path><path d="M12 7v5l3 2"></path></svg>
-            Order Activity Timeline
+            {% ds_text "Order Activity Timeline" %}
           </h2>
-          <span class="od-history-count">{{ activities|length }} event{{ activities|length|pluralize }}</span>
+          <span class="od-history-count">{{ activities|length }} {% ds_text "event" %}{{ activities|length|pluralize }}</span>
         </div>
 
         <div class="od-timeline">
@@ -1070,18 +1071,18 @@
                   {% if a.actor %}
                     {{ a.actor.get_full_name|default:a.actor.username }}
                   {% elif a.is_reconstructed %}
-                    Creator not recorded
+                    {% ds_text "Creator not recorded" %}
                   {% else %}
-                    System / unknown user
+                    {% ds_text "System / unknown user" %}
                   {% endif %}
                 </span>
                 {% if a.is_reconstructed %}
                   <span class="od-meta-sep">•</span>
-                  <span>Reconstructed from existing records</span>
+                  <span>{% ds_text "Reconstructed from existing records" %}</span>
                 {% endif %}
                 {% if a.shipper %}
                   <span class="od-meta-sep">•</span>
-                  <span>Shipper: {{ a.shipper.name }}</span>
+                  <span>{% ds_text "Shipper:" %} {{ a.shipper.name }}</span>
                 {% endif %}
               </div>
 
@@ -1109,7 +1110,7 @@
         <summary>
           <span class="od-audit-title">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11h6"></path><path d="M9 15h6"></path><path d="M9 7h6"></path><rect x="4" y="3" width="16" height="18" rx="2"></rect></svg>
-            Technical Audit Logs ({{ logs|length }})
+            {% ds_text "Technical Audit Logs (" %}{{ logs|length }})
           </span>
           <svg class="od-audit-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
         </summary>
@@ -1118,24 +1119,24 @@
           <table class="od-audit-table">
             <thead>
               <tr>
-                <th style="width:180px;">Time</th>
-                <th style="width:150px;">User</th>
-                <th style="width:130px;">Action</th>
-                <th style="width:130px;">Field</th>
-                <th>Note</th>
+                <th style="width:180px;">{% ds_text "Time" %}</th>
+                <th style="width:150px;">{% ds_text "User" %}</th>
+                <th style="width:130px;">{% ds_text "Action" %}</th>
+                <th style="width:130px;">{% ds_text "Field" %}</th>
+                <th>{% ds_text "Note" %}</th>
               </tr>
             </thead>
             <tbody>
               {% for log in logs %}
               <tr>
                 <td>{{ log.created_at|date:"Y-m-d h:i A" }}</td>
-                <td>{% if log.created_by %}{{ log.created_by.get_full_name|default:log.created_by.username }}{% else %}System{% endif %}</td>
+                <td>{% if log.created_by %}{{ log.created_by.get_full_name|default:log.created_by.username }}{% else %}{% ds_text "System" %}{% endif %}</td>
                 <td>{{ log.action|default:"-" }}</td>
                 <td>{{ log.field_name|default:"-" }}</td>
                 <td>{{ log.note|default:"-" }}</td>
               </tr>
               {% empty %}
-              <tr><td colspan="5" class="od-empty">No audit logs yet.</td></tr>
+              <tr><td colspan="5" class="od-empty">{% ds_text "No audit logs yet." %}</td></tr>
               {% endfor %}
             </tbody>
           </table>
@@ -1349,7 +1350,7 @@
     }).join("");
 
     if (currentStatusText) {
-      currentStatusText.textContent = currentStatus.replaceAll("_", " ");
+      currentStatusText.textContent = window.dsUI(currentStatus.replaceAll("_", " "));
     }
 
     if (["VOID", "CANCELLED", "DELETED"].includes(currentStatus)) {

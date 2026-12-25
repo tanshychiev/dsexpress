@@ -1,4 +1,5 @@
 from __future__ import annotations
+from django.http import HttpResponseForbidden
 
 import datetime
 import json
@@ -471,9 +472,18 @@ def clearpp_detail(request: HttpRequest, batch_id: int) -> HttpResponse:
     from shipdispatch.delivery import is_dispatch
     from shipdispatch.models import DeliveryUpdate
     shipper_dispatch = is_dispatch(batch)
-    draft_ids = set(DeliveryUpdate.objects.filter(item__assignment__pp_batch=batch, kind=DeliveryUpdate.DELIVERED).values_list("item__order_id", flat=True)) if shipper_dispatch else set()
+    from shipdispatch.models import Assignment, ReturnRecord
+    from shipdispatch.rider_services import batch_summary
+    assignment = Assignment.objects.filter(pp_batch=batch).first() if shipper_dispatch else None
+    shipper_summary = batch_summary(assignment) if assignment else None
+    from shipdispatch.views import control_allowed
+    shipper_can_correct = control_allowed(request.user)
+    draft_map = {row["item"].order_id: row for row in shipper_summary["rows"]} if shipper_summary else {}
+    draft_ids = {order_id for order_id, row in draft_map.items() if row["draft"]}
     for it in items_qs:
         it.shipper_draft = it.order_id in draft_ids
+        it.shipper_return = draft_map.get(it.order_id, {}).get("returned")
+        it.shipper_payment = draft_map.get(it.order_id, {}).get("draft")
         o = it.order
         o.full_tracking = _full_tracking(o)
         o.cod_display = _pick_cod_for_item(it)
@@ -549,6 +559,27 @@ def clearpp_detail(request: HttpRequest, batch_id: int) -> HttpResponse:
 
     if request.method == "POST":
         action = (request.POST.get("action") or "").strip()
+        if action == "apply_shipper_drafts":
+            from shipdispatch.views import control_allowed
+            from shipdispatch.rider_services import active_deliveries
+            if not shipper_dispatch or not control_allowed(request.user):
+                return HttpResponseForbidden("Verification permission required.")
+            with transaction.atomic():
+                locked = PPDeliveryBatch.objects.select_for_update().get(pk=batch.pk)
+                if locked.status != PPDeliveryBatch.STATUS_PENDING or _stage1_done(locked):
+                    messages.error(request, "Tick is locked after Clear Delivery.")
+                    return redirect("clearpp_detail", batch_id=batch.id)
+                current = set(active_deliveries().filter(item__assignment__pp_batch=locked).values_list("item__order_id",flat=True))
+                normal = PPDeliveryItem.objects.filter(batch=locked,source_type=PPDeliveryItem.SOURCE_NORMAL)
+                before = list(normal.filter(ticked=True).values_list("order_id",flat=True))
+                normal.exclude(order_id__in=current).update(ticked=False)
+                normal.filter(order_id__in=current).update(ticked=True)
+                add_audit_log(module=AuditLog.MODULE_CLEAR_PP,obj=locked,action=AuditLog.ACTION_UPDATE,user=request.user,
+                              field_name="shipper_draft_ticks",old_value=json.dumps(before),new_value=json.dumps(sorted(current)),
+                              note="Staff applied current shipper delivery drafts; official clearing not finalized.")
+            messages.success(request,"Shipper delivery drafts applied for review.")
+            return redirect("clearpp_detail",batch_id=batch.id)
+
 
         if action == "save_reason_one":
             item_id = (request.POST.get("item_id") or "").strip()
@@ -806,6 +837,9 @@ def clearpp_detail(request: HttpRequest, batch_id: int) -> HttpResponse:
 
     return render(request, "deliverpp/clearpp_detail.html", {
         "shipper_dispatch": shipper_dispatch,
+        "shipper_assignment": assignment,
+        "shipper_summary": shipper_summary,
+        "shipper_can_correct": shipper_can_correct,
         "batch": batch,
         "settings_obj": settings_obj,
         "items": items,

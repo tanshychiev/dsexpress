@@ -1,7 +1,8 @@
 {% extends "customerportal/computer/base.html" %}
+{% load ds_language %}
 
 {% block title %}
-Province COD List | DS EXPRESS Computer Portal
+{% ds_text "Province COD List | DS EXPRESS Computer Portal" %}
 {% endblock %}
 
 {% block nav_cod_report %}active{% endblock %}
@@ -10,11 +11,11 @@ Province COD List | DS EXPRESS Computer Portal
 
 <header class="computer-topbar">
   <div>
-    <p class="computer-eyebrow">Province COD</p>
-    <h1>Province COD List</h1>
+    <p class="computer-eyebrow">{% ds_text "Province COD" %}</p>
+    <h1>{% ds_text "Province COD List" %}</h1>
 
     <p class="computer-subtitle">
-      Province COD orders, status, province fee and net balance for
+      {% ds_text "Province COD orders, status, province fee and net balance for" %}
       {{ seller.name }}.
     </p>
   </div>
@@ -26,7 +27,7 @@ Province COD List | DS EXPRESS Computer Portal
 
     <span>
       <strong>{{ seller.name }}</strong>
-      <small>Seller account</small>
+      <small>{% ds_text "Seller account" %}</small>
     </span>
   </div>
 </header>
@@ -36,15 +37,15 @@ Province COD List | DS EXPRESS Computer Portal
   <form method="get" class="computer-filter-form">
 
     <label class="computer-field">
-      <span>Period</span>
+      <span>{% ds_text "Period" %}</span>
 
       <select name="period" data-period-select>
-        <option value="today" {% if period == 'today' %}selected{% endif %}>Today</option>
-        <option value="yesterday" {% if period == 'yesterday' %}selected{% endif %}>Yesterday</option>
-        <option value="last_7_days" {% if period == 'last_7_days' %}selected{% endif %}>Last 7 days</option>
-        <option value="last_30_days" {% if period == 'last_30_days' %}selected{% endif %}>Last 30 days</option>
-        <option value="this_month" {% if period == 'this_month' %}selected{% endif %}>This month</option>
-        <option value="custom" {% if period == 'custom' %}selected{% endif %}>Custom date</option>
+        <option value="today" {% if period == 'today' %}selected{% endif %}>{% ds_text "Today" %}</option>
+        <option value="yesterday" {% if period == 'yesterday' %}selected{% endif %}>{% ds_text "Yesterday" %}</option>
+        <option value="last_7_days" {% if period == 'last_7_days' %}selected{% endif %}>{% ds_text "Last 7 days" %}</option>
+        <option value="last_30_days" {% if period == 'last_30_days' %}selected{% endif %}>{% ds_text "Last 30 days" %}</option>
+        <option value="this_month" {% if period == 'this_month' %}selected{% endif %}>{% ds_text "This month" %}</option>
+        <option value="custom" {% if period == 'custom' %}selected{% endif %}>{% ds_text "Custom date" %}</option>
       </select>
     </label>
 
@@ -53,21 +54,21 @@ Province COD List | DS EXPRESS Computer Portal
       data-custom-dates
     >
       <label class="computer-field">
-        <span>From</span>
+        <span>{% ds_text "From" %}</span>
         <input type="date" name="from" value="{{ date_from }}" max="{{ today_iso }}">
       </label>
 
       <label class="computer-field">
-        <span>To</span>
+        <span>{% ds_text "To" %}</span>
         <input type="date" name="to" value="{{ date_to }}" max="{{ today_iso }}">
       </label>
     </div>
 
-    <button type="submit" class="computer-apply-button">Apply</button>
+    <button type="submit" class="computer-apply-button">{% ds_text "Apply" %}</button>
   </form>
 
   <div class="computer-period-label">
-    <span>Showing data for</span>
+    <span>{% ds_text "Showing data for" %}</span>
     <strong>{{ period_label }}</strong>
   </div>
 
@@ -77,65 +78,65 @@ Province COD List | DS EXPRESS Computer Portal
 
   <article class="computer-stat-card">
     <div class="computer-stat-head">
-      <span>Province Orders</span>
+      <span>{% ds_text "Province Orders" %}</span>
       <b>⌖</b>
     </div>
     <strong>{{ total_orders }}</strong>
-    <small>Orders in province COD list</small>
+    <small>{% ds_text "Orders in province COD list" %}</small>
   </article>
 
   <article class="computer-stat-card warning">
     <div class="computer-stat-head">
-      <span>Sent COD</span>
+      <span>{% ds_text "Sent COD" %}</span>
       <b>◷</b>
     </div>
     <strong>{{ sent_cod_count }}</strong>
-    <small>Waiting province COD update</small>
+    <small>{% ds_text "Waiting province COD update" %}</small>
   </article>
 
   <article class="computer-stat-card success">
     <div class="computer-stat-head">
-      <span>Done</span>
+      <span>{% ds_text "Done" %}</span>
       <b>✓</b>
     </div>
     <strong>{{ done_count }}</strong>
-    <small>Delivered province orders</small>
+    <small>{% ds_text "Delivered province orders" %}</small>
   </article>
 
   <article class="computer-stat-card danger">
     <div class="computer-stat-head">
-      <span>Returned</span>
+      <span>{% ds_text "Returned" %}</span>
       <b>↩</b>
     </div>
     <strong>{{ returned_count }}</strong>
-    <small>Returned province orders</small>
+    <small>{% ds_text "Returned province orders" %}</small>
   </article>
 
   <article class="computer-stat-card money">
     <div class="computer-stat-head">
-      <span>Total COD</span>
+      <span>{% ds_text "Total COD" %}</span>
       <b>$</b>
     </div>
     <strong>${{ total_cod|floatformat:2 }}</strong>
-    <small>Province order COD</small>
+    <small>{% ds_text "Province order COD" %}</small>
   </article>
 
   <article class="computer-stat-card fee">
     <div class="computer-stat-head">
-      <span>Province Fee</span>
+      <span>{% ds_text "Province Fee" %}</span>
       <b>−</b>
     </div>
     <strong>${{ total_province_fee|floatformat:2 }}</strong>
-    <small>Total province fees</small>
+    <small>{% ds_text "Total province fees" %}</small>
   </article>
 
   <article class="computer-stat-card balance">
     <div class="computer-stat-head">
-      <span>Net Balance</span>
+      <span>{% ds_text "Net Balance" %}</span>
       <b>◎</b>
     </div>
     <strong>${{ net_balance|floatformat:2 }}</strong>
-    <small>COD minus province fee</small>
+    <small>{% ds_text "COD minus province fee" %}</small>
   </article>
 
 </section>
@@ -144,15 +145,15 @@ Province COD List | DS EXPRESS Computer Portal
 
   <header class="computer-card-header">
     <div>
-      <h2>Province COD Orders</h2>
-      <p>Orders sent to province delivery with COD.</p>
+      <h2>{% ds_text "Province COD Orders" %}</h2>
+      <p>{% ds_text "Orders sent to province delivery with COD." %}</p>
     </div>
 
     <div class="computer-table-tools">
       <input
         type="search"
         data-table-search="provinceCodTable"
-        placeholder="Search…"
+        placeholder="{% ds_text "Search…" %}"
       >
 
       <button
@@ -160,11 +161,11 @@ Province COD List | DS EXPRESS Computer Portal
         data-csv-button="provinceCodTable"
         data-filename="province-cod-list"
       >
-        Download Excel
+        {% ds_text "Download Excel" %}
       </button>
 
       <button type="button" data-print-button>
-        Print / PDF
+        {% ds_text "Print / PDF" %}
       </button>
     </div>
   </header>
@@ -177,16 +178,16 @@ Province COD List | DS EXPRESS Computer Portal
     >
       <thead>
         <tr>
-          <th data-type="date">Date</th>
-          <th>Tracking No.</th>
-          <th>Receiver</th>
-          <th>Phone</th>
-          <th>Address</th>
+          <th data-type="date">{% ds_text "Date" %}</th>
+          <th>{% ds_text "Tracking No." %}</th>
+          <th>{% ds_text "Receiver" %}</th>
+          <th>{% ds_text "Phone" %}</th>
+          <th>{% ds_text "Address" %}</th>
           <th data-type="number">COD</th>
-          <th data-type="number">Province Fee</th>
-          <th data-type="number">Net</th>
-          <th>Status</th>
-          <th>Reason / Remark</th>
+          <th data-type="number">{% ds_text "Province Fee" %}</th>
+          <th data-type="number">{% ds_text "Net" %}</th>
+          <th>{% ds_text "Status" %}</th>
+          <th>{% ds_text "Reason / Remark" %}</th>
         </tr>
       </thead>
 
@@ -230,14 +231,14 @@ Province COD List | DS EXPRESS Computer Portal
         </tr>
         {% empty %}
         <tr class="computer-empty-row">
-          <td colspan="10">No province COD orders.</td>
+          <td colspan="10">{% ds_text "No province COD orders." %}</td>
         </tr>
         {% endfor %}
       </tbody>
 
       <tfoot>
         <tr>
-          <td colspan="5">Total</td>
+          <td colspan="5">{% ds_text "Total" %}</td>
           <td>${{ total_cod|floatformat:2 }}</td>
           <td>${{ total_province_fee|floatformat:2 }}</td>
           <td>${{ net_balance|floatformat:2 }}</td>

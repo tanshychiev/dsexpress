@@ -1,16 +1,17 @@
 {% extends "base.html" %}
+{% load ds_language %}
 
-{% block title %}Province Expense{% endblock %}
-{% block page_title %}Province Expense{% endblock %}
+{% block title %}{% ds_text "Province Expense" %}{% endblock %}
+{% block page_title %}{% ds_text "Province Expense" %}{% endblock %}
 {% block page_subtitle %}Manage daily province sending expense{% endblock %}
 
 {% block content %}
 <div class="card" style="padding:18px;border-radius:16px;">
   <div class="toolbar">
-    <a class="btn btn-ghost" href="{% url 'finance_home' %}">← Finance Home</a>
+    <a class="btn btn-ghost" href="{% url 'finance_home' %}">{% ds_text "← Finance Home" %}</a>
   </div>
 
-  <div class="section-title">{% if edit_obj %}Edit Province Expense{% else %}Add Province Expense{% endif %}</div>
+  <div class="section-title">{% if edit_obj %}{% ds_text "Edit Province Expense" %}{% else %}{% ds_text "Add Province Expense" %}{% endif %}</div>
 
   <form method="post" class="form-grid">
     {% csrf_token %}
@@ -18,37 +19,37 @@
     <input type="hidden" name="row_id" value="{% if edit_obj %}{{ edit_obj.id }}{% endif %}">
 
     <div>
-      <div class="label">Expense Date</div>
-      {{ form.expense_date }}
+      <div class="label">{% ds_text "Expense Date" %}</div>
+      {% ds_widget form.expense_date %}
     </div>
 
     <div>
-      <div class="label">Amount (USD)</div>
-      {{ form.amount_usd }}
+      <div class="label">{% ds_text "Amount (USD)" %}</div>
+      {% ds_widget form.amount_usd %}
     </div>
 
     <div>
-      <div class="label">Note</div>
-      {{ form.note }}
+      <div class="label">{% ds_text "Note" %}</div>
+      {% ds_widget form.note %}
     </div>
 
     <div class="form-actions">
-      <button class="btn" type="submit">Save</button>
-      <a class="btn btn-ghost" href="{% url 'province_expense_list' %}">Clear</a>
+      <button class="btn" type="submit">{% ds_text "Save" %}</button>
+      <a class="btn btn-ghost" href="{% url 'province_expense_list' %}">{% ds_text "Clear" %}</a>
     </div>
   </form>
 
-  <div class="section-title" style="margin-top:18px;">Province Expense List</div>
+  <div class="section-title" style="margin-top:18px;">{% ds_text "Province Expense List" %}</div>
 
   <div style="overflow:auto;">
     <table class="ds-table list-table">
       <thead>
         <tr>
           <th>#</th>
-          <th>Date</th>
-          <th>Amount</th>
-          <th>Note</th>
-          <th>Action</th>
+          <th>{% ds_text "Date" %}</th>
+          <th>{% ds_text "Amount" %}</th>
+          <th>{% ds_text "Note" %}</th>
+          <th>{% ds_text "Action" %}</th>
         </tr>
       </thead>
       <tbody>
@@ -59,17 +60,17 @@
             <td>${{ r.amount_usd|floatformat:2 }}</td>
             <td>{{ r.note|default:"-" }}</td>
             <td>
-              <a class="mini-btn" href="{% url 'province_expense_list' %}?edit={{ r.id }}">Edit</a>
+              <a class="mini-btn" href="{% url 'province_expense_list' %}?edit={{ r.id }}">{% ds_text "Edit" %}</a>
               <form method="post" style="display:inline;">
                 {% csrf_token %}
                 <input type="hidden" name="action" value="delete">
                 <input type="hidden" name="row_id" value="{{ r.id }}">
-                <button class="mini-btn mini-danger js-confirm" type="submit" data-title="Delete Province Expense" data-text="Delete this province expense row?">Delete</button>
+                <button class="mini-btn mini-danger js-confirm" type="submit" data-title="{% ds_text "Delete Province Expense" %}" data-text="Delete this province expense row?">{% ds_text "Delete" %}</button>
               </form>
             </td>
           </tr>
         {% empty %}
-          <tr><td colspan="5" style="text-align:center;opacity:.7;">No data.</td></tr>
+          <tr><td colspan="5" style="text-align:center;opacity:.7;">{% ds_text "No data." %}</td></tr>
         {% endfor %}
       </tbody>
     </table>

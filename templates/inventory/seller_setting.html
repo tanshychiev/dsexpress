@@ -1,6 +1,7 @@
 {% extends "inventory/base_inventory.html" %}
+{% load ds_language %}
 
-{% block title %}Seller Stock Setting - DS Express{% endblock %}
+{% block title %}{% ds_text "Seller Stock Setting - DS Express" %}{% endblock %}
 
 {% block inventory_content %}
 <div class="inv-head">
@@ -17,28 +18,28 @@
 
     <div class="form-grid">
       <div class="form-row">
-        <label>Stock Mode</label>
+        <label>{% ds_text "Stock Mode" %}</label>
         {{ form.stock_mode }}
         {{ form.stock_mode.errors }}
       </div>
 
       <div class="form-row">
-        <label>Show Stock in Seller Portal</label>
+        <label>{% ds_text "Show Stock in Seller Portal" %}</label>
         {{ form.show_stock_in_portal }}
         {{ form.show_stock_in_portal.errors }}
-        <div class="form-help">Seller can see current stock only, not history.</div>
+        <div class="form-help">{% ds_text "Seller can see current stock only, not history." %}</div>
       </div>
 
       <div class="form-row">
-        <label>Note</label>
+        <label>{% ds_text "Note" %}</label>
         {{ form.note }}
         {{ form.note.errors }}
       </div>
     </div>
 
     <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
-      <button class="btn-green" type="submit">Save Setting</button>
-      <a class="btn-soft" href="{% url 'inventory:list' %}">Cancel</a>
+      <button class="btn-green" type="submit">{% ds_text "Save Setting" %}</button>
+      <a class="btn-soft" href="{% url 'inventory:list' %}">{% ds_text "Cancel" %}</a>
     </div>
   </form>
 </div>

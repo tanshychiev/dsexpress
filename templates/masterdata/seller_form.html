@@ -1,10 +1,11 @@
 {% extends "base.html" %}
+{% load ds_language %}
 
 {% block page_title %}
-  {% if mode == "edit" %}Edit Seller{% else %}New Seller{% endif %}
+  {% if mode == "edit" %}{% ds_text "Edit Seller" %}{% else %}{% ds_text "New Seller" %}{% endif %}
 {% endblock %}
 
-{% block page_subtitle %}Shop profile, portal users and activity{% endblock %}
+{% block page_subtitle %}{% ds_text "Shop profile, portal users and activity" %}{% endblock %}
 
 {% block content %}
 <style>
@@ -274,7 +275,7 @@
 
 <div class="seller-page">
   {% if error %}
-    <div class="seller-alert">{{ error }}</div>
+    <div class="seller-alert">{% ds_text error %}</div>
   {% endif %}
 
   <div class="seller-grid">
@@ -282,7 +283,7 @@
       <header class="seller-card-head">
         <div>
           <h2 class="seller-card-title">
-            {% if mode == "edit" %}Update Seller{% else %}Create Seller{% endif %}
+            {% if mode == "edit" %}{% ds_text "Update Seller" %}{% else %}{% ds_text "Create Seller" %}{% endif %}
           </h2>
           <div class="seller-card-sub">
             Manage the shop profile, owner login and additional-user limit.
@@ -291,9 +292,9 @@
 
         {% if mode == "edit" %}
           {% if row.is_active %}
-            <span class="seller-pill seller-pill-active">Active Seller</span>
+            <span class="seller-pill seller-pill-active">{% ds_text "Active Seller" %}</span>
           {% else %}
-            <span class="seller-pill seller-pill-disabled">Inactive Seller</span>
+            <span class="seller-pill seller-pill-disabled">{% ds_text "Inactive Seller" %}</span>
           {% endif %}
         {% endif %}
       </header>
@@ -302,11 +303,11 @@
         <form method="post" novalidate>
           {% csrf_token %}
 
-          <h3 class="seller-section-title">Seller information</h3>
+          <h3 class="seller-section-title">{% ds_text "Seller information" %}</h3>
 
           <div class="seller-form-grid">
             <div class="seller-field">
-              <label for="seller_name">Name</label>
+              <label for="seller_name">{% ds_text "Name" %}</label>
               <input
                 id="seller_name"
                 class="seller-input"
@@ -317,7 +318,7 @@
             </div>
 
             <div class="seller-field">
-              <label for="seller_phone">Phone</label>
+              <label for="seller_phone">{% ds_text "Phone" %}</label>
               <input
                 id="seller_phone"
                 class="seller-input"
@@ -327,7 +328,7 @@
             </div>
 
             <div class="seller-field full">
-              <label for="seller_address">Address</label>
+              <label for="seller_address">{% ds_text "Address" %}</label>
               <input
                 id="seller_address"
                 class="seller-input"
@@ -338,13 +339,13 @@
 
             {% if mode == "edit" %}
               <div class="seller-field">
-                <label>Seller Code</label>
+                <label>{% ds_text "Seller Code" %}</label>
                 <input class="seller-input" value="{{ row.code }}" disabled>
               </div>
             {% endif %}
 
             <div class="seller-field">
-              <label>Seller Status</label>
+              <label>{% ds_text "Seller Status" %}</label>
               <label class="seller-check">
                 <input
                   type="checkbox"
@@ -352,21 +353,21 @@
                   value="1"
                   {% if row.is_active %}checked{% endif %}
                 >
-                <span>Active seller</span>
+                <span>{% ds_text "Active seller" %}</span>
               </label>
               <div class="seller-hint">
-                When inactive, the owner and every linked shop user are blocked.
+                {% ds_text "When inactive, the owner and every linked shop user are blocked." %}
               </div>
             </div>
           </div>
 
           <div class="seller-divider"></div>
 
-          <h3 class="seller-section-title">Portal users</h3>
+          <h3 class="seller-section-title">{% ds_text "Portal users" %}</h3>
 
           <div class="seller-form-grid">
             <div class="seller-field">
-              <label for="max_portal_users">Maximum Additional Users</label>
+              <label for="max_portal_users">{% ds_text "Maximum Additional Users" %}</label>
               <input
                 id="max_portal_users"
                 class="seller-input"
@@ -385,12 +386,12 @@
 
             {% if mode == "edit" and activity %}
               <div class="seller-field">
-                <label>Current User Usage</label>
+                <label>{% ds_text "Current User Usage" %}</label>
                 <div class="seller-check">
                   <span>
                     {{ activity.active_additional_count }} active /
-                    {{ row.max_portal_users }} allowed ·
-                    {{ activity.available_slots }} available
+                    {{ row.max_portal_users }} {% ds_text "allowed ·" %}
+                    {{ activity.available_slots }} {% ds_text "available" %}
                   </span>
                 </div>
               </div>
@@ -399,7 +400,7 @@
 
           <div class="seller-divider"></div>
 
-          <h3 class="seller-section-title">Main owner login</h3>
+          <h3 class="seller-section-title">{% ds_text "Main owner login" %}</h3>
 
           <div class="seller-form-grid">
             <div class="seller-field full">
@@ -411,7 +412,7 @@
                   value="1"
                   {% if portal_data.portal_enabled %}checked{% endif %}
                 >
-                <span>Enable main owner portal login</span>
+                <span>{% ds_text "Enable main owner portal login" %}</span>
               </label>
               <div class="seller-hint">
                 Additional users are managed by the owner from Shop Users.
@@ -419,20 +420,20 @@
             </div>
 
             <div class="seller-field">
-              <label for="portal_username">Owner Username</label>
+              <label for="portal_username">{% ds_text "Owner Username" %}</label>
               <input
                 id="portal_username"
                 class="seller-input portal-input"
                 name="portal_username"
                 value="{{ portal_data.portal_username|default:'' }}"
-                placeholder="Shop username"
+                placeholder="{% ds_text "Shop username" %}"
                 autocomplete="off"
               >
             </div>
 
             <div class="seller-field">
               <label for="portal_password">
-                {% if mode == "edit" %}Reset / New Password{% else %}Temporary Password{% endif %}
+                {% if mode == "edit" %}{% ds_text "Reset / New Password" %}{% else %}{% ds_text "Temporary Password" %}{% endif %}
               </label>
               <input
                 id="portal_password"
@@ -448,10 +449,10 @@
 
           <div class="seller-actions">
             <a class="seller-btn seller-btn-ghost" href="{% url 'seller_list' %}">
-              Cancel
+              {% ds_text "Cancel" %}
             </a>
             <button class="seller-btn seller-btn-primary" type="submit">
-              Save Seller
+              {% ds_text "Save Seller" %}
             </button>
           </div>
         </form>
@@ -461,7 +462,7 @@
     <section class="seller-card">
       <header class="seller-card-head">
         <div>
-          <h2 class="seller-card-title">Portal Overview</h2>
+          <h2 class="seller-card-title">{% ds_text "Portal Overview" %}</h2>
           <div class="seller-card-sub">
             Combined activity for the owner and additional users.
           </div>
@@ -472,7 +473,7 @@
             class="seller-btn seller-btn-ghost"
             href="{% url 'seller_portal_report' row.id %}"
           >
-            Full Report
+            {% ds_text "Full Report" %}
           </a>
         {% endif %}
       </header>
@@ -482,28 +483,28 @@
           <div class="seller-status-row" style="margin-bottom:12px;">
             {% if activity.is_online_now %}
               <span class="seller-pill seller-pill-online">
-                {{ activity.online_count }} Online Now
+                {{ activity.online_count }} {% ds_text "Online Now" %}
               </span>
             {% else %}
-              <span class="seller-pill seller-pill-offline">Offline</span>
+              <span class="seller-pill seller-pill-offline">{% ds_text "Offline" %}</span>
             {% endif %}
 
             {% if activity.portal_enabled %}
-              <span class="seller-pill seller-pill-active">Owner Login Enabled</span>
+              <span class="seller-pill seller-pill-active">{% ds_text "Owner Login Enabled" %}</span>
             {% else %}
-              <span class="seller-pill seller-pill-disabled">Owner Login Disabled</span>
+              <span class="seller-pill seller-pill-disabled">{% ds_text "Owner Login Disabled" %}</span>
             {% endif %}
           </div>
 
           <div class="seller-stat-grid">
             <article class="seller-stat">
-              <div class="seller-stat-label">Linked Accounts</div>
+              <div class="seller-stat-label">{% ds_text "Linked Accounts" %}</div>
               <div class="seller-stat-value">{{ activity.total_linked_accounts }}</div>
-              <div class="seller-stat-note">Owner and additional users</div>
+              <div class="seller-stat-note">{% ds_text "Owner and additional users" %}</div>
             </article>
 
             <article class="seller-stat">
-              <div class="seller-stat-label">Active Additional Users</div>
+              <div class="seller-stat-label">{% ds_text "Active Additional Users" %}</div>
               <div class="seller-stat-value">
                 {{ activity.active_additional_count }} / {{ row.max_portal_users }}
               </div>
@@ -511,35 +512,35 @@
             </article>
 
             <article class="seller-stat">
-              <div class="seller-stat-label">Online Now</div>
+              <div class="seller-stat-label">{% ds_text "Online Now" %}</div>
               <div class="seller-stat-value">{{ activity.online_count }}</div>
-              <div class="seller-stat-note">Active within 5 minutes</div>
+              <div class="seller-stat-note">{% ds_text "Active within 5 minutes" %}</div>
             </article>
 
             <article class="seller-stat">
-              <div class="seller-stat-label">Roles</div>
+              <div class="seller-stat-label">{% ds_text "Roles" %}</div>
               <div class="seller-stat-value">{{ activity.role_count }}</div>
-              <div class="seller-stat-note">Seller permission roles</div>
+              <div class="seller-stat-note">{% ds_text "Seller permission roles" %}</div>
             </article>
 
             <article class="seller-stat">
-              <div class="seller-stat-label">Today Usage</div>
-              <div class="seller-stat-value">{{ activity.today_total_minutes }} min</div>
+              <div class="seller-stat-label">{% ds_text "Today Usage" %}</div>
+              <div class="seller-stat-value">{{ activity.today_total_minutes }} {% ds_text "min" %}</div>
               <div class="seller-stat-note">
-                {{ activity.today_active_users }} users · {{ activity.today_page_views }} views
+                {{ activity.today_active_users }} {% ds_text "users ·" %} {{ activity.today_page_views }} {% ds_text "views" %}
               </div>
             </article>
 
             <article class="seller-stat">
-              <div class="seller-stat-label">This Month Usage</div>
-              <div class="seller-stat-value">{{ activity.month_total_minutes }} min</div>
+              <div class="seller-stat-label">{% ds_text "This Month Usage" %}</div>
+              <div class="seller-stat-value">{{ activity.month_total_minutes }} {% ds_text "min" %}</div>
               <div class="seller-stat-note">
-                {{ activity.month_active_users }} users · {{ activity.month_page_views }} views
+                {{ activity.month_active_users }} {% ds_text "users ·" %} {{ activity.month_page_views }} {% ds_text "views" %}
               </div>
             </article>
 
             <article class="seller-stat">
-              <div class="seller-stat-label">Archived Users</div>
+              <div class="seller-stat-label">{% ds_text "Archived Users" %}</div>
               <div class="seller-stat-value">{{ activity.archived_count }}</div>
               <div class="seller-stat-note">
                 {{ activity.disabled_count }} disabled, not archived
@@ -547,7 +548,7 @@
             </article>
 
             <article class="seller-stat">
-              <div class="seller-stat-label">Last Activity</div>
+              <div class="seller-stat-label">{% ds_text "Last Activity" %}</div>
               <div class="seller-stat-value" style="font-size:12px;">
                 {% if activity.last_activity_at %}
                   {{ activity.last_activity_at|date:"d M Y, H:i" }}
@@ -556,7 +557,7 @@
                 {% endif %}
               </div>
               <div class="seller-stat-note">
-                Owner: {{ activity.portal_username|default:"Not created" }}
+                {% ds_text "Owner:" %} {{ activity.portal_username|default:"Not created" }}
               </div>
             </article>
           </div>
@@ -573,7 +574,7 @@
     <section class="seller-card seller-wide-card">
       <header class="seller-card-head">
         <div>
-          <h2 class="seller-card-title">Linked Portal Accounts</h2>
+          <h2 class="seller-card-title">{% ds_text "Linked Portal Accounts" %}</h2>
           <div class="seller-card-sub">
             These users share the same seller, orders, reports and inventory.
           </div>
@@ -584,13 +585,13 @@
         <table class="seller-table">
           <thead>
             <tr>
-              <th>User</th>
-              <th>Username</th>
-              <th>Account Type</th>
-              <th>Role</th>
-              <th>Status</th>
-              <th>Last Login</th>
-              <th>Created</th>
+              <th>{% ds_text "User" %}</th>
+              <th>{% ds_text "Username" %}</th>
+              <th>{% ds_text "Account Type" %}</th>
+              <th>{% ds_text "Role" %}</th>
+              <th>{% ds_text "Status" %}</th>
+              <th>{% ds_text "Last Login" %}</th>
+              <th>{% ds_text "Created" %}</th>
             </tr>
           </thead>
 
@@ -613,27 +614,27 @@
                 <td>{{ account.user.username }}</td>
                 <td>
                   {% if account.is_main_owner %}
-                    <span class="seller-pill seller-pill-owner">Main Owner</span>
+                    <span class="seller-pill seller-pill-owner">{% ds_text "Main Owner" %}</span>
                   {% else %}
-                    Additional User
+                    {% ds_text "Additional User" %}
                   {% endif %}
                 </td>
                 <td>
                   {% if account.is_main_owner %}
-                    Full Access
+                    {% ds_text "Full Access" %}
                   {% elif account.seller_role %}
                     {{ account.seller_role.name }}
                   {% else %}
-                    No role
+                    {% ds_text "No role" %}
                   {% endif %}
                 </td>
                 <td>
                   {% if account.is_archived %}
-                    <span class="seller-pill seller-pill-archived">Archived</span>
+                    <span class="seller-pill seller-pill-archived">{% ds_text "Archived" %}</span>
                   {% elif account.user.is_active %}
-                    <span class="seller-pill seller-pill-active">Active</span>
+                    <span class="seller-pill seller-pill-active">{% ds_text "Active" %}</span>
                   {% else %}
-                    <span class="seller-pill seller-pill-disabled">Disabled</span>
+                    <span class="seller-pill seller-pill-disabled">{% ds_text "Disabled" %}</span>
                   {% endif %}
                 </td>
                 <td>
@@ -661,7 +662,7 @@
       <section class="seller-card">
         <header class="seller-card-head">
           <div>
-            <h2 class="seller-card-title">Most Used Pages</h2>
+            <h2 class="seller-card-title">{% ds_text "Most Used Pages" %}</h2>
             <div class="seller-card-sub">Current month usage.</div>
           </div>
         </header>
@@ -673,9 +674,9 @@
                 <div class="seller-mini-row">
                   <div class="seller-mini-main">
                     <strong>{{ page.page_name|default:page.page_key }}</strong>
-                    <small>{{ page.page_views }} page views</small>
+                    <small>{{ page.page_views }} {% ds_text "page views" %}</small>
                   </div>
-                  <div class="seller-mini-value">{{ page.active_minutes }} min</div>
+                  <div class="seller-mini-value">{{ page.active_minutes }} {% ds_text "min" %}</div>
                 </div>
               {% endfor %}
             </div>
@@ -688,7 +689,7 @@
       <section class="seller-card">
         <header class="seller-card-head">
           <div>
-            <h2 class="seller-card-title">Recent Login Sessions</h2>
+            <h2 class="seller-card-title">{% ds_text "Recent Login Sessions" %}</h2>
             <div class="seller-card-sub">Latest sessions for all linked users.</div>
           </div>
         </header>
@@ -706,7 +707,7 @@
                     </small>
                   </div>
                   <div class="seller-mini-value">
-                    {% if session.logout_at %}Logged out{% else %}Open{% endif %}
+                    {% if session.logout_at %}{% ds_text "Logged out" %}{% else %}{% ds_text "Open" %}{% endif %}
                   </div>
                 </div>
               {% endfor %}

@@ -1,0 +1,6 @@
+{% load ds_language %}
+{% ds_lang as ds_ui_language %}
+<div class="ds-language-switch" role="group" aria-label="{% ds_text 'Switch language' %}">
+  <button type="button" data-ds-ui-lang="en" aria-label="English" aria-pressed="{% if ds_ui_language == 'en' %}true{% else %}false{% endif %}">EN</button>
+  <button type="button" data-ds-ui-lang="km" aria-label="ភាសាខ្មែរ" aria-pressed="{% if ds_ui_language == 'km' %}true{% else %}false{% endif %}">ខ្មែរ</button>
+</div>

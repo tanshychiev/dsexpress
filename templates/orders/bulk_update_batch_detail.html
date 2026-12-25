@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load ds_language %}
 {% block content %}
 <style>
   .wrap{max-width:1200px;margin:0 auto;padding:16px;}
@@ -20,21 +21,21 @@
 <div class="wrap">
 
   <div class="card">
-    <div class="title">Batch {{ batch.id }} - {{ batch.filename }}</div>
-    <div class="muted">Created at: {{ batch.created_at }}</div>
+    <div class="title">{% ds_text "Batch" %} {{ batch.id }} - {{ batch.filename }}</div>
+    <div class="muted">{% ds_text "Created at:" %} {{ batch.created_at }}</div>
     <div style="margin-top:10px;">
-      <a class="btn btn-outline" href="{% url 'bulk_update' %}">Back</a>
+      <a class="btn btn-outline" href="{% url 'bulk_update' %}">{% ds_text "Back" %}</a>
     </div>
   </div>
 
-  {% if errors %}<div class="card" role="alert" style="border:1px solid #fca5a5;color:#991b1b"><strong>Upload issues — affected rows were not saved</strong><ul>{% for error in errors %}<li>{{ error }}</li>{% endfor %}</ul></div>{% endif %}
+  {% if errors %}<div class="card" role="alert" style="border:1px solid #fca5a5;color:#991b1b"><strong>Upload issues — affected rows were not saved</strong><ul>{% for error in errors %}<li>{% ds_text error %}</li>{% endfor %}</ul></div>{% endif %}
   <div class="card">
-    <div class="title">Updated Rows (Before → After)</div>
+    <div class="title">{% ds_text "Updated Rows (Before → After)" %}</div>
 
     <div class="muted" style="margin-bottom:12px;">{{ changed_count }} changed rows · unchanged fields and skipped orders are hidden.</div>
     {% if unreadable_count %}<p role="alert">{{ unreadable_count }} older updated rows have unreadable snapshots. Their changes cannot be recovered from this history.</p>{% endif %}
     <div style="overflow-x:auto"><table>
-      <thead><tr><th>Order ID</th><th>Tracking</th><th>Changed field</th><th>Before</th><th>After</th></tr></thead>
+      <thead><tr><th>{% ds_text "Order ID" %}</th><th>{% ds_text "Tracking" %}</th><th>{% ds_text "Changed field" %}</th><th>{% ds_text "Before" %}</th><th>{% ds_text "After" %}</th></tr></thead>
       <tbody>
         {% for it in page_obj.object_list %}
           {% for change in it.changes %}
@@ -55,11 +56,11 @@
     {% if page_obj.paginator.num_pages > 1 %}
     <div style="margin-top:12px;">
       {% if page_obj.has_previous %}
-        <a class="btn btn-outline" href="?{{ params }}&page={{ page_obj.previous_page_number }}">Prev</a>
+        <a class="btn btn-outline" href="?{{ params }}&page={{ page_obj.previous_page_number }}">{% ds_text "Prev" %}</a>
       {% endif %}
-      <span style="margin:0 10px;">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+      <span style="margin:0 10px;">{% ds_text "Page" %} {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
       {% if page_obj.has_next %}
-        <a class="btn btn-outline" href="?{{ params }}&page={{ page_obj.next_page_number }}">Next</a>
+        <a class="btn btn-outline" href="?{{ params }}&page={{ page_obj.next_page_number }}">{% ds_text "Next" %}</a>
       {% endif %}
     </div>
     {% endif %}

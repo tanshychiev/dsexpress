@@ -1,0 +1,103 @@
+/* DS Express Rider v2 — locally bundled Khmer font; no overseas font CDN. */
+body.ds-rider-modern{--ds-green:#087847;--ds-deep:#075333;--ds-mint:#e7f4ec;--ds-paper:#fff;--ds-bg:#f3f7f5;--ds-ink:#102e24;--ds-muted:#566b62;--ds-line:#dce7e1;--ds-warn:#8f5300;--ds-danger:#b42318;background:var(--ds-bg)!important;color:var(--ds-ink);font-family:system-ui,"DS Noto Khmer",sans-serif;font-size:16px;line-height:1.55}
+html[lang=km] body.ds-rider-modern,html[lang=km] body.ds-rider-modern .ds-assign{font-family:"DS Noto Khmer",system-ui,sans-serif;line-height:1.72;letter-spacing:0}
+body.ds-rider-modern button,body.ds-rider-modern input,body.ds-rider-modern select,body.ds-rider-modern textarea{font-family:inherit;letter-spacing:normal}
+body.ds-rider-modern [hidden]{display:none!important}
+body.ds-rider-modern>header{position:sticky!important;top:0;z-index:40!important;display:flex!important;justify-content:flex-start!important;align-items:center!important;gap:10px!important;background:linear-gradient(118deg,#064b30,#087847)!important;padding:12px max(16px,calc((100vw - 640px)/2))!important;min-height:66px;box-shadow:0 3px 15px #1235211f}
+body.ds-rider-modern>header strong{flex:1;min-width:0;font-family:system-ui,"DS Noto Khmer",sans-serif;font-weight:800;letter-spacing:.025em;font-size:17px!important;color:white}
+body.ds-rider-modern>header .ds-language-switch{margin-left:auto;background:#ffffff16;border-color:#ffffff60}
+body.ds-rider-modern>header .ds-language-switch button{background:transparent!important;color:white!important;font-size:13px!important;min-height:34px!important;min-width:43px!important}
+body.ds-rider-modern>header .ds-language-switch button[aria-pressed=true]{color:var(--ds-deep)!important;background:white!important}
+body.ds-rider-modern>main{max-width:680px!important;padding:18px 16px calc(110px + env(safe-area-inset-bottom,0px))!important}
+body.ds-rider-modern>main:has(.ds-rider-login){max-width:440px!important;padding-top:36px!important}
+body.ds-rider-modern main h1{font-size:clamp(23px,5.6vw,29px);font-weight:800;line-height:1.4;letter-spacing:-.025em;margin:0 0 8px;color:var(--ds-ink)}
+html[lang=km] body.ds-rider-modern main h1{letter-spacing:0;line-height:1.55}
+body.ds-rider-modern main h2{font-size:18px!important;font-weight:750;line-height:1.55;margin:0 0 12px}
+body.ds-rider-modern main h3{font-size:16px;font-weight:700;line-height:1.55;margin:0 0 8px}
+body.ds-rider-modern main p{margin:0 0 12px;overflow-wrap:anywhere}
+body.ds-rider-modern main .muted,body.ds-rider-modern main .sub{font-size:13px;line-height:1.65;color:var(--ds-muted)}
+body.ds-rider-modern main section:not(.ds-simple-collection){background:#fff;border:1px solid var(--ds-line);border-radius:19px;box-shadow:0 2px 10px #20443808;padding:16px;margin:0 0 14px;min-width:0}
+body.ds-rider-modern main section.ds-hero{background:linear-gradient(132deg,#075333,#09854c)!important;padding:20px;color:white;border:none!important}
+body.ds-rider-modern main section.ds-hero h1{color:white;margin:0 0 7px}
+body.ds-rider-modern main label{display:block;font-size:14px;font-weight:650;margin:10px 0 6px;color:var(--ds-ink)}
+body.ds-rider-modern main input:not([type=checkbox]):not([type=radio]):not([type=hidden]),body.ds-rider-modern main select,body.ds-rider-modern main textarea{font-size:16px;line-height:1.45;min-height:48px;border:1px solid #cbdcd3;background:#fff;color:var(--ds-ink);border-radius:12px;padding:12px;width:100%;max-width:100%;min-width:0;box-shadow:none}
+body.ds-rider-modern main textarea{min-height:78px;resize:vertical}
+body.ds-rider-modern :is(input,select,textarea,button,a):focus-visible{outline:3px solid #7fd4a4;outline-offset:2px}
+body.ds-rider-modern main button,body.ds-rider-modern main .ds-rider-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:13px;font-size:15px;font-weight:700;line-height:1.5;padding:12px 15px;text-decoration:none;cursor:pointer;touch-action:manipulation;white-space:normal;box-shadow:none;background:var(--ds-green);color:white;border:1px solid transparent}
+body.ds-rider-modern main :is(button,.ds-rider-btn):not(.secondary):not(.ds-light):not(.ds-danger):not(.danger):not(.ds-eye):not(.ds-rider-outline):not(.ds-rider-warn):not(.ds-rider-action-soft){background:var(--ds-green);color:white}
+body.ds-rider-modern main :is(button.secondary,.ds-light,.ds-rider-outline){background:var(--ds-mint)!important;color:var(--ds-deep)!important;border:1px solid #cfe6d7}
+body.ds-rider-modern main :is(button.ds-danger,button.danger){background:#fff0ef!important;color:var(--ds-danger)!important}
+body.ds-rider-modern main button:disabled{opacity:.55;cursor:not-allowed}
+body.ds-rider-modern main .ds-rider-full{width:100%;margin-top:10px}
+body.ds-rider-modern main .ds-rider-warn{background:#fff5e2!important;color:var(--ds-warn)!important;border:1px solid #f2d9ac}
+body.ds-rider-modern main .ds-rider-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+body.ds-rider-modern main .ds-rider-toolbar>*{flex:1;min-width:0}
+body.ds-rider-modern main .ds-rider-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+body.ds-rider-modern main .ds-rider-grid>*{min-width:0}
+body.ds-rider-modern main .ds-rider-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+body.ds-rider-modern main .ds-rider-stat{display:flex;flex-direction:column;gap:4px;padding:12px;background:#f1f6f3;border:1px solid var(--ds-line);border-radius:14px;min-width:0}
+body.ds-rider-modern main .ds-rider-stat small{font-size:12px;color:var(--ds-muted);line-height:1.55;overflow-wrap:anywhere}
+body.ds-rider-modern main .ds-rider-stat b{font-size:24px;line-height:1.2;color:var(--ds-deep);font-variant-numeric:tabular-nums}
+body.ds-rider-modern main .ds-rider-stat.warn{background:#fff4de;color:var(--ds-warn)}
+body.ds-rider-modern main .ds-rider-stat.warn b{color:var(--ds-warn)}
+body.ds-rider-modern main .ds-rider-actions{display:grid;gap:10px;margin:14px 0}
+body.ds-rider-modern main .ds-rider-action{display:flex!important;align-items:center;gap:13px;text-align:left;min-height:67px;border-radius:16px;padding:13px 16px;border:1px solid var(--ds-line);background:#fff;color:var(--ds-deep);font-size:17px;font-weight:750;box-shadow:0 2px 8px #254b3308;text-decoration:none}
+body.ds-rider-modern main .ds-rider-action.primary{background:linear-gradient(110deg,#075333,#087847);color:white}
+body.ds-rider-modern main .ds-rider-action.rider-return{background:#e0f3e8}
+body.ds-rider-modern main .ds-rider-action.rider-problem{color:var(--ds-warn);background:#fff1d8;border-color:#f1d9ad}
+body.ds-rider-modern main .ds-rider-action svg{width:28px;height:28px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.ds-rider-modern main .ds-rider-action .arrow{margin-left:auto;font-size:24px;line-height:1}
+body.ds-rider-modern .ds-mobile-nav,body.ds-rider-modern .ds-support-nav{position:fixed!important;left:50%!important;transform:translateX(-50%)!important;bottom:0!important;z-index:35!important;width:min(100%,680px)!important;display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px!important;padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))!important;background:#fff!important;border-top:1px solid var(--ds-line);box-shadow:0 -5px 24px #183b2511;border-radius:18px 18px 0 0}
+body.ds-rider-modern :is(.ds-mobile-nav,.ds-support-nav) a{color:#536961;font-size:12px!important;line-height:1.45!important;font-weight:650;min-height:57px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;padding:6px 2px;text-align:center;border-radius:12px;min-width:0;overflow-wrap:anywhere}
+html[lang=km] body.ds-rider-modern :is(.ds-mobile-nav,.ds-support-nav) a{font-size:11px!important;line-height:1.55!important}
+body.ds-rider-modern :is(.ds-mobile-nav,.ds-support-nav) svg{width:23px;height:23px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.ds-rider-modern :is(.ds-mobile-nav,.ds-support-nav) a[aria-current=page]{background:#e1f2e7;color:var(--ds-deep);font-weight:800}
+body.ds-rider-modern #ds-support-entry{position:static!important;display:flex!important;align-items:center;justify-content:center;min-height:50px;width:min(calc(100% - 32px),648px);margin:0 auto 100px!important;border-radius:14px!important;box-shadow:none!important}
+body.ds-rider-modern main #ds-support-entry{width:100%;margin:12px 0!important}
+body.ds-rider-modern main .ds-rider-scanline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:stretch}
+body.ds-rider-modern main .ds-rider-scanline button{margin:0!important;width:auto!important}
+body.ds-rider-modern main #reader{margin:10px 0;max-width:100%;overflow:hidden}
+body.ds-rider-modern main .ds-rider-status{padding:11px 13px;border-radius:12px;min-height:44px;display:flex;align-items:center;gap:9px;font-size:14px;font-weight:650;background:#eaf3ee;color:var(--ds-deep);margin:10px 0;overflow-wrap:anywhere}
+body.ds-rider-modern main .ds-rider-status[data-state=error]{background:#fee9e7;color:#a92219;border:1px solid #efb9b6}
+body.ds-rider-modern main .ds-rider-status[data-state=success]{background:#ddf4e3;color:#086638;border:1px solid #acdec0}
+body.ds-rider-modern main .ds-rider-status[data-state=busy]{background:#edf1f4;color:#465662}
+body.ds-rider-modern main .ds-rider-status[data-state=success]::before{content:"✓";font-size:21px;font-weight:900;flex:none}
+body.ds-rider-modern main .ds-rider-status[data-state=error]::before{content:"×";font-size:25px;font-weight:900;flex:none}
+body.ds-rider-modern main .ds-rider-parcel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:13px;border-radius:14px;background:#f3f9f5;border:1px solid #d5e9db;align-items:center;margin:12px 0}
+body.ds-rider-modern main .ds-rider-parcel b{font-size:17px;overflow-wrap:anywhere}
+body.ds-rider-modern main .ds-rider-parcel .cod{font-size:22px;color:var(--ds-deep);font-weight:800;font-variant-numeric:tabular-nums}
+body.ds-rider-modern main .ds-rider-photo{background:#f1f8f4;border:1px dashed #89b89d;border-radius:15px;padding:13px;text-align:center;margin:10px 0}
+body.ds-rider-modern main .ds-rider-photo img{display:block;max-width:100%;max-height:210px;width:100%;object-fit:contain;border-radius:12px;margin:0 auto 8px;background:#edf3ef}
+body.ds-rider-modern main .ds-rider-photo input[type=file]{font-size:14px;min-height:48px;padding:8px;background:white}
+body.ds-rider-modern main input[type=file]::file-selector-button{background:var(--ds-green);color:#fff;border:0;border-radius:9px;padding:9px 10px;margin-right:8px;font:inherit;font-weight:650}
+body.ds-rider-modern main .ds-rider-pay{border:1px solid var(--ds-line);background:#f8faf9;border-radius:15px;padding:12px;margin-top:12px}
+body.ds-rider-modern main .ds-rider-pay .ds-rider-grid{gap:8px}
+body.ds-rider-modern main .ds-rider-pay .ds-rider-grid label{font-size:13px}
+body.ds-rider-modern main .ds-rider-total{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:12px;border-radius:12px;background:#e4f4e9}
+body.ds-rider-modern main .ds-rider-total b{font-size:22px;color:var(--ds-deep);font-variant-numeric:tabular-nums}
+body.ds-rider-modern main .ds-rider-pill{display:inline-flex;padding:5px 10px;border-radius:22px;font-size:12px;font-weight:700;background:#e6f4e9;color:#075b37;line-height:1.5}
+body.ds-rider-modern main .ds-rider-pill.inbound{background:#fff1d4;color:#8d5200}
+body.ds-rider-modern main .ds-rider-pill.pending{background:#eef2f4;color:#495e55}
+body.ds-rider-modern main .ds-rider-order{border:1px solid var(--ds-line);border-radius:15px;padding:13px;margin:11px 0;background:white;overflow-wrap:anywhere}
+body.ds-rider-modern main .ds-rider-order header{display:flex;justify-content:space-between;align-items:center;gap:8px;background:transparent;color:var(--ds-ink);padding:0;position:static;box-shadow:none}
+body.ds-rider-modern main .ds-rider-order header b{font-size:16px;color:var(--ds-ink);overflow-wrap:anywhere;min-width:0}
+body.ds-rider-modern main .ds-rider-order p{font-size:14px;line-height:1.65;margin:5px 0}
+body.ds-rider-modern main .ds-rider-order .ds-rider-toolbar{margin:10px 0 0}
+body.ds-rider-modern main .ds-rider-amount{font-weight:800;color:var(--ds-deep);font-size:18px}
+body.ds-rider-modern main .ds-rider-receipt{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;border-bottom:1px solid var(--ds-line);padding:7px 0}
+body.ds-rider-modern main .ds-rider-receipt b{font-variant-numeric:tabular-nums;text-align:right}
+body.ds-rider-modern main .ds-rider-sound{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ds-muted);font-weight:600}
+body.ds-rider-modern main .ds-rider-sound input{width:18px;height:18px;accent-color:var(--ds-green)}
+body.ds-rider-modern main .ds-rider-login{padding:22px}
+body.ds-rider-modern main .ds-rider-login img{width:88px;height:88px;border-radius:18px;display:block;margin:0 auto 14px;object-fit:contain}
+body.ds-rider-modern main .ds-assign .ds-compact-row{font-size:14px;line-height:1.6}
+body.ds-rider-modern main .ds-assign .ds-list-head{font-size:11px}
+body.ds-rider-modern main .ds-assign .ds-eye{width:38px;min-height:42px;padding:5px;background:var(--ds-mint)!important;color:var(--ds-deep)!important}
+body.ds-rider-modern main .ds-assign .ds-list-head,body.ds-rider-modern main .ds-assign .ds-compact-row{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) minmax(35px,.45fr) 38px;gap:5px}
+body.ds-rider-modern main .support-tabs a{padding:10px 13px;background:var(--ds-mint);border-radius:12px;min-height:44px}
+body.ds-rider-modern main .ds-report-direct{min-height:48px;border-radius:13px!important;font-size:15px}
+body.ds-rider-modern main .live-chat{font-size:15px}
+body.ds-rider-modern main .live-chat .chat-msg p{font-size:15px;line-height:1.65}
+body.ds-rider-modern main .live-chat .live-messages{height:clamp(200px,42dvh,480px)}
+@media(max-width:380px){body.ds-rider-modern>main{padding-left:10px!important;padding-right:10px!important}body.ds-rider-modern>header strong{font-size:15px!important}body.ds-rider-modern main section:not(.ds-simple-collection){padding:12px}body.ds-rider-modern main .ds-rider-stat{padding:9px}body.ds-rider-modern main .ds-rider-stat b{font-size:21px}body.ds-rider-modern main .ds-rider-order .ds-rider-toolbar{flex-direction:column;align-items:stretch}body.ds-rider-modern main .ds-rider-order .ds-rider-toolbar>*{width:100%}}
+@media(prefers-reduced-motion:reduce){body.ds-rider-modern *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}

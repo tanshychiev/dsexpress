@@ -1,3 +1,4 @@
+{% load ds_language %}
 {% with current=request.resolver_match.url_name %}
 <style>
   body{
@@ -116,7 +117,7 @@
   }
 </style>
 
-<nav class="ds-bottom-nav" aria-label="Seller portal navigation">
+<nav class="ds-bottom-nav" aria-label="{% ds_text "Seller portal navigation" %}">
   <a
     href="{% url 'portal:dashboard' %}"
     class="ds-nav-link {% if current != 'change_password' %}active{% endif %}"
@@ -129,7 +130,7 @@
         <path d="M9.5 21v-6h5v6"></path>
       </svg>
     </span>
-    <span class="ds-nav-label">Home</span>
+    <span class="ds-nav-label">{% ds_text "Home" %}</span>
   </a>
 
   <a href="tel:011789955" class="ds-nav-link">
@@ -138,7 +139,7 @@
         <path d="M5.4 3.8 8 3l2 5-2.2 1.4a15 15 0 0 0 6.8 6.8L16 14l5 2-.8 2.6a3 3 0 0 1-3.4 2.1C9.4 19.2 4.8 14.6 3.3 7.2A3 3 0 0 1 5.4 3.8z"></path>
       </svg>
     </span>
-    <span class="ds-nav-label">Contact</span>
+    <span class="ds-nav-label">{% ds_text "Contact" %}</span>
   </a>
 
   <a
@@ -154,7 +155,7 @@
         <path d="M12 16.8h.01"></path>
       </svg>
     </span>
-    <span class="ds-nav-label">Help</span>
+    <span class="ds-nav-label">{% ds_text "Help" %}</span>
   </a>
 
   <a
@@ -168,7 +169,7 @@
         <path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path>
       </svg>
     </span>
-    <span class="ds-nav-label">Profile</span>
+    <span class="ds-nav-label">{% ds_text "Profile" %}</span>
   </a>
 </nav>
 {% endwith %}

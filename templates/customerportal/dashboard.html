@@ -1,7 +1,8 @@
 {% extends "customerportal/base.html" %}
+{% load ds_language %}
 {% load static %}
 
-{% block title %}Seller Portal{% endblock %}
+{% block title %}{% ds_text "Seller Portal" %}{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -1126,14 +1127,14 @@
     <section class="panel account-panel">
       <div class="account-heading-row">
         <div>
-          <h1 class="account-title">Account Summary</h1>
-          <p class="account-subtitle">Choose month to view seller account result</p>
+          <h1 class="account-title">{% ds_text "Account Summary" %}</h1>
+          <p class="account-subtitle">{% ds_text "Choose month to view seller account result" %}</p>
         </div>
         <button
           type="button"
           class="month-chip"
           id="monthChipTrigger"
-          aria-label="Change account summary month"
+          aria-label="{% ds_text "Change account summary month" %}"
         >{{ selected_month_label }}</button>
       </div>
 
@@ -1142,7 +1143,7 @@
           type="button"
           class="month-control"
           id="monthTrigger"
-          aria-label="Choose month"
+          aria-label="{% ds_text "Choose month" %}"
         >
           <span class="month-icon">📅</span>
           <span class="month-text" id="monthDisplay">{{ selected_month_label }}</span>
@@ -1158,28 +1159,28 @@
 
         <button type="submit" class="view-button">
           <span class="view-dot"></span>
-          <span>View</span>
+          <span>{% ds_text "View" %}</span>
         </button>
       </form>
 
       <div class="money-grid">
         <div class="money-card">
-          <div class="money-label">Total Balance</div>
+          <div class="money-label">{% ds_text "Total Balance" %}</div>
           <div class="money-value money">${{ month_balance|default:0|floatformat:2 }}</div>
         </div>
 
         <div class="money-card">
-          <div class="money-label">Total Created</div>
+          <div class="money-label">{% ds_text "Total Created" %}</div>
           <div class="money-value">{{ month_created_orders|default:0 }}</div>
         </div>
 
         <div class="money-card">
-          <div class="money-label">Pending</div>
+          <div class="money-label">{% ds_text "Pending" %}</div>
           <div class="money-value">{{ month_pending_parcels|default:0 }}</div>
         </div>
 
         <div class="money-card">
-          <div class="money-label">Done %</div>
+          <div class="money-label">{% ds_text "Done %" %}</div>
           <div class="money-value">{{ month_done_percent|default:0 }}%</div>
         </div>
       </div>
@@ -1187,22 +1188,22 @@
 
     <section class="panel today-panel">
       <p class="today-eyebrow">Welcome Back, {{ seller.name }}</p>
-      <h2 class="today-title">Today Summary</h2>
+      <h2 class="today-title">{% ds_text "Today Summary" %}</h2>
       <p class="today-date">{{ today_label }}</p>
 
       <div class="today-grid">
         <div class="today-stat">
-          <span>Total COD</span>
+          <span>{% ds_text "Total COD" %}</span>
           <strong>${{ today_cod|default:0|floatformat:2 }}</strong>
         </div>
 
         <div class="today-stat">
-          <span>Total Sent</span>
+          <span>{% ds_text "Total Sent" %}</span>
           <strong>{{ today_sent|default:0 }}</strong>
         </div>
 
         <div class="today-stat">
-          <span>Total Done</span>
+          <span>{% ds_text "Total Done" %}</span>
           <strong>{{ today_done|default:0 }}</strong>
         </div>
       </div>
@@ -1212,8 +1213,8 @@
       <div class="pickup-left">
         <span class="pickup-icon">📦</span>
         <span class="pickup-copy">
-          <strong>Create Pickup</strong>
-          <small>Book a rider to collect your parcels quickly</small>
+          <strong>{% ds_text "Create Pickup" %}</strong>
+          <small>{% ds_text "Book a rider to collect your parcels quickly" %}</small>
         </span>
       </div>
       <span class="pickup-arrow">→</span>
@@ -1230,7 +1231,7 @@
             <path d="M3 11h6"></path>
           </svg>
         </span>
-        <span>My Orders</span>
+        <span>{% ds_text "My Orders" %}</span>
       </a>
 
       <a href="{% url 'portal:seller_report' %}" class="quick-link">
@@ -1243,7 +1244,7 @@
             <path d="M2 20h21"></path>
           </svg>
         </span>
-        <span>Report</span>
+        <span>{% ds_text "Report" %}</span>
       </a>
 
       <a href="{% url 'portal:tracking' %}" class="quick-link">
@@ -1253,7 +1254,7 @@
             <circle cx="12" cy="10" r="2.6"></circle>
           </svg>
         </span>
-        <span>Tracking</span>
+        <span>{% ds_text "Tracking" %}</span>
       </a>
 
       <a href="{% url 'portal:stock' %}" class="quick-link">
@@ -1264,7 +1265,7 @@
             <path d="M12 12v9"></path>
           </svg>
         </span>
-        <span>Inventory</span>
+        <span>{% ds_text "Inventory" %}</span>
       </a>
     </section>
   </main>
@@ -1283,7 +1284,7 @@
       <div class="month-picker-handle"></div>
 
       <div class="month-picker-header">
-        <h2 class="month-picker-title" id="monthPickerTitle">Select month</h2>
+        <h2 class="month-picker-title" id="monthPickerTitle">{% ds_text "Select month" %}</h2>
         <button
           type="button"
           class="month-picker-close"
@@ -1297,7 +1298,7 @@
           type="button"
           class="month-year-button"
           id="monthYearPrev"
-          aria-label="Previous year"
+          aria-label="{% ds_text "Previous year" %}"
         >‹</button>
 
         <div class="month-year-label" id="monthYearLabel">2026</div>
@@ -1306,7 +1307,7 @@
           type="button"
           class="month-year-button"
           id="monthYearNext"
-          aria-label="Next year"
+          aria-label="{% ds_text "Next year" %}"
         >›</button>
       </div>
 
@@ -1317,7 +1318,7 @@
       </div>
 
       <p class="month-picker-tip">
-        Select a month, then tap Apply Month.
+        {% ds_text "Select a month, then tap Apply Month." %}
       </p>
 
       <div class="month-picker-actions">
@@ -1325,18 +1326,18 @@
           type="button"
           class="month-picker-action month-picker-cancel"
           id="monthPickerCancel"
-        >Cancel</button>
+        >{% ds_text "Cancel" %}</button>
 
         <button
           type="button"
           class="month-picker-action month-picker-apply"
           id="monthPickerApply"
-        >Apply Month</button>
+        >{% ds_text "Apply Month" %}</button>
       </div>
     </section>
   </div>
 
-  <nav class="bottom-nav" aria-label="Bottom navigation">
+  <nav class="bottom-nav" aria-label="{% ds_text "Bottom navigation" %}">
     <a href="{% url 'portal:dashboard' %}" class="nav-link active">
       <span class="nav-icon" aria-hidden="true">
         <svg viewBox="0 0 24 24">
@@ -1345,7 +1346,7 @@
           <path d="M9.5 21v-6h5v6"></path>
         </svg>
       </span>
-      <span class="nav-label">Home</span>
+      <span class="nav-label">{% ds_text "Home" %}</span>
     </a>
 
     <a href="tel:011789955" class="nav-link">
@@ -1354,7 +1355,7 @@
           <path d="M5.4 3.8 8 3l2 5-2.2 1.4a15 15 0 0 0 6.8 6.8L16 14l5 2-0.8 2.6a3 3 0 0 1-3.4 2.1C9.4 19.2 4.8 14.6 3.3 7.2A3 3 0 0 1 5.4 3.8z"></path>
         </svg>
       </span>
-      <span class="nav-label">Contact</span>
+      <span class="nav-label">{% ds_text "Contact" %}</span>
     </a>
 
     <a href="https://t.me/DS_Express_Sale" target="_blank" rel="noopener noreferrer" class="nav-link">
@@ -1365,7 +1366,7 @@
           <path d="M12 16.8h.01"></path>
         </svg>
       </span>
-      <span class="nav-label">Help</span>
+      <span class="nav-label">{% ds_text "Help" %}</span>
     </a>
 
     <a href="{% url 'portal:change_password' %}" class="nav-link">
@@ -1375,7 +1376,7 @@
           <path d="M4.5 21a7.5 7.5 0 0 1 15 0"></path>
         </svg>
       </span>
-      <span class="nav-label">Profile</span>
+      <span class="nav-label">{% ds_text "Profile" %}</span>
     </a>
   </nav>
 </section>

@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% load ds_language %}
 
-{% block title %}Return To Shop - New{% endblock %}
-{% block page_title %}Return To Shop{% endblock %}
-{% block page_subtitle %}Return To Shop - New{% endblock %}
+{% block title %}{% ds_text "Return To Shop - New" %}{% endblock %}
+{% block page_title %}{% ds_text "Return To Shop" %}{% endblock %}
+{% block page_subtitle %}{% ds_text "Return To Shop - New" %}{% endblock %}
 
 {% block content %}
 
@@ -11,32 +12,31 @@
   <!-- HERO -->
   <div class="return-hero">
     <div class="return-hero-left">
-      <div class="return-kicker">RETURN TO SHOP BATCH</div>
-      <h2>Scan, Review &amp; Return Shipments</h2>
+      <div class="return-kicker">{% ds_text "RETURN TO SHOP BATCH" %}</div>
+      <h2>{% ds_text "Scan, Review & Return Shipments" %}</h2>
       <p>
-        Scan shipment tracking codes, review allowed and not-allowed rows,
-        then complete or print return labels.
+        {% ds_text "Scan shipment tracking codes, review allowed and not-allowed rows, then complete or print return labels." %}
       </p>
     </div>
 
     <div class="return-hero-stats">
       <div class="return-stat">
-        <span>Total</span>
+        <span>{% ds_text "Total" %}</span>
         <strong>{{ total_count }}</strong>
       </div>
 
       <div class="return-stat">
-        <span>Allowed</span>
+        <span>{% ds_text "Allowed" %}</span>
         <strong>{{ found_count }}</strong>
       </div>
 
       <div class="return-stat">
-        <span>Not Allow</span>
+        <span>{% ds_text "Not Allow" %}</span>
         <strong>{{ error_count }}</strong>
       </div>
 
       <div class="return-stat">
-        <span>Not Found</span>
+        <span>{% ds_text "Not Found" %}</span>
         <strong>{{ notfound }}</strong>
       </div>
     </div>
@@ -47,15 +47,15 @@
 
     <div class="return-card-head">
       <div>
-        <h3>Scan Tracking Codes</h3>
-        <p>One tracking code per line. Add first, review the result, then complete or print label.</p>
+        <h3>{% ds_text "Scan Tracking Codes" %}</h3>
+        <p>{% ds_text "One tracking code per line. Add first, review the result, then complete or print label." %}</p>
       </div>
 
-      <form method="post" class="return-clear-form" onsubmit="return confirm('Clear all scanned codes?');">
+      <form method="post" class="return-clear-form" onsubmit="return confirm((window.dsUI||((v)=>v))('Clear all scanned codes?'));">
         {% csrf_token %}
         <input type="hidden" name="action" value="scan_clear"/>
         <button class="return-btn return-btn-clear" type="submit">
-          Clear All
+          {% ds_text "Clear All" %}
         </button>
       </form>
     </div>
@@ -64,19 +64,16 @@
       {% csrf_token %}
       <input type="hidden" name="action" value="scan_add"/>
 
-      <label class="return-label">Scan tracking code</label>
+      <label class="return-label">{% ds_text "Scan tracking code" %}</label>
 
       <textarea
         name="scan_codes"
         class="return-textarea"
-        placeholder="Example:
-DS00001234
-DS00001235
-DS00001236"
+        placeholder="{% ds_text "Example: DS00001234 DS00001235 DS00001236" %}"
       >{{ scan_value }}</textarea>
 
       <button class="return-btn return-btn-primary return-btn-full" type="submit">
-        + Add Codes
+        {% ds_text "+ Add Codes" %}
       </button>
     </form>
   </div>
@@ -84,30 +81,30 @@ DS00001236"
   <!-- SUMMARY -->
   <div class="return-card return-summary-card">
     <div class="return-summary-item">
-      <span>Total</span>
+      <span>{% ds_text "Total" %}</span>
       <strong>{{ total_count }}</strong>
     </div>
 
     <div class="return-summary-item green">
-      <span>Allowed</span>
+      <span>{% ds_text "Allowed" %}</span>
       <strong>{{ found_count }}</strong>
     </div>
 
     <div class="return-summary-item orange">
-      <span>Not Allow</span>
+      <span>{% ds_text "Not Allow" %}</span>
       <strong>{{ error_count }}</strong>
     </div>
 
     <div class="return-summary-item red">
-      <span>Not Found</span>
+      <span>{% ds_text "Not Found" %}</span>
       <strong>{{ notfound }}</strong>
     </div>
   </div>
 
   {% if rows_error %}
     <div class="return-alert">
-      <strong>Some shipments cannot be returned.</strong>
-      Please remove the not-allowed shipments before confirming.
+      <strong>{% ds_text "Some shipments cannot be returned." %}</strong>
+      {% ds_text "Please remove the not-allowed shipments before confirming." %}
     </div>
   {% endif %}
 
@@ -115,12 +112,12 @@ DS00001236"
   <div class="return-card">
     <div class="return-section-head">
       <div>
-        <h3>Return Shipment Preview</h3>
-        <p>Check status and reason before saving this return batch.</p>
+        <h3>{% ds_text "Return Shipment Preview" %}</h3>
+        <p>{% ds_text "Check status and reason before saving this return batch." %}</p>
       </div>
 
       <div class="return-mini-badge">
-        {{ found_count }} Allowed
+        {{ found_count }} {% ds_text "Allowed" %}
       </div>
     </div>
 
@@ -129,16 +126,16 @@ DS00001236"
         <thead>
           <tr>
             <th>N</th>
-            <th>Tracking</th>
-            <th>Seller</th>
-            <th>Receiver Location</th>
-            <th>Customer</th>
-            <th>Phone</th>
-            <th>Price</th>
+            <th>{% ds_text "Tracking" %}</th>
+            <th>{% ds_text "Seller" %}</th>
+            <th>{% ds_text "Receiver Location" %}</th>
+            <th>{% ds_text "Customer" %}</th>
+            <th>{% ds_text "Phone" %}</th>
+            <th>{% ds_text "Price" %}</th>
             <th>COD</th>
-            <th>Status</th>
-            <th>Reason</th>
-            <th>Action</th>
+            <th>{% ds_text "Status" %}</th>
+            <th>{% ds_text "Reason" %}</th>
+            <th>{% ds_text "Action" %}</th>
           </tr>
         </thead>
 
@@ -163,13 +160,13 @@ DS00001236"
 
               <td>
                 {% if r.status == "RETURNED" %}
-                  <span class="return-badge green">RETURNED</span>
+                  <span class="return-badge green">{% ds_text "RETURNED" %}</span>
                 {% elif r.status == "RETURNING" %}
-                  <span class="return-badge yellow">RETURNING</span>
+                  <span class="return-badge yellow">{% ds_text "RETURNING" %}</span>
                 {% elif r.status == "DONE" or r.status == "DELIVERED" %}
-                  <span class="return-badge blue">{{ r.status }}</span>
+                  <span class="return-badge blue">{% ds_text r.status %}</span>
                 {% else %}
-                  <span class="return-badge red">{{ r.status }}</span>
+                  <span class="return-badge red">{% ds_text r.status %}</span>
                 {% endif %}
               </td>
 
@@ -178,11 +175,11 @@ DS00001236"
               </td>
 
               <td>
-                <form method="post" style="display:inline;" onsubmit="return confirm('Remove this shipment from list?');">
+                <form method="post" style="display:inline;" onsubmit="return confirm((window.dsUI||((v)=>v))('Remove this shipment from list?'));">
                   {% csrf_token %}
                   <input type="hidden" name="action" value="remove_scan">
                   <input type="hidden" name="code" value="{{ r.tracking_no }}">
-                  <button type="submit" class="return-trash" title="Remove">🗑</button>
+                  <button type="submit" class="return-trash" title="{% ds_text "Remove" %}">🗑</button>
                 </form>
               </td>
             </tr>
@@ -209,13 +206,13 @@ DS00001236"
 
                 <td>
                   {% if r.status == "RETURNED" %}
-                    <span class="return-badge green">RETURNED</span>
+                    <span class="return-badge green">{% ds_text "RETURNED" %}</span>
                   {% elif r.status == "RETURNING" %}
-                    <span class="return-badge yellow">RETURNING</span>
+                    <span class="return-badge yellow">{% ds_text "RETURNING" %}</span>
                   {% elif r.status == "DONE" or r.status == "DELIVERED" %}
-                    <span class="return-badge blue">{{ r.status }}</span>
+                    <span class="return-badge blue">{% ds_text r.status %}</span>
                   {% else %}
-                    <span class="return-badge gray">{{ r.status }}</span>
+                    <span class="return-badge gray">{% ds_text r.status %}</span>
                   {% endif %}
                 </td>
 
@@ -227,8 +224,8 @@ DS00001236"
                     <button
                       type="button"
                       class="reason-edit-btn"
-                      title="Edit reason"
-                      aria-label="Edit reason"
+                      title="{% ds_text "Edit reason" %}"
+                      aria-label="{% ds_text "Edit reason" %}"
                       onclick="openReasonModal('{{ r.id }}', '{{ r.tracking_no|escapejs }}', '{{ r.return_reason|default_if_none:''|escapejs }}')"
                     >✎</button>
                   </div>
@@ -254,8 +251,8 @@ DS00001236"
                   <td colspan="11">
                     <div class="return-empty">
                       <div class="return-empty-icon">↩</div>
-                      <strong>No shipment codes.</strong>
-                      <span>Scan tracking codes to preview return shipments here.</span>
+                      <strong>{% ds_text "No shipment codes." %}</strong>
+                      <span>{% ds_text "Scan tracking codes to preview return shipments here." %}</span>
                     </div>
                   </td>
                 </tr>
@@ -271,8 +268,8 @@ DS00001236"
   <div class="return-card return-save-card">
     <div class="return-section-head">
       <div>
-        <h3>Confirm Return Batch</h3>
-        <p>Add remark, then complete return batch or print return label.</p>
+        <h3>{% ds_text "Confirm Return Batch" %}</h3>
+        <p>{% ds_text "Add remark, then complete return batch or print return label." %}</p>
       </div>
     </div>
 
@@ -281,17 +278,17 @@ DS00001236"
       <input type="hidden" name="action" value="confirm_create"/>
 
       <div class="return-field return-field-grow">
-        <label class="return-label">Remark</label>
-        <input class="return-input" name="remark" placeholder="Remark..." />
+        <label class="return-label">{% ds_text "Remark" %}</label>
+        <input class="return-input" name="remark" placeholder="{% ds_text "Remark..." %}" />
       </div>
 
       <div class="return-save-actions">
         <button class="return-btn return-btn-light" type="submit" name="mode" value="complete">
-          Save &amp; Complete
+          {% ds_text "Save & Complete" %}
         </button>
 
         <button class="return-btn return-btn-save" type="submit" name="mode" value="print_label">
-          Save &amp; Print Label
+          {% ds_text "Save & Print Label" %}
         </button>
       </div>
     </form>
@@ -305,20 +302,20 @@ DS00001236"
   <div class="reason-modal-card" role="dialog" aria-modal="true" aria-labelledby="reasonModalTitle">
     <div class="reason-modal-head">
       <div>
-        <h3 id="reasonModalTitle">Edit Return Reason</h3>
+        <h3 id="reasonModalTitle">{% ds_text "Edit Return Reason" %}</h3>
         <p id="reasonModalTracking"></p>
       </div>
-      <button type="button" class="reason-modal-close" onclick="closeReasonModal()" aria-label="Close">×</button>
+      <button type="button" class="reason-modal-close" onclick="closeReasonModal()" aria-label="{% ds_text "Close" %}">×</button>
     </div>
     <form method="post" id="reasonModalForm">
       {% csrf_token %}
       <input type="hidden" name="action" value="update_reason">
       <input type="hidden" name="order_id" id="reasonModalOrderId">
-      <label class="return-label" for="reasonModalInput">Reason</label>
-      <textarea name="reason" id="reasonModalInput" class="reason-modal-input" rows="3" placeholder="Enter return reason..."></textarea>
+      <label class="return-label" for="reasonModalInput">{% ds_text "Reason" %}</label>
+      <textarea name="reason" id="reasonModalInput" class="reason-modal-input" rows="3" placeholder="{% ds_text "Enter return reason..." %}"></textarea>
       <div class="reason-modal-actions">
-        <button type="button" class="return-btn return-btn-light" onclick="closeReasonModal()">Cancel</button>
-        <button type="submit" class="return-btn return-btn-save">OK &amp; Save</button>
+        <button type="button" class="return-btn return-btn-light" onclick="closeReasonModal()">{% ds_text "Cancel" %}</button>
+        <button type="submit" class="return-btn return-btn-save">{% ds_text "OK & Save" %}</button>
       </div>
     </form>
   </div>

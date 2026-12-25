@@ -1,29 +1,30 @@
 {% extends "inventory/base_inventory.html" %}
-{% block title %}Inventory - DS Express{% endblock %}
+{% load ds_language %}
+{% block title %}{% ds_text "Inventory - DS Express" %}{% endblock %}
 
 {% block inventory_content %}
 <div class="inv-head">
   <div>
-    <h1 class="inv-title">Inventory</h1>
-    <div class="inv-sub">Current stock by seller. Available stock is highlighted for faster checking.</div>
+    <h1 class="inv-title">{% ds_text "Inventory" %}</h1>
+    <div class="inv-sub">{% ds_text "Search by shop, product or SKU to see matching stock." %}</div>
   </div>
 
   <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
-    <a
+    {% if allow_stock_png %}<a
       class="btn-soft"
       href="{% url 'inventory:customer_stock_png' %}?seller_id={{ selected_seller_id|default:'' }}&q={{ q|urlencode }}"
     >
-      Customer Stock PNG
-    </a>
+      {% ds_text "Customer Stock PNG" %}
+    </a>{% endif %}
 
-    <a class="btn-green" href="{% url 'inventory:stock_in' %}">+ Stock In</a>
+    <a class="btn-green" href="{% url 'inventory:stock_in' %}">{% ds_text "+ Stock In" %}</a>
   </div>
 </div>
 
 <div class="inv-card">
   <form method="get" class="inv-filter" id="inventoryFilterForm">
     <div class="seller-search-wrap">
-      <label class="muted">Seller</label>
+      <label class="muted">{% ds_text "Seller" %}</label>
 
       <input
         class="ds-input"
@@ -31,7 +32,7 @@
         type="text"
         name="seller_search_display"
         value="{{ selected_seller_display|default:'' }}"
-        placeholder="Type seller name / code / phone..."
+        placeholder="{% ds_text "Type seller name / code / phone..." %}"
         autocomplete="off"
       >
 
@@ -46,30 +47,30 @@
     </div>
 
     <div>
-      <label class="muted">Search</label>
+      <label class="muted">{% ds_text "Search" %}</label>
       <input
         class="ds-input"
         name="q"
         value="{{ q }}"
-        placeholder="Product / SKU / type / location / shop"
+        placeholder="{% ds_text "Product / SKU / type / location / shop" %}"
       >
     </div>
 
     <div>
-      <button class="btn-green" type="submit">Search</button>
-      <a class="btn-soft" href="{% url 'inventory:list' %}">Reset</a>
+      <button class="btn-green" type="submit">{% ds_text "Search" %}</button>
+      <a class="btn-soft" href="{% url 'inventory:list' %}">{% ds_text "Reset" %}</a>
     </div>
   </form>
 </div>
 
 <div class="inv-card">
-  <div class="stock-note">
+  {% if searched %}<div class="stock-note">
     <div class="stock-note-main">
       <span class="stock-note-dot"></span>
-      <strong>Focus on Available</strong>
+      <strong>{% ds_text "Focus on Available" %}</strong>
     </div>
     <div class="stock-note-sub">
-      Current = physical stock before reservation. Available = stock you can still sell/send now.
+      {% ds_text "Current = available + reserved. Available decreases when the order is prepared; delivery does not deduct it again." %}
     </div>
   </div>
 
@@ -77,17 +78,17 @@
     <table class="inv-table inventory-main-table">
       <thead>
         <tr>
-          <th>Photo</th>
-          <th>Shop</th>
-          <th>Stock Rule</th>
-          <th>Product</th>
-          <th>SKU / Code</th>
-          <th>Location</th>
-          <th class="th-current">Current</th>
-          <th class="th-reserved">Reserved</th>
-          <th class="th-available">AVAILABLE NOW</th>
-          <th>Last Confirmed</th>
-          <th>Action</th>
+          <th>{% ds_text "Photo" %}</th>
+          <th>{% ds_text "Shop" %}</th>
+          <th>{% ds_text "Stock Rule" %}</th>
+          <th>{% ds_text "Product" %}</th>
+          <th>{% ds_text "SKU / Code" %}</th>
+          <th>{% ds_text "Location" %}</th>
+          <th class="th-current">{% ds_text "Current" %}</th>
+          <th class="th-reserved">{% ds_text "Reserved" %}</th>
+          <th class="th-available">{% ds_text "AVAILABLE NOW" %}</th>
+          <th>{% ds_text "Last Confirmed" %}</th>
+          <th>{% ds_text "Action" %}</th>
         </tr>
       </thead>
 
@@ -98,7 +99,7 @@
               {% if row.photo_url %}
                 <img class="inv-photo" src="{{ row.photo_url }}" alt="{{ row.name }}">
               {% else %}
-                <div class="inv-photo">NO PHOTO</div>
+                <div class="inv-photo">{% ds_text "NO PHOTO" %}</div>
               {% endif %}
             </td>
 
@@ -111,21 +112,21 @@
                   class="btn-mini btn-mini-gray"
                   href="{% url 'inventory:seller_setting' row.product.seller.id %}"
                 >
-                  Change Setting
+                  {% ds_text "Change Setting" %}
                 </a>
               </div>
             </td>
 
             <td>
               {% if row.stock_mode == "STRICT" %}
-                <span class="stock-mode-badge stock-mode-strict">STRICT</span>
-                <div class="muted" style="margin-top:5px;">Must have correct stock</div>
+                <span class="stock-mode-badge stock-mode-strict">{% ds_text "STRICT" %}</span>
+                <div class="muted" style="margin-top:5px;">{% ds_text "Must have correct stock" %}</div>
               {% elif row.stock_mode == "NO_STOCK" %}
-                <span class="stock-mode-badge stock-mode-nostock">NO STOCK</span>
-                <div class="muted" style="margin-top:5px;">Shop prepares stock</div>
+                <span class="stock-mode-badge stock-mode-nostock">{% ds_text "NO STOCK" %}</span>
+                <div class="muted" style="margin-top:5px;">{% ds_text "Shop prepares stock" %}</div>
               {% else %}
-                <span class="stock-mode-badge stock-mode-optional">OPTIONAL</span>
-                <div class="muted" style="margin-top:5px;">Can create/import</div>
+                <span class="stock-mode-badge stock-mode-optional">{% ds_text "OPTIONAL" %}</span>
+                <div class="muted" style="margin-top:5px;">{% ds_text "Can create/import" %}</div>
               {% endif %}
             </td>
 
@@ -138,7 +139,7 @@
               {% if row.sku %}
                 <span class="badge badge-blue">{{ row.sku }}</span>
               {% else %}
-                <span class="muted">No code</span>
+                <span class="muted">{% ds_text "No code" %}</span>
               {% endif %}
             </td>
 
@@ -146,7 +147,7 @@
 
             <td class="stock-current-cell">
               <div class="stock-current-box">
-                <div class="stock-mini-label">Current</div>
+                <div class="stock-mini-label">{% ds_text "Current" %}</div>
                 <div class="stock-current-num">{{ row.current_qty }}</div>
               </div>
             </td>
@@ -162,21 +163,21 @@
             <td class="stock-available-cell">
               {% if row.available_qty <= 0 %}
                 <div class="available-card available-danger">
-                  <div class="available-label">AVAILABLE</div>
+                  <div class="available-label">{% ds_text "AVAILABLE" %}</div>
                   <div class="available-num">{{ row.available_qty }}</div>
-                  <div class="available-status">Need check stock</div>
+                  <div class="available-status">{% ds_text "Need check stock" %}</div>
                 </div>
               {% elif row.available_qty <= 3 %}
                 <div class="available-card available-warning">
-                  <div class="available-label">AVAILABLE</div>
+                  <div class="available-label">{% ds_text "AVAILABLE" %}</div>
                   <div class="available-num">{{ row.available_qty }}</div>
-                  <div class="available-status">Low stock</div>
+                  <div class="available-status">{% ds_text "Low stock" %}</div>
                 </div>
               {% else %}
                 <div class="available-card available-good">
-                  <div class="available-label">AVAILABLE</div>
+                  <div class="available-label">{% ds_text "AVAILABLE" %}</div>
                   <div class="available-num">{{ row.available_qty }}</div>
-                  <div class="available-status">Can sell</div>
+                  <div class="available-status">{% ds_text "Can sell" %}</div>
                 </div>
               {% endif %}
             </td>
@@ -185,7 +186,7 @@
               {% if row.last_confirmed_at %}
                 {{ row.last_confirmed_at|date:"d-m-Y H:i" }}
               {% else %}
-                <span class="muted">Not confirmed</span>
+                <span class="muted">{% ds_text "Not confirmed" %}</span>
               {% endif %}
             </td>
 
@@ -195,21 +196,21 @@
                   class="btn-mini btn-mini-green"
                   href="{% url 'inventory:product_edit' row.product.id %}"
                 >
-                  Edit Product / Code
+                  {% ds_text "Edit Product / Code" %}
                 </a>
 
                 <a
                   class="btn-mini btn-mini-gray"
                   href="{% url 'inventory:history' %}?product_id={{ row.product.id }}"
                 >
-                  History
+                  {% ds_text "History" %}
                 </a>
 
                 <a
                   class="btn-mini btn-mini-gray"
                   href="{% url 'inventory:adjust' %}?product_id={{ row.product.id }}&seller_id={{ row.product.seller.id }}"
                 >
-                  Adjust
+                  {% ds_text "Adjust" %}
                 </a>
               </div>
             </td>
@@ -217,13 +218,27 @@
         {% empty %}
           <tr>
             <td colspan="11">
-              <div class="muted">No stock product yet.</div>
+              <div class="muted">{% ds_text "No matching stock products." %}</div>
             </td>
           </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
+  {% if page_obj.has_other_pages %}<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px;">
+    <span class="muted">{{ page_obj.start_index }}–{{ page_obj.end_index }} / {{ page_obj.paginator.count }}</span>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      {% if page_obj.has_previous %}<a class="btn-soft" href="?{{ filter_query }}&amp;page={{ page_obj.previous_page_number }}">‹ {% ds_text "Previous" %}</a>{% endif %}
+      <span class="muted">{% ds_text "Page" %} {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}<a class="btn-soft" href="?{{ filter_query }}&amp;page={{ page_obj.next_page_number }}">{% ds_text "Next" %} ›</a>{% endif %}
+    </div>
+  </div>{% endif %}
+  {% else %}
+    <div style="padding:28px 14px;text-align:center;">
+      <strong>{% ds_text "Find inventory" %}</strong>
+      <p class="muted">{% ds_text "Choose a shop or search for a product or SKU. No stock is shown until you search." %}</p>
+    </div>
+  {% endif %}
 </div>
 
 <style>

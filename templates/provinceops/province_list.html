@@ -1,18 +1,19 @@
 {% extends "base.html" %}
-{% block title %}Deliver to Province{% endblock %}
-{% block page_title %}Deliver to Province{% endblock %}
-{% block page_subtitle %}Batch List{% endblock %}
+{% load ds_language %}
+{% block title %}{% ds_text "Deliver to Province" %}{% endblock %}
+{% block page_title %}{% ds_text "Deliver to Province" %}{% endblock %}
+{% block page_subtitle %}{% ds_text "Batch List" %}{% endblock %}
 
 {% block content %}
 <div class="page-wrap">
 
   <div class="page-head-row">
     <div>
-      <div class="content-title">Deliver to Province</div>
-      <div class="content-subtitle">Batch List</div>
+      <div class="content-title">{% ds_text "Deliver to Province" %}</div>
+      <div class="content-subtitle">{% ds_text "Batch List" %}</div>
     </div>
 
-    <a class="btn btn-blue-action" href="{% url 'province_new' %}">+ Assign Ship to Province</a>
+    <a class="btn btn-blue-action" href="{% url 'province_new' %}">{% ds_text "+ Assign Ship to Province" %}</a>
   </div>
 
   <div class="card filter-card">
@@ -20,29 +21,29 @@
       <input type="hidden" name="search" value="1">
 
       <div class="field-box">
-        <label>Date From</label>
+        <label>{% ds_text "Date From" %}</label>
         <input type="date" name="date_from" value="{{ date_from }}" class="input">
       </div>
 
       <div class="field-box">
-        <label>Date To</label>
+        <label>{% ds_text "Date To" %}</label>
         <input type="date" name="date_to" value="{{ date_to }}" class="input">
       </div>
 
       <div class="field-box">
-        <label>Status</label>
+        <label>{% ds_text "Status" %}</label>
         <select name="status" class="input">
-          <option value="">-- All --</option>
-          <option value="PENDING" {% if status == "PENDING" %}selected{% endif %}>Pending</option>
-          <option value="DONE" {% if status == "DONE" %}selected{% endif %}>Done</option>
-          <option value="CANCELLED" {% if status == "CANCELLED" %}selected{% endif %}>Cancelled</option>
+          <option value="">{% ds_text "-- All --" %}</option>
+          <option value="PENDING" {% if status == "PENDING" %}selected{% endif %}>{% ds_text "Pending" %}</option>
+          <option value="DONE" {% if status == "DONE" %}selected{% endif %}>{% ds_text "Done" %}</option>
+          <option value="CANCELLED" {% if status == "CANCELLED" %}selected{% endif %}>{% ds_text "Cancelled" %}</option>
         </select>
       </div>
 
       <div class="field-box">
-        <label>Shipper</label>
+        <label>{% ds_text "Shipper" %}</label>
         <select name="shipper_id" class="input">
-          <option value="">-- All --</option>
+          <option value="">{% ds_text "-- All --" %}</option>
           {% for s in shippers %}
             <option value="{{ s.id }}" {% if shipper_id|stringformat:"s" == s.id|stringformat:"s" %}selected{% endif %}>
               {{ s.name }}
@@ -52,8 +53,8 @@
       </div>
 
       <div class="field-actions">
-        <button type="submit" class="btn btn-search-black">Search</button>
-        <a href="{% url 'province_list' %}" class="btn btn-reset-link">Reset</a>
+        <button type="submit" class="btn btn-search-black">{% ds_text "Search" %}</button>
+        <a href="{% url 'province_list' %}" class="btn btn-reset-link">{% ds_text "Reset" %}</a>
       </div>
     </form>
   </div>
@@ -64,20 +65,20 @@
         <thead>
           <tr>
             <th>N</th>
-            <th>BATCH</th>
-            <th>DATE</th>
-            <th>SHIPPER</th>
-            <th>ASSIGN BY</th>
-            <th>TOTAL SHOP</th>
-            <th>TOTAL PC</th>
-            <th>STATUS</th>
-            <th>ACTION</th>
+            <th>{% ds_text "BATCH" %}</th>
+            <th>{% ds_text "DATE" %}</th>
+            <th>{% ds_text "SHIPPER" %}</th>
+            <th>{% ds_text "ASSIGN BY" %}</th>
+            <th>{% ds_text "TOTAL SHOP" %}</th>
+            <th>{% ds_text "TOTAL PC" %}</th>
+            <th>{% ds_text "STATUS" %}</th>
+            <th>{% ds_text "ACTION" %}</th>
           </tr>
         </thead>
         <tbody>
           {% if not searched %}
             <tr>
-              <td colspan="9" class="empty-row">Click <b>Search</b> to show data.</td>
+              <td colspan="9" class="empty-row">{% ds_text "Click" %} <b>{% ds_text "Search" %}</b> {% ds_text "to show data." %}</td>
             </tr>
           {% else %}
             {% for r in rows %}
@@ -94,16 +95,16 @@
                     {% if r.status == 'DONE' %}status-green
                     {% elif r.status == 'CANCELLED' %}status-red
                     {% else %}status-yellow{% endif %}">
-                    {{ r.status }}
+                    {% ds_text r.status %}
                   </span>
                 </td>
                 <td>
-                  <a href="{% url 'province_detail' r.id %}" class="action-link">Open</a>
+                  <a href="{% url 'province_detail' r.id %}" class="action-link">{% ds_text "Open" %}</a>
                 </td>
               </tr>
             {% empty %}
               <tr>
-                <td colspan="9" class="empty-row">No result.</td>
+                <td colspan="9" class="empty-row">{% ds_text "No result." %}</td>
               </tr>
             {% endfor %}
           {% endif %}

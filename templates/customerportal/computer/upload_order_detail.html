@@ -1,6 +1,7 @@
 {% extends "customerportal/computer/base.html" %}
+{% load ds_language %}
 
-{% block title %}Upload Detail | DS EXPRESS{% endblock %}
+{% block title %}{% ds_text "Upload Detail | DS EXPRESS" %}{% endblock %}
 {% block nav_upload_orders %}active{% endblock %}
 
 {% block extra_css %}
@@ -202,18 +203,18 @@
         <div class="muted">{{ batch.created_at|date:"d-M-Y H:i" }}</div>
       </div>
       <div>
-        <span class="status st-{{ batch.status }}">{{ batch.status }}</span>
-        <a class="btn" href="{% url 'portal:computer_upload_orders' %}">Back</a>
+        <span class="status st-{{ batch.status }}">{% ds_text batch.status %}</span>
+        <a class="btn" href="{% url 'portal:computer_upload_orders' %}">{% ds_text "Back" %}</a>
       </div>
     </div>
 
     <div class="meta-grid">
       <div class="meta-box">
-        <small>File Name</small>
+        <small>{% ds_text "File Name" %}</small>
         <b>{{ batch.original_filename|default:"-" }}</b>
       </div>
       <div class="meta-box">
-        <small>Upload Remark</small>
+        <small>{% ds_text "Upload Remark" %}</small>
         <b>{{ batch.upload_remark|default:"-" }}</b>
       </div>
     </div>
@@ -226,42 +227,42 @@
   </section>
 
   <section class="stats">
-    <div class="stat"><b>{{ batch.total_rows }}</b><span>Total rows</span></div>
-    <div class="stat"><b>{{ batch.valid_rows }}</b><span>Valid</span></div>
-    <div class="stat"><b>{{ batch.error_rows }}</b><span>Error</span></div>
-    <div class="stat"><b>{{ batch.duplicate_rows }}</b><span>Duplicate</span></div>
-    <div class="stat"><b>{{ batch.imported_count }}</b><span>Imported</span></div>
+    <div class="stat"><b>{{ batch.total_rows }}</b><span>{% ds_text "Total rows" %}</span></div>
+    <div class="stat"><b>{{ batch.valid_rows }}</b><span>{% ds_text "Valid" %}</span></div>
+    <div class="stat"><b>{{ batch.error_rows }}</b><span>{% ds_text "Error" %}</span></div>
+    <div class="stat"><b>{{ batch.duplicate_rows }}</b><span>{% ds_text "Duplicate" %}</span></div>
+    <div class="stat"><b>{{ batch.imported_count }}</b><span>{% ds_text "Imported" %}</span></div>
   </section>
 
   <section class="card">
-    <h3 style="margin:0 0 14px;font-size:18px;">Preview rows</h3>
+    <h3 style="margin:0 0 14px;font-size:18px;">{% ds_text "Preview rows" %}</h3>
 
     <div class="table-wrap">
       <table>
         <thead>
           <tr>
             <th class="col-n">N.</th>
-            <th class="col-status">Status</th>
-            <th class="col-error">Error</th>
-            <th class="col-code">Order Code</th>
-            <th class="col-seller">Seller</th>
-            <th class="col-product">Inventory Product</th>
+            <th class="col-status">{% ds_text "Status" %}</th>
+            <th class="col-error">{% ds_text "Error" %}</th>
+            <th class="col-code">{% ds_text "Order Code" %}</th>
+            <th class="col-seller">{% ds_text "Seller" %}</th>
+            <th class="col-product">{% ds_text "Inventory Product" %}</th>
             <th class="col-sku">SKU</th>
-            <th class="col-desc">Product Description</th>
-            <th class="col-qty">Qty</th>
+            <th class="col-desc">{% ds_text "Product Description" %}</th>
+            <th class="col-qty">{% ds_text "Qty" %}</th>
             <th class="col-cod">COD</th>
-            <th class="col-name">Receiver Name</th>
-            <th class="col-phone">Phone</th>
-            <th class="col-address">Address</th>
-            <th class="col-remark">Row Remark</th>
-            <th class="col-order">Order</th>
+            <th class="col-name">{% ds_text "Receiver Name" %}</th>
+            <th class="col-phone">{% ds_text "Phone" %}</th>
+            <th class="col-address">{% ds_text "Address" %}</th>
+            <th class="col-remark">{% ds_text "Row Remark" %}</th>
+            <th class="col-order">{% ds_text "Order" %}</th>
           </tr>
         </thead>
         <tbody>
           {% for row in rows %}
             <tr class="row-{{ row.status }}">
               <td class="col-n">{{ forloop.counter }}</td>
-              <td class="col-status"><span class="status rowst-{{ row.status }}">{{ row.status }}</span></td>
+              <td class="col-status"><span class="status rowst-{{ row.status }}">{% ds_text row.status %}</span></td>
               <td class="col-error err">{{ row.error_message|default:"-" }}</td>
               <td class="col-code">{{ row.seller_order_code|default:"-" }}</td>
               <td class="col-seller">{{ row.seller_name|default:"-" }}</td>
@@ -285,7 +286,7 @@
           {% empty %}
             <tr>
               <td colspan="15" style="text-align:center;color:#64748b;padding:22px;">
-                No rows.
+                {% ds_text "No rows." %}
               </td>
             </tr>
           {% endfor %}

@@ -1,4 +1,5 @@
 {% extends "customerportal/base.html" %}
+{% load ds_language %}
 {% load static %}
 {% block title %}DS Express{% endblock %}
 
@@ -13,28 +14,27 @@
     <div class="ds-hero-grid">
 
       <div class="ds-hero-copy reveal">
-        <div class="ds-kicker">SMART DELIVERY FLOW</div>
+        <div class="ds-kicker">{% ds_text "SMART DELIVERY FLOW" %}</div>
 
-        <h1>Delivery That Moves As Fast As Your Business</h1>
+        <h1>{% ds_text "Delivery That Moves As Fast As Your Business" %}</h1>
 
         <p class="ds-hero-text">
-          DS Express helps sellers manage pickup, delivery, and COD with a smoother workflow,
-          faster updates, and clearer visibility across Phnom Penh.
+          {% ds_text "DS Express helps sellers manage pickup, delivery, and COD with a smoother workflow, faster updates, and clearer visibility across Phnom Penh." %}
         </p>
 
         <div class="ds-hero-actions hero-main-actions">
           <a href="{% url 'portal:booking_public' %}" class="ds-btn ds-btn-primary ds-btn-large">
-            Request Pickup
+            {% ds_text "Request Pickup" %}
           </a>
           <a href="{% url 'portal:login' %}" class="ds-btn ds-btn-secondary ds-btn-large">
-            Seller Login
+            {% ds_text "Seller Login" %}
           </a>
         </div>
 
         <div class="ds-mini-points">
-          <div class="ds-mini-point">Fast pickup flow</div>
-          <div class="ds-mini-point">Reliable delivery updates</div>
-          <div class="ds-mini-point">Cleaner COD visibility</div>
+          <div class="ds-mini-point">{% ds_text "Fast pickup flow" %}</div>
+          <div class="ds-mini-point">{% ds_text "Reliable delivery updates" %}</div>
+          <div class="ds-mini-point">{% ds_text "Cleaner COD visibility" %}</div>
         </div>
       </div>
 
@@ -51,44 +51,44 @@
 
             <div class="ds-phone-screen">
               <div class="screen-stat-card">
-                <div class="screen-stat-label">Today Orders</div>
+                <div class="screen-stat-label">{% ds_text "Today Orders" %}</div>
                 <div class="screen-stat-value">128</div>
               </div>
 
               <div class="screen-grid">
                 <div class="screen-small-box">
-                  <span class="small-label">Pending</span>
+                  <span class="small-label">{% ds_text "Pending" %}</span>
                   <strong>24</strong>
                 </div>
                 <div class="screen-small-box">
-                  <span class="small-label">Delivered</span>
+                  <span class="small-label">{% ds_text "Delivered" %}</span>
                   <strong>87</strong>
                 </div>
               </div>
 
               <div class="screen-list">
                 <div class="screen-row">
-                  <span class="screen-badge green">Pickup Confirmed</span>
+                  <span class="screen-badge green">{% ds_text "Pickup Confirmed" %}</span>
                   <span class="screen-amount">12 PC</span>
                 </div>
                 <div class="screen-row">
-                  <span class="screen-badge soft">Out for Delivery</span>
+                  <span class="screen-badge soft">{% ds_text "Out for Delivery" %}</span>
                   <span class="screen-amount">$124</span>
                 </div>
                 <div class="screen-row">
-                  <span class="screen-badge gold">COD Updated</span>
+                  <span class="screen-badge gold">{% ds_text "COD Updated" %}</span>
                   <span class="screen-amount">$392</span>
                 </div>
               </div>
             </div>
           </div>
 
-          <div class="ds-floating-card float-one">Pickup confirmed</div>
-          <div class="ds-floating-card float-two">COD updated</div>
-          <div class="ds-floating-card float-three">Fast dispatch</div>
+          <div class="ds-floating-card float-one">{% ds_text "Pickup confirmed" %}</div>
+          <div class="ds-floating-card float-two">{% ds_text "COD updated" %}</div>
+          <div class="ds-floating-card float-three">{% ds_text "Fast dispatch" %}</div>
 
           <div class="ds-rider-wrap" id="riderMove">
-            <img src="{% static 'img/motobik.png' %}" alt="Delivery rider" class="ds-rider-img">
+            <img src="{% static 'img/motobik.png' %}" alt="{% ds_text "Delivery rider" %}" class="ds-rider-img">
           </div>
         </div>
       </div>
@@ -100,37 +100,36 @@
 <section class="ds-section ds-section-white" id="featureSection">
   <div class="portal-container">
     <div class="ds-section-intro">
-      <div class="ds-kicker">WHY DS EXPRESS</div>
-      <h2>Built Around Real Seller Needs</h2>
+      <div class="ds-kicker">{% ds_text "WHY DS EXPRESS" %}</div>
+      <h2>{% ds_text "Built Around Real Seller Needs" %}</h2>
       <p>
-        From the first pickup request to the final COD update, DS Express is built around the
-        real pace of daily business. Less manual follow-up. More clarity. Better flow.
+        {% ds_text "From the first pickup request to the final COD update, DS Express is built around the real pace of daily business. Less manual follow-up. More clarity. Better flow." %}
       </p>
     </div>
 
     <div class="ds-feature-band">
       <div class="ds-feature-box feature-scroll-box">
         <div class="feature-icon">⚡</div>
-        <h3>Fast response</h3>
-        <p>Quick coordination for daily pickup and dispatch flow.</p>
+        <h3>{% ds_text "Fast response" %}</h3>
+        <p>{% ds_text "Quick coordination for daily pickup and dispatch flow." %}</p>
       </div>
 
       <div class="ds-feature-box feature-scroll-box">
         <div class="feature-icon">📍</div>
-        <h3>Clearer tracking</h3>
-        <p>Know where orders are moving with better status visibility.</p>
+        <h3>{% ds_text "Clearer tracking" %}</h3>
+        <p>{% ds_text "Know where orders are moving with better status visibility." %}</p>
       </div>
 
       <div class="ds-feature-box feature-scroll-box">
         <div class="feature-icon">💵</div>
-        <h3>COD clarity</h3>
-        <p>Follow COD movement and delivery outcomes with more confidence.</p>
+        <h3>{% ds_text "COD clarity" %}</h3>
+        <p>{% ds_text "Follow COD movement and delivery outcomes with more confidence." %}</p>
       </div>
 
       <div class="ds-feature-box feature-scroll-box">
         <div class="feature-icon">🔁</div>
-        <h3>Daily repeat flow</h3>
-        <p>Designed for sellers who send parcels every day.</p>
+        <h3>{% ds_text "Daily repeat flow" %}</h3>
+        <p>{% ds_text "Designed for sellers who send parcels every day." %}</p>
       </div>
     </div>
   </div>
@@ -139,9 +138,9 @@
 <section class="ds-section ds-section-soft" id="servicesSection">
   <div class="portal-container">
     <div class="ds-section-intro center">
-      <div class="ds-kicker">WHAT WE HELP YOU DO</div>
-      <h2>Core services for growing businesses</h2>
-      <p>DS Express focuses on the operational flow that matters most for modern sellers.</p>
+      <div class="ds-kicker">{% ds_text "WHAT WE HELP YOU DO" %}</div>
+      <h2>{% ds_text "Core services for growing businesses" %}</h2>
+      <p>{% ds_text "DS Express focuses on the operational flow that matters most for modern sellers." %}</p>
     </div>
 
     <div class="ds-services-grid">
@@ -149,8 +148,8 @@
         <div class="service-top-mark"></div>
         <div class="service-inner service-scroll-item">
           <div class="service-icon-wrap">📦</div>
-          <h3>Pickup coordination</h3>
-          <p>Submit pickup requests quickly and keep daily shipment flow moving with less friction.</p>
+          <h3>{% ds_text "Pickup coordination" %}</h3>
+          <p>{% ds_text "Submit pickup requests quickly and keep daily shipment flow moving with less friction." %}</p>
         </div>
       </div>
 
@@ -158,8 +157,8 @@
         <div class="service-top-mark"></div>
         <div class="service-inner service-scroll-item">
           <div class="service-icon-wrap">🚚</div>
-          <h3>Last-mile delivery</h3>
-          <p>Reliable Phnom Penh delivery service built for speed, consistency, and daily operations.</p>
+          <h3>{% ds_text "Last-mile delivery" %}</h3>
+          <p>{% ds_text "Reliable Phnom Penh delivery service built for speed, consistency, and daily operations." %}</p>
         </div>
       </div>
 
@@ -167,8 +166,8 @@
         <div class="service-top-mark"></div>
         <div class="service-inner service-scroll-item">
           <div class="service-icon-wrap">📊</div>
-          <h3>COD visibility</h3>
-          <p>See order outcomes and COD flow more clearly through a better seller-facing experience.</p>
+          <h3>{% ds_text "COD visibility" %}</h3>
+          <p>{% ds_text "See order outcomes and COD flow more clearly through a better seller-facing experience." %}</p>
         </div>
       </div>
     </div>
@@ -180,8 +179,8 @@
     <div class="ds-metrics-grid">
 
       <div class="ds-metrics-copy">
-        <div class="ds-kicker ds-kicker-light">DAILY PERFORMANCE</div>
-        <h2>Built on delivery discipline and real operational pace</h2>
+        <div class="ds-kicker ds-kicker-light">{% ds_text "DAILY PERFORMANCE" %}</div>
+        <h2>{% ds_text "Built on delivery discipline and real operational pace" %}</h2>
         <p>
           Numbers matter, but consistency matters more. DS Express is designed
           to help businesses move faster with better visibility and stronger daily execution.
@@ -191,19 +190,19 @@
       <div class="ds-metrics-cards">
         <div class="metric-card metric-fly">
           <div class="metric-number">98%</div>
-          <div class="metric-title">Delivery handling success</div>
+          <div class="metric-title">{% ds_text "Delivery handling success" %}</div>
           <div class="metric-text">Strong day-to-day execution across active delivery operations.</div>
         </div>
 
         <div class="metric-card metric-fly">
           <div class="metric-number">1M+</div>
-          <div class="metric-title">Parcels processed</div>
+          <div class="metric-title">{% ds_text "Parcels processed" %}</div>
           <div class="metric-text">Built through repeat seller flow and consistent daily movement.</div>
         </div>
 
         <div class="metric-card metric-fly">
           <div class="metric-number">100%</div>
-          <div class="metric-title">Focus on COD discipline</div>
+          <div class="metric-title">{% ds_text "Focus on COD discipline" %}</div>
           <div class="metric-text">Cleaner COD follow-up helps support seller cash flow confidence.</div>
         </div>
       </div>
@@ -215,8 +214,8 @@
 <section class="ds-section ds-section-white seller-roll-section">
   <div class="portal-container">
     <div class="ds-section-intro center">
-      <div class="ds-kicker">BRANDS THAT MOVE WITH DS</div>
-      <h2>Trusted by growing businesses</h2>
+      <div class="ds-kicker">{% ds_text "BRANDS THAT MOVE WITH DS" %}</div>
+      <h2>{% ds_text "Trusted by growing businesses" %}</h2>
       <p>
         From emerging sellers to established brands, businesses rely on DS Express to keep orders
         moving with speed and confidence.
@@ -256,10 +255,10 @@
     <div class="ds-contact-card">
 
       <div class="ds-contact-left">
-        <div class="ds-kicker">CONTACT US</div>
-        <h2 id="contactTypingTitle" data-text="Talk to the DS Express team">Talk to the DS Express team</h2>
+        <div class="ds-kicker">{% ds_text "CONTACT US" %}</div>
+        <h2 id="contactTypingTitle" data-text="{% ds_text "Talk to the DS Express team" %}">{% ds_text "Talk to the DS Express team" %}</h2>
         <p class="contact-fade-text">
-          Reach out for booking, partnership, support, or seller account setup.
+          {% ds_text "Reach out for booking, partnership, support, or seller account setup." %}
         </p>
       </div>
 
@@ -267,7 +266,7 @@
         <a class="contact-link-card contact-fly" href="tel:011789955">
           <span class="contact-icon">📞</span>
           <div>
-            <strong>Phone</strong>
+            <strong>{% ds_text "Phone" %}</strong>
             <span>011 789 955 / 093 789 955</span>
           </div>
         </a>
@@ -297,19 +296,19 @@
   <div class="portal-container">
     <div class="ds-cta-card cta-fly">
       <div>
-        <div class="ds-kicker">START WITH DS</div>
-        <h2>Ready to simplify your delivery flow?</h2>
+        <div class="ds-kicker">{% ds_text "START WITH DS" %}</div>
+        <h2>{% ds_text "Ready to simplify your delivery flow?" %}</h2>
         <p>
-          Book a pickup or log in to your seller portal to start moving orders with DS Express.
+          {% ds_text "Book a pickup or log in to your seller portal to start moving orders with DS Express." %}
         </p>
       </div>
 
       <div class="ds-hero-actions hero-main-actions">
         <a href="{% url 'portal:booking_public' %}" class="ds-btn ds-btn-primary ds-btn-large">
-          Request Pickup
+          {% ds_text "Request Pickup" %}
         </a>
         <a href="{% url 'portal:login' %}" class="ds-btn ds-btn-secondary ds-btn-large">
-          Seller Login
+          {% ds_text "Seller Login" %}
         </a>
       </div>
     </div>

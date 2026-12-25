@@ -1,10 +1,11 @@
 {% extends "inventory/base_inventory.html" %}
-{% block title %}Edit Inventory Product - DS Express{% endblock %}
+{% load ds_language %}
+{% block title %}{% ds_text "Edit Inventory Product - DS Express" %}{% endblock %}
 
 {% block inventory_content %}
 <div class="inv-head">
   <div>
-    <h1 class="inv-title">Edit Inventory Product</h1>
+    <h1 class="inv-title">{% ds_text "Edit Inventory Product" %}</h1>
     <div class="inv-sub">
       {{ product.seller.name }}{% if product.seller.code %} - {{ product.seller.code }}{% endif %}
     </div>
@@ -18,68 +19,68 @@
 
     <div class="form-grid">
       <div class="form-row">
-        <label>Product Name</label>
+        <label>{% ds_text "Product Name" %}</label>
         <input class="ds-input" type="text" name="name" value="{{ product.name }}" required>
       </div>
 
       <div class="form-row">
-        <label>Product Code / SKU</label>
+        <label>{% ds_text "Product Code / SKU" %}</label>
         <input class="ds-input" type="text" name="sku" value="{{ product.sku }}">
-        <div class="form-help">Import can recognize stock by this code.</div>
+        <div class="form-help">{% ds_text "Import can recognize stock by this code." %}</div>
       </div>
 
       <div class="form-row">
-        <label>Product Type</label>
+        <label>{% ds_text "Product Type" %}</label>
         <input class="ds-input" type="text" name="product_type" value="{{ product.product_type }}" placeholder="Serum / Cream / Gel">
       </div>
 
       <div class="form-row">
-        <label>Location</label>
-        <input class="ds-input" type="text" name="location" value="{{ product.location }}" placeholder="Shelf / box location">
+        <label>{% ds_text "Location" %}</label>
+        <input class="ds-input" type="text" name="location" value="{{ product.location }}" placeholder="{% ds_text "Shelf / box location" %}">
       </div>
 
       <div class="form-row">
-        <label>Upload New Photo</label>
+        <label>{% ds_text "Upload New Photo" %}</label>
         <input class="ds-input" type="file" name="photo" accept="image/*">
       </div>
 
       <div class="form-row">
-        <label>Status</label>
+        <label>{% ds_text "Status" %}</label>
         <label style="display:flex;gap:8px;align-items:center;font-weight:800;">
           <input type="checkbox" name="is_active" {% if product.is_active %}checked{% endif %}>
-          Active
+          {% ds_text "Active" %}
         </label>
       </div>
     </div>
 
     {% if product.photo %}
       <div style="margin-top:16px;">
-        <label>Current Photo</label>
+        <label>{% ds_text "Current Photo" %}</label>
         <div style="margin-top:8px;display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;">
           <img src="{{ product.photo.url }}" style="width:150px;height:150px;object-fit:cover;border-radius:16px;border:1px solid #e5e7eb;">
           <label style="display:flex;gap:8px;align-items:center;font-weight:900;">
             <input type="checkbox" name="remove_photo">
-            Remove current photo
+            {% ds_text "Remove current photo" %}
           </label>
         </div>
       </div>
     {% endif %}
 
     <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;">
-      <button class="btn-green" type="submit">Save Product</button>
-      <a class="btn-soft" href="{% url 'inventory:list' %}">Cancel</a>
+      <button class="btn-green" type="submit">{% ds_text "Save Product" %}</button>
+      <a class="btn-soft" href="{% url 'inventory:list' %}">{% ds_text "Cancel" %}</a>
     </div>
   </form>
 </div>
 
 <div class="inv-card" style="border-color:#fecaca;background:#fff7f7;">
-  <strong style="color:#991b1b;">Remove Product</strong>
-  <div class="muted" style="margin-top:6px;">This will hide the product from inventory list. History will stay.</div>
+  <strong style="color:#991b1b;">{% ds_text "Remove Product" %}</strong>
+  <div class="muted" style="margin-top:6px;">{% ds_text "This will hide the product from inventory list. History will stay." %}</div>
 
   <form method="post" style="margin-top:12px;" onsubmit="return confirm('Remove this product from inventory list?');">
     {% csrf_token %}
     <input type="hidden" name="action" value="delete">
-    <button class="btn-soft" type="submit" style="border-color:#ef4444;color:#991b1b;">Remove Product</button>
+    <button class="btn-soft" type="submit" style="border-color:#ef4444;color:#991b1b;">{% ds_text "Remove Product" %}</button>
   </form>
 </div>
 {% endblock %}

@@ -1,6 +1,7 @@
 {% extends "base.html" %}
+{% load ds_language %}
 
-{% block page_title %}Sellers{% endblock %}
+{% block page_title %}{% ds_text "Sellers" %}{% endblock %}
 {% block page_subtitle %}Manage shops, portal users and usage{% endblock %}
 
 {% block content %}
@@ -151,7 +152,7 @@
 <div class="seller-list-page">
   <section class="seller-list-hero">
     <div>
-      <h2>Seller Management</h2>
+      <h2>{% ds_text "Seller Management" %}</h2>
       <p>
         Manage shop profiles, owner accounts, additional-user limits,
         online status and portal usage.
@@ -159,14 +160,14 @@
     </div>
 
     <a class="seller-list-btn primary" href="{% url 'seller_create' %}">
-      + New Seller
+      {% ds_text "+ New Seller" %}
     </a>
   </section>
 
   <section class="seller-list-card">
     <header class="seller-list-head">
       <div>
-        <h3>Search Sellers</h3>
+        <h3>{% ds_text "Search Sellers" %}</h3>
         <p>Search by seller code, name, phone, address or portal username.</p>
       </div>
     </header>
@@ -174,30 +175,30 @@
     <div class="seller-list-body">
       <form method="get" class="seller-filter">
         <div class="seller-filter-field">
-          <label>Keyword</label>
+          <label>{% ds_text "Keyword" %}</label>
           <input
             class="seller-filter-input"
             type="text"
             name="q"
             value="{{ q }}"
-            placeholder="Code / seller / phone / username..."
+            placeholder="{% ds_text "Code / seller / phone / username..." %}"
           >
         </div>
 
         <div class="seller-filter-field">
-          <label>Status</label>
+          <label>{% ds_text "Status" %}</label>
           <select class="seller-filter-input" name="status">
-            <option value="all" {% if status == "all" %}selected{% endif %}>All</option>
-            <option value="active" {% if status == "active" %}selected{% endif %}>Active</option>
-            <option value="inactive" {% if status == "inactive" %}selected{% endif %}>Inactive</option>
+            <option value="all" {% if status == "all" %}selected{% endif %}>{% ds_text "All" %}</option>
+            <option value="active" {% if status == "active" %}selected{% endif %}>{% ds_text "Active" %}</option>
+            <option value="inactive" {% if status == "inactive" %}selected{% endif %}>{% ds_text "Inactive" %}</option>
           </select>
         </div>
 
         <div class="seller-filter-actions">
           <input type="hidden" name="search" value="1">
-          <button class="seller-list-btn dark" type="submit">Search</button>
+          <button class="seller-list-btn dark" type="submit">{% ds_text "Search" %}</button>
           {% if search %}
-            <a class="seller-list-btn light" href="{% url 'seller_list' %}">Clear</a>
+            <a class="seller-list-btn light" href="{% url 'seller_list' %}">{% ds_text "Clear" %}</a>
           {% endif %}
         </div>
       </form>
@@ -207,7 +208,7 @@
   <section class="seller-list-card">
     <header class="seller-list-head">
       <div>
-        <h3>Seller List</h3>
+        <h3>{% ds_text "Seller List" %}</h3>
         <p>
           {% if search %}
             Seller portal accounts and current activity.
@@ -219,7 +220,7 @@
 
       {% if search %}
         <span class="seller-result-badge">
-          {{ page_obj.paginator.count }} Result{{ page_obj.paginator.count|pluralize }}
+          {{ page_obj.paginator.count }} {% ds_text "Result" %}{{ page_obj.paginator.count|pluralize }}
         </span>
       {% endif %}
     </header>
@@ -228,16 +229,16 @@
       <table class="seller-table">
         <thead>
           <tr>
-            <th>No.</th>
-            <th>Code</th>
-            <th>Seller</th>
-            <th>Owner Login</th>
-            <th>Additional Users</th>
-            <th>Online</th>
-            <th>Today Usage</th>
-            <th>Last Activity</th>
-            <th>Status</th>
-            <th>Actions</th>
+            <th>{% ds_text "No." %}</th>
+            <th>{% ds_text "Code" %}</th>
+            <th>{% ds_text "Seller" %}</th>
+            <th>{% ds_text "Owner Login" %}</th>
+            <th>{% ds_text "Additional Users" %}</th>
+            <th>{% ds_text "Online" %}</th>
+            <th>{% ds_text "Today Usage" %}</th>
+            <th>{% ds_text "Last Activity" %}</th>
+            <th>{% ds_text "Status" %}</th>
+            <th>{% ds_text "Actions" %}</th>
           </tr>
         </thead>
 
@@ -245,7 +246,7 @@
           {% if not search %}
             <tr>
               <td colspan="10">
-                <div class="seller-empty">No data loaded. Click Search.</div>
+                <div class="seller-empty">{% ds_text "No data loaded. Click Search." %}</div>
               </td>
             </tr>
           {% else %}
@@ -265,29 +266,29 @@
                 <td>
                   <div class="seller-metric">
                     <strong>{{ s.portal_user.username|default:"Not created" }}</strong>
-                    <small>Main owner account</small>
+                    <small>{% ds_text "Main owner account" %}</small>
                   </div>
                 </td>
                 <td>
                   <div class="seller-metric">
                     <strong>{{ s.active_additional_users }} / {{ s.max_portal_users }}</strong>
                     <small>
-                      {{ s.available_portal_slots }} available ·
-                      {{ s.archived_portal_users }} archived
+                      {{ s.available_portal_slots }} {% ds_text "available ·" %}
+                      {{ s.archived_portal_users }} {% ds_text "archived" %}
                     </small>
                   </div>
                 </td>
                 <td>
                   {% if s.online_portal_users %}
-                    <span class="seller-status online">{{ s.online_portal_users }} online</span>
+                    <span class="seller-status online">{{ s.online_portal_users }} {% ds_text "online" %}</span>
                   {% else %}
-                    <span class="seller-status offline">Offline</span>
+                    <span class="seller-status offline">{% ds_text "Offline" %}</span>
                   {% endif %}
                 </td>
                 <td>
                   <div class="seller-metric">
-                    <strong>{{ s.today_active_minutes }} min</strong>
-                    <small>Measured active time</small>
+                    <strong>{{ s.today_active_minutes }} {% ds_text "min" %}</strong>
+                    <small>{% ds_text "Measured active time" %}</small>
                   </div>
                 </td>
                 <td>
@@ -299,15 +300,15 @@
                 </td>
                 <td>
                   {% if s.is_active %}
-                    <span class="seller-status active">Active</span>
+                    <span class="seller-status active">{% ds_text "Active" %}</span>
                   {% else %}
-                    <span class="seller-status inactive">Inactive</span>
+                    <span class="seller-status inactive">{% ds_text "Inactive" %}</span>
                   {% endif %}
                 </td>
                 <td>
                   <div class="seller-row-actions">
-                    <a class="seller-row-btn" href="{% url 'seller_edit' s.id %}">Edit</a>
-                    <a class="seller-row-btn report" href="{% url 'seller_portal_report' s.id %}">Report</a>
+                    <a class="seller-row-btn" href="{% url 'seller_edit' s.id %}">{% ds_text "Edit" %}</a>
+                    <a class="seller-row-btn report" href="{% url 'seller_portal_report' s.id %}">{% ds_text "Report" %}</a>
 
                     <form method="post" action="{% url 'seller_toggle_active' s.id %}">
                       {% csrf_token %}
@@ -321,7 +322,7 @@
                         type="submit"
                         onclick="return confirm('{% if s.is_active %}Deactivate{% else %}Activate{% endif %} {{ s.name|escapejs }}?');"
                       >
-                        {% if s.is_active %}Deactivate{% else %}Activate{% endif %}
+                        {% if s.is_active %}{% ds_text "Deactivate" %}{% else %}{% ds_text "Activate" %}{% endif %}
                       </button>
                     </form>
 
@@ -332,7 +333,7 @@
                         type="submit"
                         onclick="return confirm('Archive seller {{ s.name|escapejs }}? No data will be deleted.');"
                       >
-                        Archive
+                        {% ds_text "Archive" %}
                       </button>
                     </form>
                   </div>
@@ -341,7 +342,7 @@
             {% empty %}
               <tr>
                 <td colspan="10">
-                  <div class="seller-empty">No sellers found.</div>
+                  <div class="seller-empty">{% ds_text "No sellers found." %}</div>
                 </td>
               </tr>
             {% endfor %}
@@ -356,18 +357,18 @@
           <a
             class="seller-list-btn light"
             href="?search=1&q={{ q|urlencode }}&status={{ status }}&page={{ page_obj.previous_page_number }}"
-          >Prev</a>
+          >{% ds_text "Prev" %}</a>
         {% endif %}
 
         <span class="seller-page-count">
-          Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+          {% ds_text "Page" %} {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
         </span>
 
         {% if page_obj.has_next %}
           <a
             class="seller-list-btn light"
             href="?search=1&q={{ q|urlencode }}&status={{ status }}&page={{ page_obj.next_page_number }}"
-          >Next</a>
+          >{% ds_text "Next" %}</a>
         {% endif %}
       </div>
     {% endif %}

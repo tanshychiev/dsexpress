@@ -1,11 +1,14 @@
+{% load ds_language %}
 {% load static portal_permissions %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{% ds_lang %}">
 <head>
+{% include "includes/ds_language_head.html" %}
+
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>{% block title %}DS EXPRESS Computer Portal{% endblock %}</title>
+  <title>{% block title %}{% ds_text "DS EXPRESS Computer Portal" %}{% endblock %}</title>
 
   <link
     rel="icon"
@@ -19,6 +22,9 @@
   >
 
   {% block extra_css %}{% endblock %}
+
+<link rel="stylesheet" href="{% static 'css/mobile_refresh.css' %}?v=20261223">
+<script defer src="{% static 'js/mobile_refresh.js' %}?v=20261223"></script>
 </head>
 
 <body>
@@ -38,15 +44,16 @@
 
         <span>
           <strong>DS EXPRESS</strong>
-          <small>Computer Portal</small>
+          <small>{% ds_text "Computer Portal" %}</small>
         </span>
       </a>
 
-      <p class="computer-nav-heading">Main menu</p>
+      {% include "includes/ds_language_switch.html" %}
+      <p class="computer-nav-heading">{% ds_text "Main menu" %}</p>
 
       <nav
         class="computer-nav"
-        aria-label="Computer portal navigation"
+        aria-label="{% ds_text "Computer portal navigation" %}"
       >
         {% if request.user|portal_has_perm:"dashboard.view" %}
         <a
@@ -58,7 +65,7 @@
             <path d="M5.5 9.5V21h13V9.5"></path>
             <path d="M9.5 21v-6h5v6"></path>
           </svg>
-          <span>Dashboard</span>
+          <span>{% ds_text "Dashboard" %}</span>
         </a>
         {% endif %}
 
@@ -71,7 +78,7 @@
             <path d="M4 5h16v14H4z"></path>
             <path d="M8 9h8M8 13h8M8 17h5"></path>
           </svg>
-          <span>Orders</span>
+          <span>{% ds_text "Orders" %}</span>
         </a>
 
         <a
@@ -83,7 +90,7 @@
             <path d="m7 10 5 5 5-5"></path>
             <path d="M5 21h14a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2"></path>
           </svg>
-          <span>Upload Orders</span>
+          <span>{% ds_text "Upload Orders" %}</span>
         </a>
         {% endif %}
 
@@ -95,7 +102,7 @@
           <svg viewBox="0 0 24 24">
             <path d="M4 20V10M10 20V4M16 20v-7M22 20V7M2 20h21"></path>
           </svg>
-          <span>Delivery Report</span>
+          <span>{% ds_text "Delivery Report" %}</span>
         </a>
         {% endif %}
 
@@ -108,7 +115,7 @@
             <rect x="3" y="5" width="18" height="14" rx="3"></rect>
             <path d="M7 12h10M12 8v8"></path>
           </svg>
-          <span>Province COD</span>
+          <span>{% ds_text "Province COD" %}</span>
         </a>
         {% endif %}
 
@@ -122,13 +129,13 @@
             <path d="M3.8 7.5V16.5L12 21l8.2-4.5V7.5"></path>
             <path d="M12 12v9"></path>
           </svg>
-          <span>Inventory</span>
+          <span>{% ds_text "Inventory" %}</span>
         </a>
         {% endif %}
 
         {% if request.user|portal_has_perm:"users.manage" or request.user|portal_has_perm:"roles.manage" %}
           <p class="computer-nav-heading computer-nav-subheading">
-            Shop management
+            {% ds_text "Shop management" %}
           </p>
         {% endif %}
 
@@ -143,7 +150,7 @@
             <circle cx="18" cy="8" r="2.5"></circle>
             <path d="M16 14c3.5 0 5 2 5 5"></path>
           </svg>
-          <span>Shop Users</span>
+          <span>{% ds_text "Shop Users" %}</span>
         </a>
         {% endif %}
 
@@ -156,7 +163,7 @@
             <path d="M12 3 4 7v5c0 5 3.4 8.5 8 9 4.6-.5 8-4 8-9V7z"></path>
             <path d="m9 12 2 2 4-4"></path>
           </svg>
-          <span>Roles & Permissions</span>
+          <span>{% ds_text "Roles & Permissions" %}</span>
         </a>
         {% endif %}
       </nav>
@@ -166,7 +173,7 @@
           href="{% url 'portal:dashboard' %}"
           class="computer-switch-link"
         >
-          Open phone portal
+          {% ds_text "Open phone portal" %}
         </a>
 
         <a
@@ -176,7 +183,7 @@
           <svg viewBox="0 0 24 24">
             <path d="M10 4H4v16h6M14 8l4 4-4 4M8 12h10"></path>
           </svg>
-          <span>Logout</span>
+          <span>{% ds_text "Logout" %}</span>
         </a>
       </div>
     </aside>
@@ -186,7 +193,7 @@
         <div class="computer-message-stack">
           {% for message in messages %}
             <div class="computer-message {{ message.tags|default:'info' }}">
-              {{ message }}
+              {% ds_text message %}
             </div>
           {% endfor %}
         </div>

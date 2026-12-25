@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% load ds_language %}
 
-{% block title %}Upload Delivery Report Update{% endblock %}
-{% block page_title %}Upload Delivery Report Update{% endblock %}
-{% block page_subtitle %}Upload edited Excel file to update orders{% endblock %}
+{% block title %}{% ds_text "Upload Delivery Report Update" %}{% endblock %}
+{% block page_title %}{% ds_text "Upload Delivery Report Update" %}{% endblock %}
+{% block page_subtitle %}{% ds_text "Upload edited Excel file to update orders" %}{% endblock %}
 
 {% block content %}
 
@@ -11,9 +12,9 @@
   <!-- HERO -->
   <div class="upload-hero">
     <div>
-      <div class="upload-kicker">DELIVERY REPORT UPDATE</div>
-      <h2>Upload Edited Excel File</h2>
-      <p>Upload the delivery report Excel file after editing. The system will update matching orders and show skipped or not-found rows.</p>
+      <div class="upload-kicker">{% ds_text "DELIVERY REPORT UPDATE" %}</div>
+      <h2>{% ds_text "Upload Edited Excel File" %}</h2>
+      <p>{% ds_text "Upload the delivery report Excel file after editing. The system will update matching orders and show skipped or not-found rows." %}</p>
     </div>
 
     <div class="upload-hero-icon">
@@ -25,20 +26,20 @@
   <div class="upload-card">
     <div class="upload-section-head">
       <div>
-        <h3>Upload Excel</h3>
-        <p>Please choose the edited delivery report Excel file.</p>
+        <h3>{% ds_text "Upload Excel" %}</h3>
+        <p>{% ds_text "Please choose the edited delivery report Excel file." %}</p>
       </div>
 
       <a class="upload-btn upload-btn-light" href="{% url 'delivery_report' %}">
-        ← Back to Report
+        {% ds_text "← Back to Report" %}
       </a>
     </div>
 
     {% if request.system_lock and request.system_lock.active %}
       <div style="margin:0 0 14px;padding:12px 14px;border-radius:12px;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;font-size:13px;line-height:1.5;">
-        <strong>System is locked for this update.</strong><br>
-        Locked by: {{ request.system_lock.locked_by.username|default:"Unknown" }} · Reason: {{ request.system_lock.reason|default:"No reason provided" }}<br>
-        {% if request.can_unlock_system %}Upload the edited file below. After a successful upload, DS Express will ask if you want to unlock the system.{% else %}Only the user who locked the system or a superuser can upload the update file while locked.{% endif %}
+        <strong>{% ds_text "System is locked for this update." %}</strong><br>
+        {% ds_text "Locked by:" %} {{ request.system_lock.locked_by.username|default:"Unknown" }} {% ds_text "· Reason:" %} {{ request.system_lock.reason|default:"No reason provided" }}<br>
+        {% if request.can_unlock_system %}{% ds_text "Upload the edited file below. After a successful upload, DS Express will ask if you want to unlock the system." %}{% else %}{% ds_text "Only the user who locked the system or a superuser can upload the update file while locked." %}{% endif %}
       </div>
       {% endif %}
 
@@ -49,22 +50,22 @@
         <div class="upload-box-icon">⬆</div>
 
         <div class="upload-box-text">
-          <label class="upload-label">Update Excel File</label>
-          <p>Accepted file should be the edited delivery report Excel format.</p>
+          <label class="upload-label">{% ds_text "Update Excel File" %}</label>
+          <p>{% ds_text "Accepted file should be the edited delivery report Excel format." %}</p>
         </div>
 
         <div class="upload-file-input">
-          {{ form.file }}
+          {% ds_widget form.file %}
         </div>
       </div>
 
       <div class="upload-actions">
         <button class="upload-btn upload-btn-primary" type="submit">
-          Upload and Update
+          {% ds_text "Upload and Update" %}
         </button>
 
         <a class="upload-btn upload-btn-light" href="{% url 'delivery_report' %}">
-          Cancel
+          {% ds_text "Cancel" %}
         </a>
       </div>
     </form>
@@ -75,29 +76,29 @@
     <div class="upload-card summary-card">
       <div class="upload-section-head">
         <div>
-          <h3>Upload Summary</h3>
-          <p>Result from the latest uploaded Excel file.</p>
+          <h3>{% ds_text "Upload Summary" %}</h3>
+          <p>{% ds_text "Result from the latest uploaded Excel file." %}</p>
         </div>
       </div>
 
       <div class="summary-grid">
         <div class="summary-item">
-          <span>Total Rows</span>
+          <span>{% ds_text "Total Rows" %}</span>
           <strong>{{ summary.total_rows }}</strong>
         </div>
 
         <div class="summary-item green">
-          <span>Updated Rows</span>
+          <span>{% ds_text "Updated Rows" %}</span>
           <strong>{{ summary.updated_rows }}</strong>
         </div>
 
         <div class="summary-item orange">
-          <span>Skipped Rows</span>
+          <span>{% ds_text "Skipped Rows" %}</span>
           <strong>{{ summary.skipped_rows }}</strong>
         </div>
 
         <div class="summary-item red">
-          <span>Not Found Rows</span>
+          <span>{% ds_text "Not Found Rows" %}</span>
           <strong>{{ summary.not_found_rows }}</strong>
         </div>
       </div>
@@ -105,12 +106,12 @@
       {% if summary.errors %}
         <div class="error-panel">
           <div class="error-title">
-            Errors
+            {% ds_text "Errors" %}
           </div>
 
           <ul class="error-list">
             {% for e in summary.errors %}
-              <li>{{ e }}</li>
+              <li>{% ds_text e %}</li>
             {% endfor %}
           </ul>
         </div>

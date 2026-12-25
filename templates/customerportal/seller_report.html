@@ -1,13 +1,16 @@
+{% load ds_language %}
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{% ds_lang %}">
 <head>
+{% include "includes/ds_language_head.html" %}
+
   <meta charset="UTF-8">
   <meta
     name="viewport"
-    content="width=device-width, initial-scale=1.0, maximum-scale=1.0"
+    content="width=device-width, initial-scale=1.0"
   >
-  <title>Report</title>
+  <title>{% ds_text "Report" %}</title>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
@@ -967,18 +970,22 @@
       }
     }
   </style>
+
+<link rel="stylesheet" href="{% static 'css/mobile_refresh.css' %}?v=20261223">
+<script defer src="{% static 'js/mobile_refresh.js' %}?v=20261223"></script>
 </head>
 <body>
   <div class="phone-wrap">
     <div class="top-header">
 <div class="top-row">
         <div class="left-top">
-          <a href="javascript:history.back()" class="top-btn" aria-label="Back">‹</a>
+          <a href="javascript:history.back()" class="top-btn" aria-label="{% ds_text "Back" %}">‹</a>
           <img src="{% static 'img/ds-logo.png' %}" alt="DS Express" class="logo">
-          <div class="page-title">Report</div>
+          <div class="page-title">{% ds_text "Report" %}</div>
         </div>
 
-        <a href="#" class="top-btn" aria-label="Notifications">🔔</a>
+        {% include "includes/ds_language_switch.html" %}
+        <a href="#" class="top-btn" aria-label="{% ds_text "Notifications" %}">🔔</a>
       </div>
     </div>
 
@@ -986,13 +993,13 @@
       <div class="filter-card">
         <div class="filter-head">
           <div>
-            <h1 class="filter-title">Report Date Search</h1>
-            <p class="filter-sub">Choose date range for delivered and pending parcels. All = last 60 days only.</p>
+            <h1 class="filter-title">{% ds_text "Report Date Search" %}</h1>
+            <p class="filter-sub">{% ds_text "Choose date range for delivered and pending parcels. All = last 60 days only." %}</p>
           </div>
 
           <div class="range-badge">
             <strong>{{ top_summary.total_sent|default:0 }}</strong>
-            <span>Orders</span>
+            <span>{% ds_text "Orders" %}</span>
           </div>
         </div>
 
@@ -1000,40 +1007,40 @@
           <div class="date-section-top">
             <div class="date-section-title">
               <span class="mini-icon">✓</span>
-              <span>Delivered / Done Date <em class="all-note">(max 60 days)</em></span>
+              <span>{% ds_text "Delivered / Done Date" %} <em class="all-note">(max 60 days)</em></span>
             </div>
-            <button type="button" class="clear-mini" data-clear="delivery">Clear</button>
+            <button type="button" class="clear-mini" data-clear="delivery">{% ds_text "Clear" %}</button>
           </div>
 
           <div class="quick-row">
-            <button type="button" class="quick-btn active" data-quick="today" data-section="delivery">Today</button>
-            <button type="button" class="quick-btn" data-quick="yesterday" data-section="delivery">Yesterday</button>
-            <button type="button" class="quick-btn" data-quick="last7" data-section="delivery">Last 7</button>
-            <button type="button" class="quick-btn" data-quick="all" data-section="delivery">All</button>
+            <button type="button" class="quick-btn active" data-quick="today" data-section="delivery">{% ds_text "Today" %}</button>
+            <button type="button" class="quick-btn" data-quick="yesterday" data-section="delivery">{% ds_text "Yesterday" %}</button>
+            <button type="button" class="quick-btn" data-quick="last7" data-section="delivery">{% ds_text "Last 7" %}</button>
+            <button type="button" class="quick-btn" data-quick="all" data-section="delivery">{% ds_text "All" %}</button>
           </div>
 
           <div class="date-grid">
             <div class="field-box">
-              <label>From</label>
+              <label>{% ds_text "From" %}</label>
               <input
                 type="text"
                 id="delivery_from"
                 class="date-input js-date"
                 data-label="Delivery From"
-                placeholder="Select date"
+                placeholder="{% ds_text "Select date" %}"
                 readonly
                 value="{% if delivery_all %}{{ limit_start }}{% elif delivery_from %}{{ delivery_from|date:'Y-m-d' }}{% else %}{{ default_today }}{% endif %}"
               >
             </div>
 
             <div class="field-box">
-              <label>To</label>
+              <label>{% ds_text "To" %}</label>
               <input
                 type="text"
                 id="delivery_to"
                 class="date-input js-date"
                 data-label="Delivery To"
-                placeholder="Select date"
+                placeholder="{% ds_text "Select date" %}"
                 readonly
                 value="{% if delivery_all %}{{ default_today }}{% elif delivery_to %}{{ delivery_to|date:'Y-m-d' }}{% else %}{{ default_today }}{% endif %}"
               >
@@ -1045,40 +1052,40 @@
           <div class="date-section-top">
             <div class="date-section-title">
               <span class="mini-icon">⏳</span>
-              <span>Pending / Sent Date <em class="all-note">(last 60 days)</em></span>
+              <span>{% ds_text "Pending / Sent Date" %} <em class="all-note">(last 60 days)</em></span>
             </div>
-            <button type="button" class="clear-mini" data-clear="pending">Clear</button>
+            <button type="button" class="clear-mini" data-clear="pending">{% ds_text "Clear" %}</button>
           </div>
 
           <div class="quick-row">
-            <button type="button" class="quick-btn" data-quick="today" data-section="pending">Today</button>
-            <button type="button" class="quick-btn" data-quick="yesterday" data-section="pending">Yesterday</button>
-            <button type="button" class="quick-btn" data-quick="last7" data-section="pending">Last 7</button>
-            <button type="button" class="quick-btn active" data-quick="all" data-section="pending">All</button>
+            <button type="button" class="quick-btn" data-quick="today" data-section="pending">{% ds_text "Today" %}</button>
+            <button type="button" class="quick-btn" data-quick="yesterday" data-section="pending">{% ds_text "Yesterday" %}</button>
+            <button type="button" class="quick-btn" data-quick="last7" data-section="pending">{% ds_text "Last 7" %}</button>
+            <button type="button" class="quick-btn active" data-quick="all" data-section="pending">{% ds_text "All" %}</button>
           </div>
 
           <div class="date-grid">
             <div class="field-box">
-              <label>From</label>
+              <label>{% ds_text "From" %}</label>
               <input
                 type="text"
                 id="pending_from"
                 class="date-input js-date"
                 data-label="Pending From"
-                placeholder="Select date"
+                placeholder="{% ds_text "Select date" %}"
                 readonly
                 value="{% if pending_from %}{{ pending_from|date:'Y-m-d' }}{% elif pending_all %}{{ limit_start }}{% endif %}"
               >
             </div>
 
             <div class="field-box">
-              <label>To</label>
+              <label>{% ds_text "To" %}</label>
               <input
                 type="text"
                 id="pending_to"
                 class="date-input js-date"
                 data-label="Pending To"
-                placeholder="Select date"
+                placeholder="{% ds_text "Select date" %}"
                 readonly
                 value="{% if pending_to %}{{ pending_to|date:'Y-m-d' }}{% elif pending_all %}{{ default_today }}{% endif %}"
               >
@@ -1088,12 +1095,12 @@
 
         <div class="filter-action-row">
           <div class="action-caption">
-            <strong>Ready to search</strong>
-            <span>Apply selected report dates</span>
+            <strong>{% ds_text "Ready to search" %}</strong>
+            <span>{% ds_text "Apply selected report dates" %}</span>
           </div>
 
           <button type="button" class="view-btn" id="viewReportBtn">
-            <span>View</span>
+            <span>{% ds_text "View" %}</span>
             <span>→</span>
           </button>
         </div>
@@ -1107,35 +1114,35 @@
                 <canvas id="reportChart"></canvas>
                 <div class="chart-center">
                   <div class="big">{{ top_summary.total_sent|default:0 }}</div>
-                  <div class="small">Orders</div>
+                  <div class="small">{% ds_text "Orders" %}</div>
                 </div>
               </div>
 
               <div class="chart-right">
                 <div class="bar-wrap">
                   <div class="bar bar-green" style="width:{% if top_summary.total_sent %}{% widthratio top_summary.total_done top_summary.total_sent 100 %}{% else %}0{% endif %}%;">
-                    Done: {{ top_summary.total_done|default:0 }}
+                    {% ds_text "Done:" %} {{ top_summary.total_done|default:0 }}
                   </div>
                 </div>
 
                 <div class="bar-wrap">
                   <div class="bar bar-yellow" style="width:{% if top_summary.total_sent %}{% widthratio top_summary.total_pending top_summary.total_sent 100 %}{% else %}0{% endif %}%;">
-                    Pending: {{ top_summary.total_pending|default:0 }}
+                    {% ds_text "Pending:" %} {{ top_summary.total_pending|default:0 }}
                   </div>
                 </div>
 
                 <div class="bar-wrap">
                   <div class="bar bar-red" style="width:{% if top_summary.total_sent %}{% widthratio top_summary.total_return top_summary.total_sent 100 %}{% else %}0{% endif %}%;">
-                    Return: {{ top_summary.total_return|default:0 }}
+                    {% ds_text "Return:" %} {{ top_summary.total_return|default:0 }}
                   </div>
                 </div>
               </div>
             </div>
 
             <div class="legend">
-              <div class="legend-item"><span class="dot dot-green"></span> Done</div>
-              <div class="legend-item"><span class="dot dot-yellow"></span> Pending</div>
-              <div class="legend-item"><span class="dot dot-red"></span> Return</div>
+              <div class="legend-item"><span class="dot dot-green"></span> {% ds_text "Done" %}</div>
+              <div class="legend-item"><span class="dot dot-yellow"></span> {% ds_text "Pending" %}</div>
+              <div class="legend-item"><span class="dot dot-red"></span> {% ds_text "Return" %}</div>
             </div>
           </div>
 
@@ -1146,23 +1153,23 @@
             </div>
 
             <div class="money-card">
-              <div class="money-label">Fee</div>
+              <div class="money-label">{% ds_text "Fee" %}</div>
               <div class="money-value">${{ top_summary.total_fee|floatformat:2 }}</div>
             </div>
 
             <div class="money-card">
-              <div class="money-label">Pay</div>
+              <div class="money-label">{% ds_text "Pay" %}</div>
               <div class="money-value">${{ top_summary.total_pay|floatformat:2 }}</div>
             </div>
           </div>
 
           <div class="download-card">
-            <div class="download-title">Download report as</div>
+            <div class="download-title">{% ds_text "Download report as" %}</div>
 
             <div class="download-grid">
               <button type="button" class="download-btn" id="pngBtn">
                 <div class="download-icon icon-png">PNG</div>
-                <span>Image</span>
+                <span>{% ds_text "Image" %}</span>
               </button>
 
               <button type="button" class="download-btn" id="pdfBtn">
@@ -1179,17 +1186,17 @@
 
           {% for s in seller_summaries %}
           <div class="table-card">
-            <div class="shop-name">Shop: {{ s.seller_key }}</div>
+            <div class="shop-name">{% ds_text "Shop:" %} {{ s.seller_key }}</div>
 
             <div class="table-scroll">
               <table class="rtable">
                 <thead>
                   <tr>
-                    <th>No</th>
-                    <th>Location</th>
-                    <th>Phone</th>
+                    <th>{% ds_text "No." %}</th>
+                    <th>{% ds_text "Location" %}</th>
+                    <th>{% ds_text "Phone" %}</th>
                     <th>COD</th>
-                    <th>Status</th>
+                    <th>{% ds_text "Status" %}</th>
                   </tr>
                 </thead>
 
@@ -1213,18 +1220,18 @@
 
                       {% if o.status == "RETURNED" or o.status == "RETURN_ASSIGNED" or o.status == "DONE_RETURN" %}
                         <td class="num">0.00</td>
-                        <td>RETURNED</td>
+                        <td>{% ds_text "RETURNED" %}</td>
                       {% elif o.status == "DELIVERED" or o.status == "DONE" or o.status == "PROVINCE_ASSIGNED" or o.status == "SENT" %}
                         <td class="num">{{ o.cod|default_if_none:"" }}</td>
-                        <td>DONE</td>
+                        <td>{% ds_text "DONE" %}</td>
                       {% else %}
                         <td class="num">0.00</td>
-                        <td>PENDING</td>
+                        <td>{% ds_text "PENDING" %}</td>
                       {% endif %}
                     </tr>
                   {% empty %}
                     <tr>
-                      <td colspan="5">No data</td>
+                      <td colspan="5">{% ds_text "No data" %}</td>
                     </tr>
                   {% endfor %}
                 </tbody>
@@ -1251,26 +1258,26 @@
 
       <div class="picker-top">
         <button type="button" class="picker-nav" id="pickerPrev">‹</button>
-        <div class="picker-month" id="pickerTitle">Month Year</div>
+        <div class="picker-month" id="pickerTitle">{% ds_text "Month Year" %}</div>
         <button type="button" class="picker-nav" id="pickerNext">›</button>
       </div>
 
       <div class="week-row">
-        <div>Sun</div>
-        <div>Mon</div>
-        <div>Tue</div>
-        <div>Wed</div>
-        <div>Thu</div>
-        <div>Fri</div>
-        <div>Sat</div>
+        <div>{% ds_text "Sun" %}</div>
+        <div>{% ds_text "Mon" %}</div>
+        <div>{% ds_text "Tue" %}</div>
+        <div>{% ds_text "Wed" %}</div>
+        <div>{% ds_text "Thu" %}</div>
+        <div>{% ds_text "Fri" %}</div>
+        <div>{% ds_text "Sat" %}</div>
       </div>
 
       <div class="days-grid" id="pickerDays"></div>
 
       <div class="picker-actions">
-        <button type="button" class="sheet-action" id="pickerCancel">Cancel</button>
-        <button type="button" class="sheet-action green" id="pickerClear">Clear</button>
-        <button type="button" class="sheet-action dark" id="pickerToday">Today</button>
+        <button type="button" class="sheet-action" id="pickerCancel">{% ds_text "Cancel" %}</button>
+        <button type="button" class="sheet-action green" id="pickerClear">{% ds_text "Clear" %}</button>
+        <button type="button" class="sheet-action dark" id="pickerToday">{% ds_text "Today" %}</button>
       </div>
     </div>
   </div>

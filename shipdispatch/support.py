@@ -192,8 +192,15 @@ def report_picker(request):
     error=''
     if code:
         item=items.filter(order__tracking_no__iexact=code).first() if len(code)<=100 else None
-        if item: return redirect('shipdispatch:support_order',pk=item.pk)
+        if item:
+            if request.GET.get('ajax')=='1':
+                from django.urls import reverse
+                return JsonResponse({'ok':True,'url':reverse('shipdispatch:support_order',args=[item.pk])})
+            return redirect('shipdispatch:support_order',pk=item.pk)
         error='Parcel is not in your active collection or delivery list.'
+        if request.GET.get('ajax')=='1':
+            from accounts.ds_localization import translate_ui
+            return JsonResponse({'ok':False,'error':translate_ui(request,error)},status=400)
     return render(request,'shipdispatch/report_picker.html',{'selectable_orders':items,'error':error,'code':code,'staff':False})
 
 # DS_CHAT_IMAGE_V1

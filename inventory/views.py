@@ -148,7 +148,8 @@ def inventory_list(request):
         return redirect("portal:dashboard")
 
     seller_id = (request.GET.get("seller_id") or "").strip()
-    q = (request.GET.get("q") or "").strip()
+    q = (request.GET.get("q") or "").strip()[:255]
+    seller_text = (request.GET.get("seller_search_display") or "").strip()[:255]
 
     sellers = Seller.objects.filter(is_active=True).order_by("name")
 
@@ -168,6 +169,13 @@ def inventory_list(request):
 
     if selected_seller:
         products = products.filter(seller=selected_seller)
+    elif seller_id:
+        products = products.none()
+    elif seller_text:
+        products = products.filter(Q(seller__name__icontains=seller_text)|Q(seller__code__icontains=seller_text)|Q(seller__phone__icontains=seller_text))
+        selected_seller_display=seller_text
+    elif not q:
+        products = products.none()
 
     if q:
         products = products.filter(
@@ -179,9 +187,13 @@ def inventory_list(request):
             | Q(seller__code__icontains=q)
         )
 
+    # Search results remain bounded even for shops with many products.
+    from urllib.parse import urlencode
+    page_obj = Paginator(products.order_by("seller__name", "name", "pk"), 50).get_page(request.GET.get("page"))
+    filter_query = urlencode({"seller_id": seller_id, "seller_search_display": selected_seller_display, "q": q})
     rows = []
 
-    for product in products:
+    for product in page_obj:
         available = current_available_qty(product)
         reserved = reserved_qty(product)
         snapshot = last_confirmed(product)
@@ -216,10 +228,14 @@ def inventory_list(request):
         "inventory/list.html",
         {
             "rows": rows,
+            "page_obj": page_obj,
+            "filter_query": filter_query,
             "sellers": sellers,
             "selected_seller_id": seller_id,
             "selected_seller_display": selected_seller_display,
             "q": q,
+            "searched": bool(seller_id or seller_text or q),
+            "allow_stock_png": bool(selected_seller or q) and not (seller_text and not selected_seller) and not (seller_id and not selected_seller),
         },
     )
 
@@ -742,65 +758,8 @@ def confirm_stock_view(request):
     )
 
 
-@login_required
-def history(request):
-    if not staff_only(request):
-        return redirect("portal:dashboard")
-
-    from_date, to_date, start_dt, end_dt = inventory_date_range(request)
-
-    qs = (
-        StockMovement.objects
-        .select_related("seller", "product", "order", "created_by")
-        .filter(created_at__gte=start_dt, created_at__lte=end_dt)
-        .order_by("-created_at", "-id")
-    )
-
-    seller_id = (request.GET.get("seller_id") or "").strip()
-    product_id = (request.GET.get("product_id") or "").strip()
-    tracking = (request.GET.get("tracking") or "").strip()
-    q = (request.GET.get("q") or "").strip()
-
-    selected_seller = None
-
-    if seller_id.isdigit():
-        selected_seller = Seller.objects.filter(id=int(seller_id), is_active=True).first()
-        if selected_seller:
-            qs = qs.filter(seller=selected_seller)
-
-    if product_id.isdigit():
-        qs = qs.filter(product_id=int(product_id))
-
-    if tracking:
-        qs = qs.filter(order__tracking_no__icontains=tracking)
-
-    if q:
-        qs = qs.filter(
-            Q(seller__name__icontains=q)
-            | Q(seller__code__icontains=q)
-            | Q(product__name__icontains=q)
-            | Q(product__sku__icontains=q)
-            | Q(product__location__icontains=q)
-            | Q(order__tracking_no__icontains=q)
-            | Q(note__icontains=q)
-        )
-
-    paginator = Paginator(qs, 50)
-    page_obj = paginator.get_page(request.GET.get("page"))
-
-    return render(
-        request,
-        "inventory/history.html",
-        {
-            "page_obj": page_obj,
-            "q": q,
-            "tracking": tracking,
-            "from_date": from_date.isoformat(),
-            "to_date": to_date.isoformat(),
-            "selected_seller_id": selected_seller.id if selected_seller else "",
-            "selected_seller_display": seller_display(selected_seller),
-        },
-    )
+# History is kept at its original URL and import for existing integrations.
+from .history_views import history
 
 
 @login_required

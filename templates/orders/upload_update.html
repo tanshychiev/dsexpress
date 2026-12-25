@@ -1,6 +1,7 @@
-{% extends "base.html" %} {% block title %}Bulk Update - DS Express{% endblock
-%} {% block page_title %}Bulk Update Orders{% endblock %} {% block page_subtitle
-%}Download → Edit → Upload update by Order ID{% endblock %} {% block content %}
+{% extends "base.html" %}
+{% load ds_language %} {% block title %}{% ds_text "Bulk Update - DS Express" %}{% endblock
+%} {% block page_title %}{% ds_text "Bulk Update Orders" %}{% endblock %} {% block page_subtitle
+%}{% ds_text "Download → Edit → Upload update by Order ID" %}{% endblock %} {% block content %}
 <div class="card">
   {% if message %}
   <div
@@ -11,7 +12,7 @@
       border: 1px solid rgba(31, 175, 58, 0.25);
     "
   >
-    {{message}}
+    {% ds_text message %}
   </div>
   {% endif %} {% if errors %}
   <div
@@ -23,10 +24,10 @@
       border: 1px solid rgba(217, 45, 32, 0.25);
     "
   >
-    <b>Errors:</b>
+    <b>{% ds_text "Errors:" %}</b>
     <ul>
       {% for e in errors %}
-      <li>{{e}}</li>
+      <li>{% ds_text e %}</li>
       {% endfor %}
     </ul>
   </div>
@@ -34,17 +35,16 @@
 
   <h3 style="margin-top: 14px">1) Download Update Template (Filtered)</h3>
   <p style="color: #667085">
-    Go back to Orders page, filter by date/sender/phone/status, then download
-    update template.
+    {% ds_text "Go back to Orders page, filter by date/sender/phone/status, then download update template." %}
   </p>
-  <a class="link-action" href="/">Go to Orders</a>
+  <a class="link-action" href="/">{% ds_text "Go to Orders" %}</a>
 
-  <h3 style="margin-top: 18px">2) Upload Updated CSV</h3>
+  <h3 style="margin-top: 18px">{% ds_text "2) Upload Updated CSV" %}</h3>
   <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
     <input type="file" name="file" accept=".csv" required />
     <button class="btn-primary" type="submit" style="margin-left: 10px">
-      Upload Update
+      {% ds_text "Upload Update" %}
     </button>
   </form>
 </div>

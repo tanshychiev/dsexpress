@@ -1,15 +1,16 @@
 {% extends "customerportal/computer/base.html" %}
+{% load ds_language %}
 
-{% block title %}Roles & Permissions | DS EXPRESS{% endblock %}
+{% block title %}{% ds_text "Roles & Permissions | DS EXPRESS" %}{% endblock %}
 {% block nav_shop_roles %}active{% endblock %}
 
 {% block content %}
 <header class="computer-topbar">
   <div>
-    <p class="computer-eyebrow">Access control</p>
-    <h1>Roles & Permissions</h1>
+    <p class="computer-eyebrow">{% ds_text "Access control" %}</p>
+    <h1>{% ds_text "Roles & Permissions" %}</h1>
     <p class="computer-subtitle">
-      Decide which pages and actions each shop user can access.
+      {% ds_text "Decide which pages and actions each shop user can access." %}
     </p>
   </div>
 
@@ -18,7 +19,7 @@
       href="{% url 'portal:shop_role_create' %}"
       class="computer-primary-button"
     >
-      + Create Role
+      {% ds_text "+ Create Role" %}
     </a>
 
     <div class="computer-user-card">
@@ -27,7 +28,7 @@
       </span>
       <span>
         <strong>{{ seller.name }}</strong>
-        <small>Role management</small>
+        <small>{% ds_text "Role management" %}</small>
       </span>
     </div>
   </div>
@@ -36,8 +37,8 @@
 <section class="computer-table-card computer-full-card">
   <header class="computer-card-header">
     <div>
-      <h2>Shop Roles</h2>
-      <p>Recommended roles can be edited or disabled, but not deleted.</p>
+      <h2>{% ds_text "Shop Roles" %}</h2>
+      <p>{% ds_text "Recommended roles can be edited or disabled, but not deleted." %}</p>
     </div>
   </header>
 
@@ -45,13 +46,13 @@
     <table class="computer-report-table shop-role-table">
       <thead>
         <tr>
-          <th>Role</th>
-          <th>Description</th>
-          <th>Permissions</th>
-          <th>Active Users</th>
-          <th>Status</th>
-          <th>Type</th>
-          <th>Actions</th>
+          <th>{% ds_text "Role" %}</th>
+          <th>{% ds_text "Description" %}</th>
+          <th>{% ds_text "Permissions" %}</th>
+          <th>{% ds_text "Active Users" %}</th>
+          <th>{% ds_text "Status" %}</th>
+          <th>{% ds_text "Type" %}</th>
+          <th>{% ds_text "Actions" %}</th>
         </tr>
       </thead>
 
@@ -64,16 +65,16 @@
             <td>{{ role.assigned_user_count }}</td>
             <td>
               {% if role.is_active %}
-                <span class="computer-status delivered">Active</span>
+                <span class="computer-status delivered">{% ds_text "Active" %}</span>
               {% else %}
-                <span class="computer-status pending">Disabled</span>
+                <span class="computer-status pending">{% ds_text "Disabled" %}</span>
               {% endif %}
             </td>
             <td>
               {% if role.is_recommended %}
-                <span class="computer-status province">Recommended</span>
+                <span class="computer-status province">{% ds_text "Recommended" %}</span>
               {% else %}
-                Custom
+                {% ds_text "Custom" %}
               {% endif %}
             </td>
             <td>
@@ -82,7 +83,7 @@
                   href="{% url 'portal:shop_role_edit' role.id %}"
                   class="shop-action-button"
                 >
-                  Edit
+                  {% ds_text "Edit" %}
                 </a>
 
                 <form
@@ -91,7 +92,7 @@
                 >
                   {% csrf_token %}
                   <button type="submit" class="shop-action-button">
-                    Copy
+                    {% ds_text "Copy" %}
                   </button>
                 </form>
 
@@ -101,7 +102,7 @@
                 >
                   {% csrf_token %}
                   <button type="submit" class="shop-action-button warning">
-                    {% if role.is_active %}Disable{% else %}Activate{% endif %}
+                    {% if role.is_active %}{% ds_text "Disable" %}{% else %}{% ds_text "Activate" %}{% endif %}
                   </button>
                 </form>
 
@@ -113,7 +114,7 @@
                   >
                     {% csrf_token %}
                     <button type="submit" class="shop-action-button danger">
-                      Delete
+                      {% ds_text "Delete" %}
                     </button>
                   </form>
                 {% endif %}
@@ -122,7 +123,7 @@
           </tr>
         {% empty %}
           <tr class="computer-empty-row">
-            <td colspan="7">No roles found.</td>
+            <td colspan="7">{% ds_text "No roles found." %}</td>
           </tr>
         {% endfor %}
       </tbody>

@@ -1,9 +1,12 @@
+{% load ds_language %}
 <!doctype html>
-<html lang="en">
+<html lang="{% ds_lang %}">
 <head>
+{% include "includes/ds_language_head.html" %}
+
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
-  <title>Print Label {{ label.code }}</title>
+  <title>{% ds_text "Print Label" %} {{ label.code }}</title>
 
   <style>
     /* A4 print safe */
@@ -60,13 +63,13 @@
 
 <body>
   <div class="toolbar">
-    <button class="btn" onclick="window.print()">🖨 Print</button>
-    <a class="btn-ghost" href="{% url 'returnshop_labels' batch.id %}">Back</a>
+    <button class="btn" onclick="window.print()">{% ds_text "🖨 Print" %}</button>
+    <a class="btn-ghost" href="{% url 'returnshop_labels' batch.id %}">{% ds_text "Back" %}</a>
   </div>
 
   <div class="label">
     <div class="top">
-      <div class="brand">DS Express · Return To Shop</div>
+      <div class="brand">{% ds_text "DS Express · Return To Shop" %}</div>
       <div class="code">
         {{ label.code }}
         <div class="small">{% if label.mode %}{{ label.mode }}{% endif %}</div>
@@ -74,9 +77,9 @@
     </div>
 
     <div class="info">
-      <div class="row"><span class="k">Shop:</span> {{ shop_names }}</div>
-      <div class="row"><span class="k">To:</span> {{ label.ship_to_address|default:"-" }}</div>
-      <div class="row"><span class="k">Phone:</span> {{ label.ship_to_phone|default:"-" }}</div>
+      <div class="row"><span class="k">{% ds_text "Shop:" %}</span> {{ shop_names }}</div>
+      <div class="row"><span class="k">{% ds_text "To:" %}</span> {{ label.ship_to_address|default:"-" }}</div>
+      <div class="row"><span class="k">{% ds_text "Phone:" %}</span> {{ label.ship_to_phone|default:"-" }}</div>
       <div class="row"><span class="k">COD:</span> {{ label.cod_amount|default:"0" }}</div>
     </div>
 
@@ -84,12 +87,12 @@
       {% if qr_data_uri %}
         <img src="{{ qr_data_uri }}" alt="QR"/>
       {% else %}
-        <div style="font-size:12px;opacity:.7;">QR not generated</div>
+        <div style="font-size:12px;opacity:.7;">{% ds_text "QR not generated" %}</div>
       {% endif %}
     </div>
 
     <div class="bottom">
-      <div class="pc">Total PC: {{ total_pc }}</div>
+      <div class="pc">{% ds_text "Total PC:" %} {{ total_pc }}</div>
       <div class="small">Batch RTS-{{ batch.id }}</div>
     </div>
   </div>

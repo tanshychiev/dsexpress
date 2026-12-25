@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load ds_language %}
 {% block content %}
 <style>
   /* Searchable shop selection; original select remains the submitted field. */
@@ -385,14 +386,14 @@
 </style>
 
 <div class="wrap">
-  <div class="page-title">Edit Order</div>
+  <div class="page-title">{% ds_text "Edit Order" %}</div>
 
   <div class="card">
     {% if errors %}
       <div class="err">
         <ul style="margin:0;padding-left:18px;">
           {% for e in errors %}
-            <li>{{ e }}</li>
+            <li>{% ds_text e %}</li>
           {% endfor %}
         </ul>
       </div>
@@ -400,7 +401,7 @@
 
     {% if cod_is_protected %}
       <div class="warn">
-        You can edit all order information. COD is locked and can only be changed by admin or with the override password.
+        {% ds_text "You can edit all order information. COD is locked and can only be changed by admin or with the override password." %}
       </div>
     {% endif %}
 
@@ -410,11 +411,11 @@
       <input type="hidden" name="stock_items_json" id="stockItemsJson">
 
       <div class="section edit-shop-section">
-        <div class="section-head">Basic Information</div>
+        <div class="section-head">{% ds_text "Basic Information" %}</div>
         <div class="section-body">
           <div class="grid2">
             <div class="field field-full">
-              <label>Tracking / SN</label>
+              <label>{% ds_text "Tracking / SN" %}</label>
               <input
                 type="text"
                 name="tracking_no"
@@ -424,12 +425,12 @@
             </div>
 
             <div class="field shop-picker" id="editShopPicker">
-              <label id="editShopLabel" for="seller_id">Shop</label>
-              <input type="text" id="seller_search" placeholder="Search shop name / code / phone"
+              <label id="editShopLabel" for="seller_id">{% ds_text "Shop" %}</label>
+              <input type="text" id="seller_search" placeholder="{% ds_text "Search shop name / code / phone" %}"
                      autocomplete="off" role="combobox" aria-autocomplete="list"
                      aria-controls="seller_dropdown" aria-expanded="false" hidden>
               <select name="seller" id="seller_id" data-current-label="{{ order.seller.name }}{% if order.seller.code %} ({{ order.seller.code }}){% endif %}">
-                <option value="">Select shop</option>
+                <option value="">{% ds_text "Select shop" %}</option>
                 {% for s in sellers %}
                   <option value="{{ s.id }}" {% if order.seller_id == s.id %}selected{% endif %}
                           data-name="{{ s.name }}" data-code="{{ s.code }}" data-phone="{{ s.phone }}">
@@ -441,48 +442,48 @@
             </div>
 
             <div class="field">
-              <label>Seller Name</label>
+              <label>{% ds_text "Seller Name" %}</label>
               <input name="seller_name" value="{{ order.seller_name|default:'' }}">
             </div>
 
             <div class="field">
-              <label>Order Code</label>
+              <label>{% ds_text "Order Code" %}</label>
               <input name="seller_order_code" value="{{ order.seller_order_code|default:'' }}">
             </div>
 
             <div class="field field-full">
-              <label>Product / Goods</label>
+              <label>{% ds_text "Product / Goods" %}</label>
               <div class="product-row">
                 <input
                   id="id_product_desc"
                   name="product_desc"
                   value="{{ order.product_desc|default:'' }}"
-                  placeholder="Choose goods or type manually"
+                  placeholder="{% ds_text "Choose goods or type manually" %}"
                 >
                 <button type="button" class="btn btn-primary" id="openGoodsPopup">
-                  Choose Goods
+                  {% ds_text "Choose Goods" %}
                 </button>
               </div>
 
               <div class="small-note">
-                Can choose many goods. Example: Serum x1 + Cream x2.
+                {% ds_text "Can choose many goods. Example: Serum x1 + Cream x2." %}
               </div>
 
               <div class="selected-goods-box">
-                <div class="selected-title">Selected Goods</div>
+                <div class="selected-title">{% ds_text "Selected Goods" %}</div>
                 <div id="selectedGoodsList">
-                  <div class="muted">No goods selected yet.</div>
+                  <div class="muted">{% ds_text "No goods selected yet." %}</div>
                 </div>
               </div>
             </div>
 
             <div class="field">
-              <label>Quantity</label>
+              <label>{% ds_text "Quantity" %}</label>
               <input id="id_quantity" name="quantity" value="{{ order.quantity }}">
             </div>
 
             <div class="field">
-              <label>COD ($)</label>
+              <label>{% ds_text "COD ($)" %}</label>
               <input
                 type="text"
                 name="cod"
@@ -492,27 +493,27 @@
                 {% if cod_is_protected and not is_admin_user %}data-protected="1"{% endif %}
               >
               <div id="cod-change-note" class="small-note red" style="display:none;">
-                COD changed. Password confirmation will be required.
+                {% ds_text "COD changed. Password confirmation will be required." %}
               </div>
             </div>
 
             <div class="field">
-              <label>Price ($)</label>
+              <label>{% ds_text "Price ($)" %}</label>
               <input name="price" value="{{ order.price }}">
             </div>
 
             <div class="field">
-              <label>Delivery Fee ($)</label>
+              <label>{% ds_text "Delivery Fee ($)" %}</label>
               <input name="delivery_fee" value="{{ order.delivery_fee }}">
             </div>
 
             <div class="field">
-              <label>Additional Fee ($)</label>
+              <label>{% ds_text "Additional Fee ($)" %}</label>
               <input name="additional_fee" value="{{ order.additional_fee }}">
             </div>
 
             <div class="field">
-              <label>Province Fee ($)</label>
+              <label>{% ds_text "Province Fee ($)" %}</label>
               <input name="province_fee" value="{{ order.province_fee }}">
             </div>
           </div>
@@ -520,21 +521,21 @@
       </div>
 
       <div class="section">
-        <div class="section-head">Receiver Information</div>
+        <div class="section-head">{% ds_text "Receiver Information" %}</div>
         <div class="section-body">
           <div class="grid2">
             <div class="field field-full">
-              <label>Receiver Name</label>
+              <label>{% ds_text "Receiver Name" %}</label>
               <input name="receiver_name" value="{{ order.receiver_name|default:'' }}">
             </div>
 
             <div class="field">
-              <label>Phone</label>
+              <label>{% ds_text "Phone" %}</label>
               <input name="receiver_phone" value="{{ order.receiver_phone|default:'' }}">
             </div>
 
             <div class="field">
-              <label>Address</label>
+              <label>{% ds_text "Address" %}</label>
               <input name="receiver_address" value="{{ order.receiver_address|default:'' }}">
             </div>
           </div>
@@ -542,16 +543,16 @@
       </div>
 
       <div class="section">
-        <div class="section-head">Remark / Reason</div>
+        <div class="section-head">{% ds_text "Remark / Reason" %}</div>
         <div class="section-body">
           <div class="grid2">
             <div class="field">
-              <label>Remark</label>
+              <label>{% ds_text "Remark" %}</label>
               <textarea name="remark">{{ order.remark|default:'' }}</textarea>
             </div>
 
             <div class="field">
-              <label>Reason</label>
+              <label>{% ds_text "Reason" %}</label>
               <textarea name="reason">{{ order.reason|default:'' }}</textarea>
             </div>
           </div>
@@ -560,8 +561,8 @@
 
 
       <div class="btns">
-        <a class="btn" href="{% url 'order_created' order.id %}">Cancel</a>
-        <button class="btn btn-primary" type="submit" id="saveBtn">Save</button>
+        <a class="btn" href="{% url 'order_created' order.id %}">{% ds_text "Cancel" %}</a>
+        <button class="btn btn-primary" type="submit" id="saveBtn">{% ds_text "Save" %}</button>
       </div>
     </form>
   </div>
@@ -573,19 +574,19 @@
   <div class="goods-card">
     <div class="goods-head">
       <div>
-        <div class="goods-title">Choose Goods</div>
-        <div class="goods-sub">Select one or many products from this seller inventory.</div>
+        <div class="goods-title">{% ds_text "Choose Goods" %}</div>
+        <div class="goods-sub">{% ds_text "Select one or many products from this seller inventory." %}</div>
       </div>
 
       <button type="button" class="goods-close" id="closeGoodsPopup">×</button>
     </div>
 
     <div class="goods-search-row">
-      <input id="goodsSearch" type="text" placeholder="Search product / SKU / type">
-      <button type="button" class="btn btn-primary" id="searchGoodsBtn">Search</button>
+      <input id="goodsSearch" type="text" placeholder="{% ds_text "Search product / SKU / type" %}">
+      <button type="button" class="btn btn-primary" id="searchGoodsBtn">{% ds_text "Search" %}</button>
     </div>
 
-    <div id="goodsLoading" class="goods-loading" style="display:none;">Loading goods...</div>
+    <div id="goodsLoading" class="goods-loading" style="display:none;">{% ds_text "Loading goods..." %}</div>
     <div id="goodsGrid" class="goods-grid"></div>
   </div>
 </div>
@@ -608,17 +609,17 @@
     box-shadow:0 20px 60px rgba(15,23,42,.25);
   ">
     <h3 style="margin:0 0 10px 0; font-size:18px; font-weight:900; color:#0f172a;">
-      COD Override Password
+      {% ds_text "COD Override Password" %}
     </h3>
 
     <div style="color:#64748b; font-size:13px; margin-bottom:14px;">
-      COD is locked for this order. Enter the override password to confirm the COD change.
+      {% ds_text "COD is locked for this order. Enter the override password to confirm the COD change." %}
     </div>
 
     <input
       type="password"
       id="override_password_input"
-      placeholder="Enter override password"
+      placeholder="{% ds_text "Enter override password" %}"
       style="
         width:100%;
         padding:12px;
@@ -630,8 +631,8 @@
     >
 
     <div style="display:flex; justify-content:flex-end; gap:10px;">
-      <button type="button" id="cod-modal-cancel" class="btn">Cancel</button>
-      <button type="button" id="cod-modal-confirm" class="btn btn-primary">Confirm</button>
+      <button type="button" id="cod-modal-cancel" class="btn">{% ds_text "Cancel" %}</button>
+      <button type="button" id="cod-modal-confirm" class="btn btn-primary">{% ds_text "Confirm" %}</button>
     </div>
   </div>
 </div>

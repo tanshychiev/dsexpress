@@ -1,0 +1,8 @@
+# DS Express | Shipper Collection V3 (24 December 2026)
+- My Collection has a photo-first full-screen gallery. Tap a thumbnail to start at that parcel, swipe or use arrows, choose All photos to display the thumbnail grid. Images come from the collection's saved parcel photos and respect existing account access.
+- Rearrange within each collection using Move up / Move down and Save order. This is a personal delivery sequence for that collection, not a change to official PP/COD or order status. Newly collected parcels follow the saved sequence.
+- Shop, phone, tracking number, location, COD, and completion/return state appear on each card. Mark done opens the existing verified delivery workflow with the tracking number preselected. Proof photo and actual COD payment remain required where applicable; even zero COD requires proof. Unverified and locked/final collections remain read-only for completion.
+- Money received uses the saved actual cash and ABA amounts in USD/KHR, not assigned COD. The USD equivalent uses the configured exchange rate. Historical orders with no saved payment are flagged; assigned COD is shown separately. Today's collection receipts include batches assigned today (not a cash-by-payment-date ledger).
+- Khmer / English language switching is preserved.
+- No database replacement. Includes migration shipdispatch.0011_collection_route and the previous cumulative V2 update.
+- Stop the server and back up unsaved work before using UPDATE_DS_EXPRESS.bat. Check a small collection on a real phone after installation. The installer backs up existing source and SQLite data; it replaces source files in the cumulative payload rather than merging later local edits.

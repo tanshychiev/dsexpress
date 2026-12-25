@@ -28,7 +28,9 @@ def submit_update(shipper, user, code, kind, note, upload=None, assignment_id=No
     pp=PPDeliveryItem.objects.filter(batch=batch,order=order).first()
     if batch.status!=PPDeliveryBatch.STATUS_PENDING or not pp or pp.delivery_cleared_at or ClearPPCOD.objects.filter(batch=batch,finalized_at__isnull=False).exists() or PPDeliveryItem.objects.filter(batch=batch,delivery_cleared_at__isnull=False).exists() or order.is_deleted or order.is_locked or order.status!=Order.STATUS_OUT_FOR_DELIVERY or order.delivery_shipper_id!=shipper.pk:
         raise DispatchError('Parcel is no longer available for delivery updates.')
-    if kind==DeliveryUpdate.DELIVERED and item.delivery_updates.filter(kind=kind).exists(): raise DispatchError('Delivery draft already submitted.')
+    if kind==DeliveryUpdate.DELIVERED and item.assignment.work_finished_at: raise DispatchError('This delivery run is finished. Contact staff for corrections.')
+    if kind==DeliveryUpdate.DELIVERED and item.return_records.filter(voided_at__isnull=True).exists(): raise DispatchError('A return record already exists for this parcel.')
+    if kind==DeliveryUpdate.DELIVERED and item.delivery_updates.filter(kind=kind,voided_at__isnull=True).exists(): raise DispatchError('Delivery draft already submitted.')
     if kind==DeliveryUpdate.REMARK and item.delivery_updates.filter(kind=kind,review_status='PENDING').exists(): raise DispatchError('A remark is already awaiting review.')
     jpeg=normalize_image(upload) if upload else None
     return DeliveryUpdate.objects.create(item=item,kind=kind,note=note,created_by=user,jpeg=jpeg,has_photo=bool(jpeg))
@@ -66,7 +68,7 @@ def is_dispatch(batch):
 def draft_mismatch(batch):
     assignment=Assignment.objects.filter(pp_batch=batch).first()
     if not assignment or assignment.assisted_reason: return ''
-    expected=set(DeliveryUpdate.objects.filter(item__assignment=assignment,kind=DeliveryUpdate.DELIVERED,item__removed_at__isnull=True).values_list('item__order_id',flat=True))
+    expected=set(DeliveryUpdate.objects.filter(item__assignment=assignment,kind=DeliveryUpdate.DELIVERED,voided_at__isnull=True,item__removed_at__isnull=True).values_list('item__order_id',flat=True))
     actual=set(PPDeliveryItem.objects.filter(batch=batch,ticked=True,source_type=PPDeliveryItem.SOURCE_NORMAL).values_list('order_id',flat=True))
     if expected==actual: return ''
     missing=list(Order.objects.filter(pk__in=expected-actual).values_list('tracking_no',flat=True))

@@ -1,15 +1,16 @@
 {% extends "base.html" %}
-{% block page_title %}{% if mode == "edit" %}Edit Role{% else %}Create Role{% endif %}{% endblock %}
-{% block page_subtitle %}Role permissions{% endblock %}
+{% load ds_language %}
+{% block page_title %}{% if mode == "edit" %}{% ds_text "Edit Role" %}{% else %}{% ds_text "Create Role" %}{% endif %}{% endblock %}
+{% block page_subtitle %}{% ds_text "Role permissions" %}{% endblock %}
 
 {% block content %}
 <div class="card" style="max-width:1200px;margin:0 auto;">
 
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
     <h2 style="margin:0;font-size:22px;">
-      {% if mode == "edit" %}Edit Role{% else %}Create Role{% endif %}
+      {% if mode == "edit" %}{% ds_text "Edit Role" %}{% else %}{% ds_text "Create Role" %}{% endif %}
     </h2>
-    <a class="btn" href="{% url 'role_list' %}">Back</a>
+    <a class="btn" href="{% url 'role_list' %}">{% ds_text "Back" %}</a>
   </div>
 
   <div style="height:12px;"></div>
@@ -19,7 +20,7 @@
 
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:end;">
       <div>
-        <label style="display:block;font-weight:900;margin-bottom:6px;">Role name</label>
+        <label style="display:block;font-weight:900;margin-bottom:6px;">{% ds_text "Role name" %}</label>
         <input
           name="name"
           value="{% if role %}{{ role.name }}{% endif %}"
@@ -29,7 +30,7 @@
       </div>
 
       <div style="color:#6b7280;font-weight:700;">
-        Tip: Use “Select All” per section.
+        {% ds_text "Tip: Use “Select All” per section." %}
       </div>
     </div>
 
@@ -40,7 +41,7 @@
       <div style="border:1px solid #e5e7eb;border-radius:14px;padding:14px;margin-bottom:12px;">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
           <div style="font-weight:900;font-size:16px;">{{ app|upper }}</div>
-          <button type="button" class="btn" onclick="toggleSection('{{ app }}', this)">Select All</button>
+          <button type="button" class="btn" onclick="toggleSection('{{ app }}', this)">{% ds_text "Select All" %}</button>
         </div>
 
         <div style="height:10px;"></div>
@@ -64,8 +65,8 @@
     {% endfor %}
 
     <div style="display:flex;gap:10px;flex-wrap:wrap;">
-      <button class="btn btn-primary" type="submit">Save</button>
-      <a class="btn" href="{% url 'role_list' %}">Cancel</a>
+      <button class="btn btn-primary" type="submit">{% ds_text "Save" %}</button>
+      <a class="btn" href="{% url 'role_list' %}">{% ds_text "Cancel" %}</a>
     </div>
   </form>
 </div>

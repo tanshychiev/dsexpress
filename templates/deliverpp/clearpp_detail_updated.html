@@ -1,8 +1,9 @@
 {# templates/deliverpp/clearpp_detail.html #}
 {% extends "base.html" %}
-{% block title %}Clear Delivery PP - Detail{% endblock %}
-{% block page_title %}Clear Delivery PP{% endblock %}
-{% block page_subtitle %}Batch {{ batch.code }}{% endblock %}
+{% load ds_language %}
+{% block title %}{% ds_text "Clear Delivery PP - Detail" %}{% endblock %}
+{% block page_title %}{% ds_text "Clear Delivery PP" %}{% endblock %}
+{% block page_subtitle %}{% ds_text "Batch" %} {{ batch.code }}{% endblock %}
 
 {% block content %}
 <div class="card pp-card">
@@ -11,39 +12,39 @@
   <div class="pp-header">
     <div>
       <div class="pp-title">
-        Batch <a class="mono trk" href="{% url 'clearpp_detail' batch.id %}">{{ batch.code }}</a>
+        {% ds_text "Batch" %} <a class="mono trk" href="{% url 'clearpp_detail' batch.id %}">{{ batch.code }}</a>
         <span class="pp-state pp-{{ state_color }}">{{ state_label }}</span>
       </div>
 
       <div class="pp-meta">
-        <span class="meta-item">Total: <span class="big-num">{{ total_all }}</span></span>
+        <span class="meta-item">{% ds_text "Total:" %} <span class="big-num">{{ total_all }}</span></span>
         <span class="sep">•</span>
-        <span class="meta-item">Shipment: <b>{{ total_shipment }}</b></span>
+        <span class="meta-item">{% ds_text "Shipment:" %} <b>{{ total_shipment }}</b></span>
         <span class="sep">•</span>
-        <span class="meta-item">Return batch: <b>{{ total_return_batch }}</b></span>
+        <span class="meta-item">{% ds_text "Return batch:" %} <b>{{ total_return_batch }}</b></span>
         <span class="sep">•</span>
-        <span class="meta-item">Total PC: <b>{{ batch.total_pc }}</b></span>
+        <span class="meta-item">{% ds_text "Total PC:" %} <b>{{ batch.total_pc }}</b></span>
       </div>
     </div>
 
     <div class="pp-actions no-print">
-      <div class="delivery-counts" aria-label="Delivery progress">
+      <div class="delivery-counts" aria-label="{% ds_text "Delivery progress" %}">
         <span class="delivery-count done-count">
-          Done: <b id="doneCount">0</b>
+          {% ds_text "Done:" %} <b id="doneCount">0</b>
         </span>
         <span class="delivery-count pending-count">
-          Pending: <b id="pendingCount">0</b>
+          {% ds_text "Pending:" %} <b id="pendingCount">0</b>
         </span>
       </div>
 
-      <a class="btn btn-ghost" target="_blank" href="{% url 'deliverpp_print' batch.id %}">🖨 Print</a>
+      <a class="btn btn-ghost" target="_blank" href="{% url 'deliverpp_print' batch.id %}">{% ds_text "🖨 Print" %}</a>
 
       <button class="btn btn-mini btn-tickall"
               type="button"
               id="btnTickAll"
               data-url="{{ set_tick_many_url }}"
               {% if stage1_done or stage2_done or batch.status == "CANCELLED" %}disabled{% endif %}>
-        ✓ Tick All
+        {% ds_text "✓ Tick All" %}
       </button>
     </div>
   </div>
@@ -58,20 +59,20 @@
 
   <!-- ========= Return Batch ========= -->
   {% if return_groups %}
-    <div class="section-title">Return Batch</div>
+    <div class="section-title">{% ds_text "Return Batch" %}</div>
     <div class="table-wrap">
       <table class="ds-table wide">
         <thead>
           <tr>
             <th class="th-center" style="width:55px;">N</th>
-            <th class="th-center" style="width:190px;">Return Code</th>
-            <th class="th-center" style="width:150px;">Create Date</th>
-            <th class="th-center" style="width:220px;">Seller</th>
-            <th class="th-center">Location</th>
-            <th class="th-center" style="width:150px;">Phone</th>
-            <th class="th-center" style="width:110px;">Total PC</th>
+            <th class="th-center" style="width:190px;">{% ds_text "Return Code" %}</th>
+            <th class="th-center" style="width:150px;">{% ds_text "Create Date" %}</th>
+            <th class="th-center" style="width:220px;">{% ds_text "Seller" %}</th>
+            <th class="th-center">{% ds_text "Location" %}</th>
+            <th class="th-center" style="width:150px;">{% ds_text "Phone" %}</th>
+            <th class="th-center" style="width:110px;">{% ds_text "Total PC" %}</th>
             <th class="th-center" style="width:110px;">COD</th>
-            <th class="th-center tick-col tick-head" style="width:140px;">TICK</th>
+            <th class="th-center tick-col tick-head" style="width:140px;">{% ds_text "TICK" %}</th>
           </tr>
         </thead>
 
@@ -111,7 +112,7 @@
   {% endif %}
 
   <!-- ========= PP Delivery ========= -->
-  <div class="section-title">PP Delivery</div>
+  <div class="section-title">{% ds_text "PP Delivery" %}</div>
 
   <!-- SAME TABLE ONLY. NO SHOP SEPARATE ROW. NO SHOP PC COUNT. -->
   <div class="table-wrap">
@@ -119,17 +120,17 @@
       <thead>
         <tr>
           <th class="th-center" style="width:55px;">N</th>
-          <th class="th-center" style="width:180px;">Tracking</th>
-          <th class="th-center" style="width:200px;">Seller</th>
-          <th class="th-center" style="width:160px;">Order Code</th>
-          <th class="th-center">Receiver Location</th>
-          <th class="th-center" style="width:170px;">Customer</th>
-          <th class="th-center" style="width:140px;">Phone</th>
-          <th class="th-center" style="width:110px;">Price</th>
+          <th class="th-center" style="width:180px;">{% ds_text "Tracking" %}</th>
+          <th class="th-center" style="width:200px;">{% ds_text "Seller" %}</th>
+          <th class="th-center" style="width:160px;">{% ds_text "Order Code" %}</th>
+          <th class="th-center">{% ds_text "Receiver Location" %}</th>
+          <th class="th-center" style="width:170px;">{% ds_text "Customer" %}</th>
+          <th class="th-center" style="width:140px;">{% ds_text "Phone" %}</th>
+          <th class="th-center" style="width:110px;">{% ds_text "Price" %}</th>
           <th class="th-center" style="width:90px;">COD</th>
-          <th class="th-center" style="width:220px;">Reason</th>
-          <th class="th-center no-print" style="width:120px;">Save</th>
-          <th class="th-center tick-col tick-head" style="width:140px;">TICK</th>
+          <th class="th-center" style="width:220px;">{% ds_text "Reason" %}</th>
+          <th class="th-center no-print" style="width:120px;">{% ds_text "Save" %}</th>
+          <th class="th-center tick-col tick-head" style="width:140px;">{% ds_text "TICK" %}</th>
         </tr>
       </thead>
 
@@ -168,7 +169,7 @@
                 <input class="input reason-input"
                        id="reason_{{ it.id }}"
                        value="{{ it.reason|default_if_none:'' }}"
-                       placeholder="Reason..." />
+                       placeholder="{% ds_text "Reason..." %}" />
               </td>
 
               <td class="td-center no-print">
@@ -176,7 +177,7 @@
                         class="btn btn-ghost btn-save-row"
                         data-item-id="{{ it.id }}"
                         {% if stage2_done or batch.status == "CANCELLED" %}disabled{% endif %}>
-                  Save
+                  {% ds_text "Save" %}
                 </button>
               </td>
 
@@ -189,7 +190,7 @@
             </tr>
           {% endwith %}
         {% empty %}
-          <tr><td colspan="12" style="padding:14px;opacity:.7;text-align:center;">No items.</td></tr>
+          <tr><td colspan="12" style="padding:14px;opacity:.7;text-align:center;">{% ds_text "No items." %}</td></tr>
         {% endfor %}
       </tbody>
     </table>
@@ -202,14 +203,14 @@
             id="btnClearDelivery"
             data-url="{{ clear_delivery_url }}"
             {% if stage2_done or batch.status == "CANCELLED" or stage1_done %}disabled{% endif %}>
-      ✅ Clear Delivery
+      {% ds_text "✅ Clear Delivery" %}
     </button>
 
     <button class="btn btn-success"
             type="button"
             id="btnClearCOD"
             {% if stage2_done or batch.status == "CANCELLED" or not stage1_done %}disabled{% endif %}>
-      💰 Clear COD
+      {% ds_text "💰 Clear COD" %}
     </button>
 
     <button class="btn btn-warning"
@@ -217,7 +218,7 @@
             id="btnUndo"
             data-url="{{ undo_clear_url }}"
             {% if not stage1_done and not stage2_done and batch.status != "CANCELLED" %}disabled{% endif %}>
-      ↩ Undo
+      {% ds_text "↩ Undo" %}
     </button>
 
     <button class="btn btn-danger"
@@ -225,7 +226,7 @@
             id="btnCancel"
             data-url="{{ cancel_url }}"
             {% if stage2_done or batch.status == "CANCELLED" %}disabled{% endif %}>
-      ❌ Cancel
+      {% ds_text "❌ Cancel" %}
     </button>
   </div>
 
@@ -233,34 +234,34 @@
   <div class="pp-under-actions no-print">
     <div class="mini-money">
       <span class="mm-item mm-target">
-        Ticked COD:
+        {% ds_text "Ticked COD:" %}
         <b id="uiTarget">{{ ticked_total_usd|default_if_none:"0.00" }}</b>
       </span>
       <span class="mm-dot">•</span>
       <span class="mm-item">
-        Rate:
+        {% ds_text "Rate:" %}
         <b id="uiRate">{{ settings_obj.usd_to_khr_rate }}</b> KHR/USD
       </span>
       <span class="mm-dot">•</span>
       <span class="mm-item">
-        Tol:
+        {% ds_text "Tol:" %}
         <b id="uiTol">{{ settings_obj.balance_tolerance_khr }}</b> KHR
       </span>
     </div>
   </div>
 
   <!-- ========= Clear COD ========= -->
-  <div class="section-title" style="margin-top:16px;">Clear COD</div>
+  <div class="section-title" style="margin-top:16px;">{% ds_text "Clear COD" %}</div>
 
   <div class="cod-summary">
     <div class="cod-pills">
-      <span class="cod-pill neutral">Input Total: <b id="uiInput">0.00</b></span>
-      <span class="cod-pill diff" id="uiDiffPill">Diff: <b id="uiDiff">0</b> KHR</span>
+      <span class="cod-pill neutral">{% ds_text "Input Total:" %} <b id="uiInput">0.00</b></span>
+      <span class="cod-pill diff" id="uiDiffPill">{% ds_text "Diff:" %} <b id="uiDiff">0</b> KHR</span>
       <span id="uiBalanced" class="cod-pill {% if cod_form.is_balanced %}ok{% else %}warn{% endif %}">
-        {% if cod_form.is_balanced %}BALANCED{% else %}NOT BALANCED{% endif %}
+        {% if cod_form.is_balanced %}{% ds_text "BALANCED" %}{% else %}{% ds_text "NOT BALANCED" %}{% endif %}
       </span>
     </div>
-    <div class="cod-note">If not balanced, you must fill NOTE.</div>
+    <div class="cod-note">{% ds_text "If not balanced, you must fill NOTE." %}</div>
   </div>
 
   <form method="post" id="codForm" class="cod-form">
@@ -269,12 +270,12 @@
 
     <div class="cod-grid">
       <div class="field">
-        <label>Cash USD</label>
+        <label>{% ds_text "Cash USD" %}</label>
         <input class="input" type="number" step="0.01" name="cash_usd" id="cash_usd" value="{{ cod_form.cash_usd|default_if_none:'0.00' }}">
       </div>
 
       <div class="field">
-        <label>Cash KHR</label>
+        <label>{% ds_text "Cash KHR" %}</label>
         <input class="input" type="number" step="1" name="cash_khr" id="cash_khr" value="{{ cod_form.cash_khr|default_if_none:'0' }}">
       </div>
 
@@ -289,20 +290,20 @@
       </div>
 
       <div class="field">
-        <label>Expense (USD)</label>
+        <label>{% ds_text "Expense (USD)" %}</label>
         <input class="input" type="number" step="0.01" name="expense" id="expense" value="{{ cod_form.expense|default_if_none:'0.00' }}">
       </div>
 
       <div class="field field-wide">
-        <label>NOTE</label>
-        <input class="input" type="text" name="note" id="note" value="{{ cod_form.note|default_if_none:'' }}" placeholder="Write note if diff > tolerance...">
+        <label>{% ds_text "NOTE" %}</label>
+        <input class="input" type="text" name="note" id="note" value="{{ cod_form.note|default_if_none:'' }}" placeholder="{% ds_text "Write note if diff > tolerance..." %}">
       </div>
     </div>
 
     <div class="cod-submit">
       <button class="btn btn-success" type="submit" id="btnCodSubmit"
               {% if stage2_done or batch.status == "CANCELLED" or not stage1_done %}disabled{% endif %}>
-        Submit (Clear COD)
+        {% ds_text "Submit (Clear COD)" %}
       </button>
     </div>
   </form>
@@ -489,10 +490,10 @@
 
       if(ok){
         uiBalanced.classList.add("ok");
-        uiBalanced.textContent = "BALANCED";
+        uiBalanced.textContent = window.dsUI("BALANCED");
       }else{
         uiBalanced.classList.add("warn");
-        uiBalanced.textContent = "NOT BALANCED";
+        uiBalanced.textContent = window.dsUI("NOT BALANCED");
       }
     }
   }
@@ -637,7 +638,7 @@
 
   if(btnCancel){
     btnCancel.addEventListener("click", ()=>{
-      if(!confirm("Cancel this batch?")) return;
+      if(!confirm((window.dsUI||((v)=>v))("Cancel this batch?"))) return;
 
       runSimple(btnCancel.getAttribute("data-url"))
         .then(()=>location.reload())

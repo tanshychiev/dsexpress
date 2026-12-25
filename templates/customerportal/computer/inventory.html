@@ -1,6 +1,7 @@
 {% extends "customerportal/computer/base.html" %}
+{% load ds_language %}
 
-{% block title %}Inventory | DS EXPRESS Computer Portal{% endblock %}
+{% block title %}{% ds_text "Inventory | DS EXPRESS Computer Portal" %}{% endblock %}
 {% block nav_inventory %}active{% endblock %}
 
 {% block extra_css %}
@@ -42,10 +43,10 @@
 
 <header class="computer-topbar">
   <div>
-    <p class="computer-eyebrow">Stock management</p>
-    <h1>Inventory</h1>
+    <p class="computer-eyebrow">{% ds_text "Stock management" %}</p>
+    <h1>{% ds_text "Inventory" %}</h1>
     <p class="computer-subtitle">
-      Current stock for {{ seller.name }}.
+      {% ds_text "Current stock for" %} {{ seller.name }}.
     </p>
   </div>
 
@@ -56,60 +57,60 @@
 
     <span>
       <strong>{{ seller.name }}</strong>
-      <small>Seller account</small>
+      <small>{% ds_text "Seller account" %}</small>
     </span>
   </div>
 </header>
 
 {% if not inventory_enabled %}
 <section class="computer-notice-card">
-  Inventory is hidden or disabled for this seller account.
+  {% ds_text "Inventory is hidden or disabled for this seller account." %}
 </section>
 {% endif %}
 
 <section class="computer-stat-grid four-cards">
   <article class="computer-stat-card">
     <div class="computer-stat-head">
-      <span>Products</span>
+      <span>{% ds_text "Products" %}</span>
       <b>▦</b>
     </div>
     <strong>{{ total_products }}</strong>
-    <small>Active stock products</small>
+    <small>{% ds_text "Active stock products" %}</small>
   </article>
 
   <article class="computer-stat-card info">
     <div class="computer-stat-head">
-      <span>Total Stock</span>
+      <span>{% ds_text "Total Stock" %}</span>
       <b>□</b>
     </div>
     <strong class="inventory-stock-total">{{ total_current }}</strong>
-    <small>Available plus reserved</small>
+    <small>{% ds_text "Available plus reserved" %}</small>
   </article>
 
   <article class="computer-stat-card warning">
     <div class="computer-stat-head">
-      <span>Reserved</span>
+      <span>{% ds_text "Reserved" %}</span>
       <b>◷</b>
     </div>
     <strong class="inventory-stock-reserved">{{ total_reserved }}</strong>
-    <small>Reserved by active orders</small>
+    <small>{% ds_text "Reserved by active orders" %}</small>
   </article>
 
   <article class="computer-stat-card success">
     <div class="computer-stat-head">
-      <span>Available</span>
+      <span>{% ds_text "Available" %}</span>
       <b>✓</b>
     </div>
     <strong class="inventory-stock-available">{{ total_available }}</strong>
-    <small>Ready to sell</small>
+    <small>{% ds_text "Ready to sell" %}</small>
   </article>
 </section>
 
 <section class="computer-table-card computer-full-card">
   <header class="computer-card-header inventory-card-header">
     <div>
-      <h2>Product Inventory</h2>
-      <p>Search, sort, download or print the stock list.</p>
+      <h2>{% ds_text "Product Inventory" %}</h2>
+      <p>{% ds_text "Search, sort, download or print the stock list." %}</p>
     </div>
 
     <div class="computer-table-tools inventory-tools">
@@ -126,8 +127,8 @@
           name="q"
           value="{{ q }}"
           data-table-search="inventoryTable"
-          placeholder="Search SKU or product name"
-          aria-label="Search inventory"
+          placeholder="{% ds_text "Search SKU or product name" %}"
+          aria-label="{% ds_text "Search inventory" %}"
         >
 
         {% if q %}
@@ -135,12 +136,12 @@
           href="{% url 'portal:computer_inventory' %}"
           class="inventory-clear-button"
         >
-          Clear
+          {% ds_text "Clear" %}
         </a>
         {% endif %}
 
         <button type="submit" class="inventory-search-button">
-          Search
+          {% ds_text "Search" %}
         </button>
       </form>
 
@@ -149,14 +150,14 @@
         data-csv-button="inventoryTable"
         data-filename="ds-inventory"
       >
-        Download Excel
+        {% ds_text "Download Excel" %}
       </button>
 
       <button
         type="button"
         data-print-button
       >
-        Print / PDF
+        {% ds_text "Print / PDF" %}
       </button>
     </div>
   </header>
@@ -169,13 +170,13 @@
     >
       <thead>
         <tr>
-          <th>Product ID</th>
-          <th>Image</th>
+          <th>{% ds_text "Product ID" %}</th>
+          <th>{% ds_text "Image" %}</th>
           <th>SKU</th>
-          <th>Product Name</th>
-          <th data-type="number">Total Stock</th>
-          <th data-type="number">Reserved</th>
-          <th data-type="number">Available</th>
+          <th>{% ds_text "Product Name" %}</th>
+          <th data-type="number">{% ds_text "Total Stock" %}</th>
+          <th data-type="number">{% ds_text "Reserved" %}</th>
+          <th data-type="number">{% ds_text "Available" %}</th>
         </tr>
       </thead>
 
@@ -198,7 +199,7 @@
                   loading="lazy"
                 >
               {% else %}
-                <span class="computer-image-placeholder">No image</span>
+                <span class="computer-image-placeholder">{% ds_text "No image" %}</span>
               {% endif %}
             </div>
           </td>
@@ -233,14 +234,14 @@
 
         {% empty %}
         <tr class="computer-empty-row">
-          <td colspan="7">No inventory found.</td>
+          <td colspan="7">{% ds_text "No inventory found." %}</td>
         </tr>
         {% endfor %}
       </tbody>
 
       <tfoot>
         <tr>
-          <td colspan="4">Total</td>
+          <td colspan="4">{% ds_text "Total" %}</td>
           <td class="inventory-stock-total">{{ total_current }}</td>
           <td class="inventory-stock-reserved">{{ total_reserved }}</td>
           <td class="inventory-stock-available">{{ total_available }}</td>

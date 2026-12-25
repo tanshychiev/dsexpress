@@ -1,7 +1,8 @@
 {% extends "customerportal/base.html" %}
+{% load ds_language %}
 {% load static %}
 
-{% block title %}Booking{% endblock %}
+{% block title %}{% ds_text "Booking" %}{% endblock %}
 
 {% block extra_css %}
 <link
@@ -48,20 +49,20 @@
         <a
           href="{% url 'portal:dashboard' %}"
           class="header-icon back-btn stock-style-back"
-          aria-label="Back to dashboard"
+          aria-label="{% ds_text "Back to dashboard" %}"
         >
           ‹
         </a>
 
         <div class="booking-brand">
           <div class="booking-logo">DS</div>
-          <h1>Booking</h1>
+          <h1>{% ds_text "Booking" %}</h1>
         </div>
 
         <a
           href="{% url 'portal:dashboard' %}"
           class="header-icon bell-btn"
-          aria-label="Open dashboard"
+          aria-label="{% ds_text "Open dashboard" %}"
         >
           ⌂
         </a>
@@ -73,14 +74,14 @@
           class="booking-tab active"
           aria-current="page"
         >
-          Booking
+          {% ds_text "Booking" %}
         </a>
 
         <a
           href="{% url 'portal:booking_history' %}"
           class="booking-tab"
         >
-          Booking History
+          {% ds_text "Booking History" %}
         </a>
       </div>
     </div>
@@ -95,13 +96,13 @@
 
       <div class="section-card soft-green">
         <div class="section-head">
-          <h2>Sender</h2>
+          <h2>{% ds_text "Sender" %}</h2>
 
           <div class="section-tools">
             <button
               type="button"
               class="mini-tool"
-              aria-label="Edit sender information"
+              aria-label="{% ds_text "Edit sender information" %}"
             >
               ✎
             </button>
@@ -109,7 +110,7 @@
             <button
               type="button"
               class="mini-tool"
-              aria-label="Sender profile"
+              aria-label="{% ds_text "Sender profile" %}"
             >
               👤
             </button>
@@ -123,7 +124,7 @@
             type="tel"
             id="sender_phone"
             name="sender_phone"
-            placeholder="Phone number"
+            placeholder="{% ds_text "Phone number" %}"
             autocomplete="tel"
             inputmode="tel"
             value="{{ seller.phone|default:'' }}"
@@ -138,7 +139,7 @@
             id="sender_address"
             name="sender_address"
             rows="2"
-            placeholder="Pickup address"
+            placeholder="{% ds_text "Pickup address" %}"
             autocomplete="street-address"
             required
           >{{ seller.address|default:'' }}</textarea>
@@ -160,7 +161,7 @@
         </div>
 
         <div class="single-field">
-          <label for="id_total_pc">Total Package</label>
+          <label for="id_total_pc">{% ds_text "Total Package" %}</label>
 
           <div class="package-counter-wrap">
             <div class="package-counter">
@@ -168,7 +169,7 @@
                 type="button"
                 class="counter-btn"
                 id="decreasePackage"
-                aria-label="Decrease total package"
+                aria-label="{% ds_text "Decrease total package" %}"
               >
                 ‹
               </button>
@@ -187,7 +188,7 @@
                 type="button"
                 class="counter-btn"
                 id="increasePackage"
-                aria-label="Increase total package"
+                aria-label="{% ds_text "Increase total package" %}"
               >
                 ›
               </button>
@@ -198,7 +199,7 @@
         </div>
 
         <div class="single-field">
-          <label for="package_picture">Package Picture</label>
+          <label for="package_picture">{% ds_text "Package Picture" %}</label>
 
           <label class="upload-box" for="package_picture">
             <input
@@ -211,7 +212,7 @@
             >
 
             <span class="upload-text" id="packagePictureText">
-              Press to select or take photo of the package
+              {% ds_text "Press to select or take photo of the package" %}
             </span>
 
             <span class="upload-icon" aria-hidden="true">📷</span>
@@ -219,14 +220,14 @@
         </div>
 
         <div class="single-field">
-          <label for="remark">Remark</label>
+          <label for="remark">{% ds_text "Remark" %}</label>
 
           <div class="remark-box">
             <textarea
               name="remark"
               id="remark"
               rows="2"
-              placeholder="Add note for rider or operation team"
+              placeholder="{% ds_text "Add note for rider or operation team" %}"
             ></textarea>
 
             <span class="remark-icon" aria-hidden="true">📝</span>
@@ -236,12 +237,12 @@
 
       <div class="section-card soft-green schedule-card">
         <div class="schedule-title">
-          <h2>Estimate</h2>
+          <h2>{% ds_text "Estimate" %}</h2>
         </div>
 
         <div class="schedule-grid">
           <div class="schedule-col">
-            <label for="pickup_date">Est. Pick Up</label>
+            <label for="pickup_date">{% ds_text "Est. Pick Up" %}</label>
 
             <div class="field-pill small-pill">
               <input
@@ -273,7 +274,7 @@
           </div>
 
           <div class="schedule-col">
-            <label for="arrive_date">Est. Arrive</label>
+            <label for="arrive_date">{% ds_text "Est. Arrive" %}</label>
 
             <div class="field-pill small-pill">
               <input
@@ -312,7 +313,7 @@
           class="book-btn"
           id="bookNowButton"
         >
-          Book Now
+          {% ds_text "Book Now" %}
         </button>
       </div>
     </form>
@@ -330,15 +331,15 @@
 >
   <div class="success-popup-box">
     <div class="success-icon" aria-hidden="true">✅</div>
-    <h3 id="successPopupTitle">Thank You</h3>
-    <p>Your booking has been submitted successfully.</p>
+    <h3 id="successPopupTitle">{% ds_text "Thank You" %}</h3>
+    <p>{% ds_text "Your booking has been submitted successfully." %}</p>
 
     <button
       type="button"
       class="success-btn"
       id="closeSuccessPopupButton"
     >
-      OK
+      {% ds_text "OK" %}
     </button>
   </div>
 </div>

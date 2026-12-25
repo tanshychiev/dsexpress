@@ -1,6 +1,9 @@
+{% load ds_language %}
 <!doctype html>
-<html>
+<html lang="{% ds_lang %}">
 <head>
+{% include "includes/ds_language_head.html" %}
+
   <meta charset="utf-8">
   <title>{% if bulk_print %}PP Print - Selected Batches{% else %}PP Print - {{ batch.code }}{% endif %}</title>
 
@@ -41,23 +44,23 @@
   </style>
 </head>
 <body>
-{% if bulk_print %}<div class="no-print print-toolbar"><button type="button" onclick="window.print()">Print Selected</button></div>{% endif %}
+{% if bulk_print %}<div class="no-print print-toolbar"><button type="button" onclick="window.print()">{% ds_text "Print Selected" %}</button></div>{% endif %}
 {% for page in pages %}
 {% with batch=page.batch items=page.items return_blocks=page.return_blocks cashier_helper_cod=page.cashier_helper_cod cashier_helper_count=page.cashier_helper_count inbound_scan_count=page.inbound_scan_count %}
 <div class="wrap print-batch">
   <div class="top">
     <div class="left-info">
-      <div class="title">Deliver in PP — <span class="code">{{ batch.code }}</span></div>
+      <div class="title">{% ds_text "Deliver in PP —" %} <span class="code">{{ batch.code }}</span></div>
       <div class="meta">
-        <span>Total: <b>{{ batch.total_count|default_if_none:"0" }}</b></span> <span>•</span>
-        <span>Shipment: <b>{{ batch.shipment_count|default_if_none:"0" }}</b></span> <span>•</span>
-        <span>Return batch: <b>{{ batch.return_batch_count|default_if_none:"0" }}</b></span> <span>•</span>
-        <span>Total PC: <b>{{ batch.total_pc|default_if_none:"0" }}</b></span>
+        <span>{% ds_text "Total:" %} <b>{{ batch.total_count|default_if_none:"0" }}</b></span> <span>•</span>
+        <span>{% ds_text "Shipment:" %} <b>{{ batch.shipment_count|default_if_none:"0" }}</b></span> <span>•</span>
+        <span>{% ds_text "Return batch:" %} <b>{{ batch.return_batch_count|default_if_none:"0" }}</b></span> <span>•</span>
+        <span>{% ds_text "Total PC:" %} <b>{{ batch.total_pc|default_if_none:"0" }}</b></span>
       </div>
     </div>
     <div class="right-info">
-      <div>Created: {{ batch.created_at|date:"Y-m-d H:i" }}</div>
-      <div>Shipper: {% if batch.shipper %}{{ batch.shipper.name }}{% else %}-{% endif %}</div>
+      <div>{% ds_text "Created:" %} {{ batch.created_at|date:"Y-m-d H:i" }}</div>
+      <div>{% ds_text "Shipper:" %} {% if batch.shipper %}{{ batch.shipper.name }}{% else %}-{% endif %}</div>
     </div>
   </div>
 
@@ -70,12 +73,13 @@
     <span class="amount">Cashier Helper COD: ${{ cashier_helper_cod|default_if_none:"0.00" }}</span>
   </div>
 
+{% if page.shipper_summary %}<div class="helper-box"><div class="helper-left"><b>{% ds_text "Shipper collection records" %}</b> · {% ds_text "Delivery drafts" %}: {{ page.shipper_summary.done }} · {% ds_text "Return recorded" %}: {{ page.shipper_summary.returned }} · {% ds_text "Remaining" %}: {{ page.shipper_summary.pending }}<span class="helper-note">{% ds_text "Shipper records are drafts. Return records do not mark official inbound or clear COD." %}</span></div><span>{% ds_text "Actual payment collected" %}: ${{ page.shipper_summary.received|floatformat:2 }}</span></div>{% endif %}
   {% if return_blocks %}
-    <div class="section">Return Batch</div>
+    <div class="section">{% ds_text "Return Batch" %}</div>
     <table>
       <thead><tr>
-        <th style="width:50px;">N</th><th style="width:180px;">Return Code</th><th style="width:140px;">Create Date</th>
-        <th>Seller</th><th>Location</th><th style="width:140px;">Phone</th><th style="width:90px;">Total PC</th><th style="width:90px;">COD</th>
+        <th style="width:50px;">N</th><th style="width:180px;">{% ds_text "Return Code" %}</th><th style="width:140px;">{% ds_text "Create Date" %}</th>
+        <th>{% ds_text "Seller" %}</th><th>{% ds_text "Location" %}</th><th style="width:140px;">{% ds_text "Phone" %}</th><th style="width:90px;">{% ds_text "Total PC" %}</th><th style="width:90px;">COD</th>
       </tr></thead>
       <tbody>
       {% for r in return_blocks %}
@@ -90,13 +94,13 @@
     </table>
   {% endif %}
 
-  <div class="section">PP Delivery</div>
+  <div class="section">{% ds_text "PP Delivery" %}</div>
   <table class="print-pp-table">
     <thead><tr>
-      <th class="n-col">N</th><th class="tracking-col">Tracking</th><th style="width:130px;">Seller</th>
-      <th style="width:110px;">Order Code</th><th>Receiver Location</th><th style="width:110px;">Customer</th>
-      <th style="width:100px;">Phone</th><th style="width:60px;">Price</th><th style="width:60px;">COD</th>
-      <th class="scan-col">SCAN</th><th style="width:120px;">Reason</th>
+      <th class="n-col">N</th><th class="tracking-col">{% ds_text "Tracking" %}</th><th style="width:130px;">{% ds_text "Seller" %}</th>
+      <th style="width:110px;">{% ds_text "Order Code" %}</th><th>{% ds_text "Receiver Location" %}</th><th style="width:110px;">{% ds_text "Customer" %}</th>
+      <th style="width:100px;">{% ds_text "Phone" %}</th><th style="width:60px;">{% ds_text "Price" %}</th><th style="width:60px;">COD</th>
+      <th class="scan-col">{% ds_text "SCAN" %}</th><th style="width:120px;">{% ds_text "Reason" %}</th>
     </tr></thead>
     <tbody class="print-pp-body">
       {% for it in items %}
@@ -117,7 +121,7 @@
         </tr>
         {% endwith %}
       {% empty %}
-        <tr><td colspan="11" class="center">No items</td></tr>
+        <tr><td colspan="11" class="center">{% ds_text "No items" %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

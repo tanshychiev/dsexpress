@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load ds_language %}
 {% block content %}
 
 <style>
@@ -36,8 +37,8 @@
   <div class="card">
     <div class="card-head">
       <div>
-        <h1 class="title">Users</h1>
-        <p class="sub">Manage user accounts by account type</p>
+        <h1 class="title">{% ds_text "Users" %}</h1>
+        <p class="sub">{% ds_text "Manage user accounts by account type" %}</p>
       </div>
 
       <div class="toolbar">
@@ -46,14 +47,14 @@
             type="text"
             name="q"
             value="{{ q|default:'' }}"
-            placeholder="Search username / email / name..."
+            placeholder="{% ds_text "Search username / email / name..." %}"
             class="search-input"
           >
-          <button class="btn" type="submit">Search</button>
-          <a class="btn" href="{% url 'user_list' %}">Clear</a>
+          <button class="btn" type="submit">{% ds_text "Search" %}</button>
+          <a class="btn" href="{% url 'user_list' %}">{% ds_text "Clear" %}</a>
         </form>
 
-        <a class="btn btn-primary" href="{% url 'user_create' %}">+ Create User</a>
+        <a class="btn btn-primary" href="{% url 'user_create' %}">{% ds_text "+ Create User" %}</a>
       </div>
     </div>
 
@@ -62,17 +63,17 @@
         <thead>
           <tr>
             <th>ID</th>
-            <th>Username</th>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Account Type</th>
-            <th>Link</th>
-            <th>Role</th>
-            <th>Staff</th>
-            <th>Active</th>
-            <th>Date Joined</th>
-            <th>Last Login</th>
-            <th style="width:360px;">Actions</th>
+            <th>{% ds_text "Username" %}</th>
+            <th>{% ds_text "Name" %}</th>
+            <th>{% ds_text "Email" %}</th>
+            <th>{% ds_text "Account Type" %}</th>
+            <th>{% ds_text "Link" %}</th>
+            <th>{% ds_text "Role" %}</th>
+            <th>{% ds_text "Staff" %}</th>
+            <th>{% ds_text "Active" %}</th>
+            <th>{% ds_text "Date Joined" %}</th>
+            <th>{% ds_text "Last Login" %}</th>
+            <th style="width:360px;">{% ds_text "Actions" %}</th>
           </tr>
         </thead>
         <tbody>
@@ -87,7 +88,7 @@
               {% if u.account %}
                 <span class="role-badge">{{ u.account.account_type|title }}</span>
               {% else %}
-                <span class="role-badge">Staff</span>
+                <span class="role-badge">{% ds_text "Staff" %}</span>
               {% endif %}
             </td>
 
@@ -121,17 +122,17 @@
 
             <td>
               {% if u.is_staff %}
-                <span class="pill pill-staff">Staff</span>
+                <span class="pill pill-staff">{% ds_text "Staff" %}</span>
               {% else %}
-                <span class="pill pill-nostaff">No</span>
+                <span class="pill pill-nostaff">{% ds_text "No" %}</span>
               {% endif %}
             </td>
 
             <td>
               {% if u.is_active %}
-                <span class="pill pill-active">Active</span>
+                <span class="pill pill-active">{% ds_text "Active" %}</span>
               {% else %}
-                <span class="pill pill-inactive">Inactive</span>
+                <span class="pill pill-inactive">{% ds_text "Inactive" %}</span>
               {% endif %}
             </td>
 
@@ -146,16 +147,16 @@
 
             <td>
               <div class="actions">
-                <a class="btn btn-role" href="{% url 'user_edit' u.id %}">Set Role</a>
-                <a class="btn" href="{% url 'user_edit' u.id %}">Edit</a>
-                <a class="btn" href="{% url 'user_change_password' u.id %}">Change PW</a>
-                <a class="btn btn-danger" href="{% url 'user_delete' u.id %}">Delete</a>
+                <a class="btn btn-role" href="{% url 'user_edit' u.id %}">{% ds_text "Set Role" %}</a>
+                <a class="btn" href="{% url 'user_edit' u.id %}">{% ds_text "Edit" %}</a>
+                <a class="btn" href="{% url 'user_change_password' u.id %}">{% ds_text "Change PW" %}</a>
+                <a class="btn btn-danger" href="{% url 'user_delete' u.id %}">{% ds_text "Delete" %}</a>
               </div>
             </td>
           </tr>
           {% empty %}
           <tr>
-            <td colspan="12" class="empty">No users found.</td>
+            <td colspan="12" class="empty">{% ds_text "No users found." %}</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -165,13 +166,13 @@
     {% if page_obj.has_other_pages %}
     <div class="pagination">
       {% if page_obj.has_previous %}
-        <a href="?page={{ page_obj.previous_page_number }}&q={{ q|urlencode }}">Previous</a>
+        <a href="?page={{ page_obj.previous_page_number }}&q={{ q|urlencode }}">{% ds_text "Previous" %}</a>
       {% endif %}
 
-      <span class="current">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+      <span class="current">{% ds_text "Page" %} {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
 
       {% if page_obj.has_next %}
-        <a href="?page={{ page_obj.next_page_number }}&q={{ q|urlencode }}">Next</a>
+        <a href="?page={{ page_obj.next_page_number }}&q={{ q|urlencode }}">{% ds_text "Next" %}</a>
       {% endif %}
     </div>
     {% endif %}

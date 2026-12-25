@@ -1,6 +1,7 @@
 {% extends "base.html" %}
-{% block title %}Deleted Orders{% endblock %}
-{% block page_title %}Deleted Orders{% endblock %}
+{% load ds_language %}
+{% block title %}{% ds_text "Deleted Orders" %}{% endblock %}
+{% block page_title %}{% ds_text "Deleted Orders" %}{% endblock %}
 
 {% block content %}
 <style>
@@ -131,13 +132,13 @@
   <div class="card">
     <div class="topbar">
       <div>
-        <h2 class="title">Deleted Orders</h2>
-        <div class="sub">Search first to show deleted orders.</div>
+        <h2 class="title">{% ds_text "Deleted Orders" %}</h2>
+        <div class="sub">{% ds_text "Search first to show deleted orders." %}</div>
       </div>
 
       <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <a href="{% url 'order_list' %}" class="btn">Back to Orders</a>
-        <a href="{% url 'audit_log_list' %}" class="btn">Audit Logs</a>
+        <a href="{% url 'order_list' %}" class="btn">{% ds_text "Back to Orders" %}</a>
+        <a href="{% url 'audit_log_list' %}" class="btn">{% ds_text "Audit Logs" %}</a>
       </div>
     </div>
 
@@ -147,34 +148,34 @@
 
         <div class="search-grid">
           <div class="field">
-            <label>From (date)</label>
+            <label>{% ds_text "From (date)" %}</label>
             <input type="date" name="from_date" value="{{ request.GET.from_date|default:default_from }}">
           </div>
 
           <div class="field">
-            <label>From (time)</label>
+            <label>{% ds_text "From (time)" %}</label>
             <input type="time" name="from_time" value="{{ request.GET.from_time|default:'00:00' }}">
           </div>
 
           <div class="field">
-            <label>To (date)</label>
+            <label>{% ds_text "To (date)" %}</label>
             <input type="date" name="to_date" value="{{ request.GET.to_date|default:default_to }}">
           </div>
 
           <div class="field">
-            <label>To (time)</label>
+            <label>{% ds_text "To (time)" %}</label>
             <input type="time" name="to_time" value="{{ request.GET.to_time|default:'23:59' }}">
           </div>
 
           <div class="field">
-            <label>Tracking</label>
+            <label>{% ds_text "Tracking" %}</label>
             <input name="tracking" value="{{ request.GET.tracking|default:'' }}" placeholder="DS2026...">
           </div>
 
           <div class="field">
-            <label>Shop</label>
+            <label>{% ds_text "Shop" %}</label>
             <select name="seller">
-              <option value="">ALL</option>
+              <option value="">{% ds_text "ALL" %}</option>
               {% for s in sellers %}
                 <option value="{{ s.id }}" {% if request.GET.seller == s.id|stringformat:"s" %}selected{% endif %}>
                   {{ s.name }}{% if s.code %} ({{ s.code }}){% endif %}
@@ -184,13 +185,13 @@
           </div>
 
           <div class="field">
-            <label>Deleted By</label>
-            <input name="deleted_by" value="{{ request.GET.deleted_by|default:'' }}" placeholder="username">
+            <label>{% ds_text "Deleted By" %}</label>
+            <input name="deleted_by" value="{{ request.GET.deleted_by|default:'' }}" placeholder="{% ds_text "username" %}">
           </div>
 
           <div class="field">
             <label>&nbsp;</label>
-            <button type="submit" class="btn btn-primary">Search</button>
+            <button type="submit" class="btn btn-primary">{% ds_text "Search" %}</button>
           </div>
         </div>
       </form>
@@ -201,13 +202,13 @@
         <thead>
           <tr>
             <th style="width:80px;">ID</th>
-            <th>Tracking</th>
-            <th>Shop</th>
-            <th>Location</th><th>Phone Number</th><th>Receiver Name</th>
-            <th>Description</th><th>Qty</th><th>Price</th><th>Reason</th>
-            <th>Deleted At</th>
-            <th>Deleted By</th>
-            <th style="width:140px;">Action</th>
+            <th>{% ds_text "Tracking" %}</th>
+            <th>{% ds_text "Shop" %}</th>
+            <th>{% ds_text "Location" %}</th><th>{% ds_text "Phone Number" %}</th><th>{% ds_text "Receiver Name" %}</th>
+            <th>{% ds_text "Description" %}</th><th>{% ds_text "Qty" %}</th><th>{% ds_text "Price" %}</th><th>{% ds_text "Reason" %}</th>
+            <th>{% ds_text "Deleted At" %}</th>
+            <th>{% ds_text "Deleted By" %}</th>
+            <th style="width:140px;">{% ds_text "Action" %}</th>
           </tr>
         </thead>
         <tbody>
@@ -235,24 +236,24 @@
                     {{ row.deleted_by.get_full_name|default:row.deleted_by.username }}
                   </span>
                 {% else %}
-                  <span class="muted">Old data / not recorded</span>
+                  <span class="muted">{% ds_text "Old data / not recorded" %}</span>
                 {% endif %}
               </td>
               <td>
                 <form method="post" action="{% url 'order_restore' row.id %}">
                   {% csrf_token %}
-                  <button type="submit" class="btn btn-success">Restore</button>
+                  <button type="submit" class="btn btn-success">{% ds_text "Restore" %}</button>
                 </form>
               </td>
             </tr>
             {% empty %}
             <tr>
-              <td colspan="13" class="empty">No deleted orders found.</td>
+              <td colspan="13" class="empty">{% ds_text "No deleted orders found." %}</td>
             </tr>
             {% endfor %}
           {% else %}
             <tr>
-              <td colspan="13" class="empty">Click Search to show data.</td>
+              <td colspan="13" class="empty">{% ds_text "Click Search to show data." %}</td>
             </tr>
           {% endif %}
         </tbody>

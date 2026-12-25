@@ -1,7 +1,8 @@
 {% extends "base.html" %}
+{% load ds_language %}
 
-{% block page_title %}Receive Invoice{% endblock %}
-{% block page_subtitle %}Receive goods invoice list{% endblock %}
+{% block page_title %}{% ds_text "Receive Invoice" %}{% endblock %}
+{% block page_subtitle %}{% ds_text "Receive goods invoice list" %}{% endblock %}
 
 {% block content %}
 <style>
@@ -115,21 +116,21 @@
 <div class="ri-wrap">
   <div class="ri-card">
     <div class="ri-head">
-      <h2 class="ri-title">Receive Goods Invoice</h2>
-      <button type="button" class="ri-btn" onclick="window.print()">Print</button>
+      <h2 class="ri-title">{% ds_text "Receive Goods Invoice" %}</h2>
+      <button type="button" class="ri-btn" onclick="window.print()">{% ds_text "Print" %}</button>
     </div>
 
     <div class="ri-summary">
       <div class="ri-box">
-        <div class="k">Total Orders</div>
+        <div class="k">{% ds_text "Total Orders" %}</div>
         <div class="v">{{ total_orders }}</div>
       </div>
       <div class="ri-box">
-        <div class="k">Total Goods</div>
-        <div class="v">{{ total_qty }} pcs</div>
+        <div class="k">{% ds_text "Total Goods" %}</div>
+        <div class="v">{{ total_qty }} {% ds_text "pcs" %}</div>
       </div>
       <div class="ri-box">
-        <div class="k">Total COD</div>
+        <div class="k">{% ds_text "Total COD" %}</div>
         <div class="v">${{ total_cod }}</div>
       </div>
     </div>
@@ -138,15 +139,15 @@
       <table class="ri-table">
         <thead>
           <tr>
-            <th>No.</th>
-            <th>Tracking</th>
-            <th>Customer</th>
-            <th>Receiver Name</th>
-            <th>Phone</th>
-            <th>Location</th>
-            <th>Qty</th>
+            <th>{% ds_text "No." %}</th>
+            <th>{% ds_text "Tracking" %}</th>
+            <th>{% ds_text "Customer" %}</th>
+            <th>{% ds_text "Receiver Name" %}</th>
+            <th>{% ds_text "Phone" %}</th>
+            <th>{% ds_text "Location" %}</th>
+            <th>{% ds_text "Qty" %}</th>
             <th>COD</th>
-            <th>Invoice</th>
+            <th>{% ds_text "Invoice" %}</th>
           </tr>
         </thead>
         <tbody>
@@ -162,13 +163,13 @@
             <td>${{ o.cod }}</td>
             <td>
               <a class="ri-link" href="{% url 'order_invoice_detail' o.id %}" target="_blank">
-                Open Invoice
+                {% ds_text "Open Invoice" %}
               </a>
             </td>
           </tr>
           {% empty %}
           <tr>
-            <td colspan="9" class="ri-empty">No orders found.</td>
+            <td colspan="9" class="ri-empty">{% ds_text "No orders found." %}</td>
           </tr>
           {% endfor %}
         </tbody>

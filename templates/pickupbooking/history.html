@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% load ds_language %}
 
-{% block title %}Pickup / Booking History | DS Express{% endblock %}
-{% block page_title %}Pickup / Booking History{% endblock %}
-{% block page_subtitle %}Completed customer pickup and Grab orders{% endblock %}
+{% block title %}{% ds_text "Pickup / Booking History | DS Express" %}{% endblock %}
+{% block page_title %}{% ds_text "Pickup / Booking History" %}{% endblock %}
+{% block page_subtitle %}{% ds_text "Completed customer pickup and Grab orders" %}{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -349,14 +350,14 @@
 <div class="pbh-page">
 
   <div class="pbh-tabs">
-    <a class="pbh-tab" href="{% url 'pickupbooking:home' %}">Pickup / Booking</a>
-    <a class="pbh-tab active" href="{% url 'pickupbooking:history' %}">History</a>
+    <a class="pbh-tab" href="{% url 'pickupbooking:home' %}">{% ds_text "Pickup / Booking" %}</a>
+    <a class="pbh-tab active" href="{% url 'pickupbooking:history' %}">{% ds_text "History" %}</a>
   </div>
 
   <section class="pbh-card">
     <header class="pbh-card-head">
       <div>
-        <h2 class="pbh-card-title">Search History</h2>
+        <h2 class="pbh-card-title">{% ds_text "Search History" %}</h2>
         <div class="pbh-card-sub">Find completed Pickup / Booking records by order, method or date.</div>
       </div>
     </header>
@@ -364,19 +365,19 @@
     <div class="pbh-card-body">
       <form method="get" class="pbh-filters">
         <div class="pbh-field pbh-field-search">
-          <label>Search</label>
+          <label>{% ds_text "Search" %}</label>
           <input
             class="pbh-input"
             name="q"
             value="{{ q }}"
-            placeholder="Tracking / shop / receiver / phone / reason"
+            placeholder="{% ds_text "Tracking / shop / receiver / phone / reason" %}"
           >
         </div>
 
         <div class="pbh-field">
-          <label>Method</label>
+          <label>{% ds_text "Method" %}</label>
           <select class="pbh-select" name="method">
-            <option value="">All methods</option>
+            <option value="">{% ds_text "All methods" %}</option>
             {% for value,label in method_choices %}
               <option value="{{ value }}" {% if selected_method == value %}selected{% endif %}>{{ label }}</option>
             {% endfor %}
@@ -384,16 +385,16 @@
         </div>
 
         <div class="pbh-field">
-          <label>From Date</label>
+          <label>{% ds_text "From Date" %}</label>
           <input class="pbh-input" type="date" name="date_from" value="{{ date_from }}">
         </div>
 
         <div class="pbh-field">
-          <label>To Date</label>
+          <label>{% ds_text "To Date" %}</label>
           <input class="pbh-input" type="date" name="date_to" value="{{ date_to }}">
         </div>
 
-        <button class="pbh-btn" type="submit">Search</button>
+        <button class="pbh-btn" type="submit">{% ds_text "Search" %}</button>
       </form>
     </div>
   </section>
@@ -401,8 +402,8 @@
   <section class="pbh-card">
     <header class="pbh-card-head">
       <div>
-        <h2 class="pbh-card-title">Completed Pickup / Booking</h2>
-        <div class="pbh-card-sub">COD, delivery fee and additional fee stay separate for accounting.</div>
+        <h2 class="pbh-card-title">{% ds_text "Completed Pickup / Booking" %}</h2>
+        <div class="pbh-card-sub">{% ds_text "COD, delivery fee and additional fee stay separate for accounting." %}</div>
       </div>
     </header>
 
@@ -410,16 +411,16 @@
       <table class="pbh-table">
         <thead>
           <tr>
-            <th>Tracking</th>
-            <th>Shop</th>
-            <th>Method</th>
+            <th>{% ds_text "Tracking" %}</th>
+            <th>{% ds_text "Shop" %}</th>
+            <th>{% ds_text "Method" %}</th>
             <th>COD</th>
-            <th>Delivery Fee</th>
-            <th>Additional Fee</th>
-            <th>Reason / Note</th>
-            <th>Completed By</th>
-            <th>Completed At</th>
-            <th>Updated</th>
+            <th>{% ds_text "Delivery Fee" %}</th>
+            <th>{% ds_text "Additional Fee" %}</th>
+            <th>{% ds_text "Reason / Note" %}</th>
+            <th>{% ds_text "Completed By" %}</th>
+            <th>{% ds_text "Completed At" %}</th>
+            <th>{% ds_text "Updated" %}</th>
             <th></th>
           </tr>
         </thead>
@@ -441,7 +442,7 @@
               <td class="pbh-date">{{ b.completed_at|date:"d M Y H:i" }}</td>
               <td class="pbh-date">{{ b.updated_at|date:"d M Y H:i" }}</td>
               <td>
-                <a class="pbh-edit" href="{% url 'pickupbooking:edit' b.pk %}">Edit</a>
+                <a class="pbh-edit" href="{% url 'pickupbooking:edit' b.pk %}">{% ds_text "Edit" %}</a>
               </td>
             </tr>
           {% empty %}

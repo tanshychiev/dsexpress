@@ -78,11 +78,11 @@
     if(inventoryOptions){
       const actions=document.createElement("div");actions.className="dss-picker-actions";
       if(inventoryOptions.canSkip){
-        const skip=document.createElement("button");skip.type="button";skip.className="dss-skip-button";skip.textContent="Skip description · no stock deduction";
+        const skip=document.createElement("button");skip.type="button";skip.className="dss-skip-button";skip.textContent=window.dsUI("Skip description · no stock deduction");
         skip.addEventListener("pointerdown",event=>event.preventDefault());
         skip.addEventListener("click",()=>skipDescription());actions.append(skip);
       }else{
-        const required=document.createElement("span");required.textContent="Strict stock: select a product.";actions.append(required);
+        const required=document.createElement("span");required.textContent=window.dsUI("Strict stock: select a product.");actions.append(required);
       }
       picker.append(actions);
     }
@@ -96,7 +96,7 @@
       if(entry.product){
         button.classList.add("dss-product-option");
         const thumb=document.createElement("div");thumb.className="dss-product-thumb";
-        function noPhoto(){thumb.replaceChildren();const msg=document.createElement("span");msg.textContent="No photo";thumb.append(msg);}
+        function noPhoto(){thumb.replaceChildren();const msg=document.createElement("span");msg.textContent=window.dsUI("No photo");thumb.append(msg);}
         if(entry.product.photo_url){
           const img=document.createElement("img");img.alt=entry.product.name;img.src=entry.product.photo_url;
           img.addEventListener("error",noPhoto,{once:true});thumb.append(img);
@@ -262,7 +262,7 @@
     el("undo").disabled = !enabled || !undo.length;
     el("redo").disabled = !enabled || !redo.length;
     el("review").disabled = !enabled || !rows.some(hasOrder);
-    el("state").textContent = imported ? "Imported · read-only" : conflict ? "Sync conflict" : busy ? "Checking worksheet…" : "Ready to enter orders";
+    el("state").textContent = window.dsUI(imported ? "Imported · read-only" : conflict ? "Sync conflict" : busy ? "Checking worksheet…" : "Ready to enter orders");
   }
   function announce(msg, danger=false){
     el("notice").textContent=msg;
@@ -422,7 +422,7 @@
         input.disabled=busy||imported||conflict;
         if(c===0||c===3){td.classList.add("dss-menu-cell");input.setAttribute("aria-autocomplete","list");}
         input.setAttribute("aria-label",columns[c][1]+", row "+(r+1));
-        if(columns[c][3])input.placeholder=columns[c][3];
+        if(columns[c][3])input.placeholder=window.dsUI(columns[c][3]);
         if(columns[c][4]){input.classList.add("dss-number");input.inputMode=c===4?"numeric":"decimal";}
         if(c===7)input.inputMode="tel";
         td.append(input);
@@ -439,7 +439,7 @@
   function makeHead(){
     const cols=document.createDocumentFragment(), col0=document.createElement("col");col0.style.width="43px";cols.append(col0);
     const alpha=document.createElement("tr"), title=document.createElement("tr");
-    const corner=document.createElement("th");corner.textContent="";corner.title="Select all entries";corner.style.cursor="pointer";corner.addEventListener("click",()=>{
+    const corner=document.createElement("th");corner.textContent="";corner.title=window.dsUI("Select all entries");corner.style.cursor="pointer";corner.addEventListener("click",()=>{
       if(busy)return;finishEditing();anchor=[0,0];active=[rows.length-1,N-1];highlight();focusSelection();
     });alpha.append(corner);
     const hash=document.createElement("th");hash.textContent="#";title.append(hash);
@@ -452,7 +452,7 @@
         anchor=[0,extend?anchor[1]:c];active=[rows.length-1,c];highlight();focusSelection();
       });
       alpha.append(letter);
-      const name=document.createElement("th");name.textContent=col[1];name.dataset.col=c;
+      const name=document.createElement("th");name.textContent=window.dsUI(col[1]);name.dataset.col=c;
       if([0,5,7,8].includes(c))name.title="Required";if(c===2)name.title="Optional seller name for this order; independent of shop";
       const handle=document.createElement("span");handle.className="dss-resizer";handle.title="Drag to resize column";
       handle.addEventListener("pointerdown",event=>{
@@ -854,9 +854,9 @@
     if(product.photo_url){
       image.type="button";image.classList.add("dss-photo-button");image.title="Zoom product photo";image.setAttribute("aria-label","Zoom photo of "+product.name);
       const img=document.createElement("img");img.src=product.photo_url;img.alt=product.name;
-      img.addEventListener("error",()=>{image.textContent="No photo";image.disabled=true;},{once:true});
+      img.addEventListener("error",()=>{image.textContent=window.dsUI("No photo");image.disabled=true;},{once:true});
       image.append(img);image.addEventListener("click",()=>showPhoto(product));
-    }else image.textContent="No photo";
+    }else image.textContent=window.dsUI("No photo");
     return image;
   }
   function existingProducts(desc,quantity,products){
@@ -1067,7 +1067,7 @@
   document.addEventListener("visibilitychange",()=>{if(document.hidden)leavePresence();else queuePresence();});
   window.addEventListener("pagehide",leavePresence);
 
-  function setSync(text,state="ok"){const status=el("sync");status.textContent=text;status.dataset.state=state;}
+  function setSync(text,state="ok"){const status=el("sync");status.textContent=window.dsUI(text);status.dataset.state=state;}
   function setMeta(info){
     el("sheet-name").textContent=info.name;
     el("editors").textContent="Editors: "+(info.editors.join(", ")||"—");

@@ -1,23 +1,24 @@
 {% extends "customerportal/computer/base.html" %}
+{% load ds_language %}
 {% load portal_permissions %}
 
 {% block title %}
-  {% if mode == "edit" %}Edit Role{% else %}Create Role{% endif %} | DS EXPRESS
+  {% if mode == "edit" %}{% ds_text "Edit Role" %}{% else %}{% ds_text "Create Role" %}{% endif %} | DS EXPRESS
 {% endblock %}
 {% block nav_shop_roles %}active{% endblock %}
 
 {% block content %}
 <header class="computer-topbar">
   <div>
-    <p class="computer-eyebrow">Access control</p>
-    <h1>{% if mode == "edit" %}Edit Role{% else %}Create Role{% endif %}</h1>
+    <p class="computer-eyebrow">{% ds_text "Access control" %}</p>
+    <h1>{% if mode == "edit" %}{% ds_text "Edit Role" %}{% else %}{% ds_text "Create Role" %}{% endif %}</h1>
     <p class="computer-subtitle">
-      Choose exactly what users with this role can view and change.
+      {% ds_text "Choose exactly what users with this role can view and change." %}
     </p>
   </div>
 
   <a href="{% url 'portal:shop_role_list' %}" class="computer-back-link">
-    ← Back to roles
+    {% ds_text "← Back to roles" %}
   </a>
 </header>
 
@@ -25,7 +26,7 @@
   {% if errors %}
     <div class="shop-form-errors">
       {% for error in errors %}
-        <div>{{ error }}</div>
+        <div>{% ds_text error %}</div>
       {% endfor %}
     </div>
   {% endif %}
@@ -35,7 +36,7 @@
 
     <div class="shop-form-grid">
       <label class="computer-field">
-        <span>Role Name</span>
+        <span>{% ds_text "Role Name" %}</span>
         <input
           type="text"
           name="name"
@@ -45,7 +46,7 @@
       </label>
 
       <div class="shop-toggle-field">
-        <span>Status</span>
+        <span>{% ds_text "Status" %}</span>
         <label class="shop-check-row">
           <input
             type="checkbox"
@@ -53,17 +54,17 @@
             value="1"
             {% if form_data.is_active %}checked{% endif %}
           >
-          <span>Active role</span>
+          <span>{% ds_text "Active role" %}</span>
         </label>
       </div>
 
       <label class="computer-field shop-field-full">
-        <span>Description</span>
+        <span>{% ds_text "Description" %}</span>
         <input
           type="text"
           name="description"
           value="{{ form_data.description }}"
-          placeholder="What is this role used for?"
+          placeholder="{% ds_text "What is this role used for?" %}"
         >
       </label>
     </div>
@@ -107,10 +108,10 @@
 
     <div class="shop-form-actions">
       <a href="{% url 'portal:shop_role_list' %}" class="shop-cancel-button">
-        Cancel
+        {% ds_text "Cancel" %}
       </a>
       <button type="submit" class="computer-primary-button">
-        {% if mode == "edit" %}Save Role{% else %}Create Role{% endif %}
+        {% if mode == "edit" %}{% ds_text "Save Role" %}{% else %}{% ds_text "Create Role" %}{% endif %}
       </button>
     </div>
   </form>

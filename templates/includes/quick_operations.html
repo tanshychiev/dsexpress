@@ -1,0 +1,24 @@
+{% load ds_language %}
+<button class="ds-quick-open" id="dsQuickOpen" type="button" aria-haspopup="dialog" aria-label="{% ds_text "Open quick operations" %}">
+  <span class="ds-plus" aria-hidden="true">+</span> {% ds_text "Quick actions" %}
+</button>
+<dialog class="ds-dialog" id="dsQuickDialog" aria-labelledby="dsQuickTitle">
+  <div class="ds-dialog-head">
+    <div class="ds-dialog-icon" aria-hidden="true">↗</div>
+    <div><small>DS EXPRESS</small><h2 id="dsQuickTitle">{% ds_text "Quick operations" %}</h2></div>
+    <button class="ds-dialog-close" type="button" id="dsQuickClose" aria-label="{% ds_text "Close quick operations" %}">×</button>
+  </div>
+  <div class="ds-quick-links">
+    <a class="ds-quick-link" href="{% url 'deliverpp_new' %}"><span class="ds-quick-letter">PP</span><span><b>{% ds_text "Assign PP" %}</b><small>{% ds_text "Phnom Penh delivery · live scan" %}</small></span><span class="ds-quick-chevron" aria-hidden="true">›</span></a>
+    <a class="ds-quick-link" href="{% url 'province_new' %}"><span class="ds-quick-letter">PR</span><span><b>{% ds_text "Assign Province" %}</b><small>{% ds_text "Province delivery · live scan" %}</small></span><span class="ds-quick-chevron" aria-hidden="true">›</span></a>
+    <a class="ds-quick-link" href="{% url 'provincecod:batch_create' %}"><span class="ds-quick-letter">COD</span><span><b>{% ds_text "Province COD" %}</b><small>{% ds_text "Assign carrier and complete sent" %}</small></span><span class="ds-quick-chevron" aria-hidden="true">›</span></a>
+  </div>
+</dialog>
+<script>
+(() => {
+  const dialog = document.getElementById('dsQuickDialog');
+  const opener = document.getElementById('dsQuickOpen');
+  opener.addEventListener('click', () => dialog.showModal());
+  document.getElementById('dsQuickClose').addEventListener('click', () => dialog.close());
+})();
+</script>

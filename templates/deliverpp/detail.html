@@ -1,7 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Deliver PP - Detail{% endblock %}
-{% block page_title %}Deliver PP Detail{% endblock %}
-{% block page_subtitle %}Batch {{ batch.code }}{% endblock %}
+{% load ds_language %}
+{% block title %}{% ds_text "Deliver PP - Detail" %}{% endblock %}
+{% block page_title %}{% ds_text "Deliver PP Detail" %}{% endblock %}
+{% block page_subtitle %}{% ds_text "Batch" %} {{ batch.code }}{% endblock %}
 
 {% block content %}
 <div class="card pp-card">
@@ -10,7 +11,7 @@
     <div style="margin-bottom:12px;display:flex;flex-direction:column;gap:8px;">
       {% for message in messages %}
         <div class="msg {% if message.tags == 'success' %}msg-success{% elif message.tags == 'error' %}msg-error{% else %}msg-info{% endif %}">
-          {{ message }}
+          {% ds_text message %}
         </div>
       {% endfor %}
     </div>
@@ -20,72 +21,72 @@
   <div class="pp-header">
     <div>
       <div class="pp-title">
-        Batch <a class="mono trk" href="{% url 'deliverpp_detail' batch.id %}">{{ batch.code }}</a>
+        {% ds_text "Batch" %} <a class="mono trk" href="{% url 'deliverpp_detail' batch.id %}">{{ batch.code }}</a>
 
         {% if edit_mode %}
-          <span class="pp-state pp-orange">EDIT MODE</span>
+          <span class="pp-state pp-orange">{% ds_text "EDIT MODE" %}</span>
         {% else %}
-          <span class="pp-state pp-blue">VIEW MODE</span>
+          <span class="pp-state pp-blue">{% ds_text "VIEW MODE" %}</span>
         {% endif %}
       </div>
 
       <div class="pp-meta">
-        <span class="meta-item">Total: <span class="big-num">{{ total_all }}</span></span>
+        <span class="meta-item">{% ds_text "Total:" %} <span class="big-num">{{ total_all }}</span></span>
         <span class="sep">•</span>
-        <span class="meta-item">Shipment: <b>{{ total_shipment }}</b></span>
+        <span class="meta-item">{% ds_text "Shipment:" %} <b>{{ total_shipment }}</b></span>
         <span class="sep">•</span>
-        <span class="meta-item">Return batch: <b>{{ total_return_batch }}</b></span>
+        <span class="meta-item">{% ds_text "Return batch:" %} <b>{{ total_return_batch }}</b></span>
 
         {% if batch.shipper %}
           <span class="sep">•</span>
-          <span class="meta-item">Shipper: <b>{{ batch.shipper.name }}</b></span>
+          <span class="meta-item">{% ds_text "Shipper:" %} <b>{{ batch.shipper.name }}</b></span>
         {% endif %}
 
         {% if batch.created_by %}
           <span class="sep">•</span>
-          <span class="meta-item">Created by: <b>{{ batch.created_by.username }}</b></span>
+          <span class="meta-item">{% ds_text "Created by:" %} <b>{{ batch.created_by.username }}</b></span>
         {% endif %}
       </div>
     </div>
 
     <div class="pp-actions no-print">
-      <a class="btn btn-ghost" href="{% url 'deliverpp_list' %}">← Back</a>
-      <a class="btn btn-ghost" target="_blank" href="{% url 'deliverpp_print' batch.id %}">🖨 Print</a>
+      <a class="btn btn-ghost" href="{% url 'deliverpp_list' %}">{% ds_text "← Back" %}</a>
+      <a class="btn btn-ghost" target="_blank" href="{% url 'deliverpp_print' batch.id %}">{% ds_text "🖨 Print" %}</a>
 
       {% if not edit_mode %}
         <form method="post" style="display:inline;">
           {% csrf_token %}
           <input type="hidden" name="action" value="enter_edit">
-          <button class="btn btn-primary" type="submit">✏ Edit</button>
+          <button class="btn btn-primary" type="submit">{% ds_text "✏ Edit" %}</button>
         </form>
       {% else %}
         <form method="post" style="display:inline;">
           {% csrf_token %}
           <input type="hidden" name="action" value="cancel_edit">
-          <button class="btn btn-warning" type="submit">Cancel Edit</button>
+          <button class="btn btn-warning" type="submit">{% ds_text "Cancel Edit" %}</button>
         </form>
 
         <form method="post" style="display:inline;">
           {% csrf_token %}
           <input type="hidden" name="action" value="confirm_save">
-          <button class="btn btn-success" type="submit">✅ Save</button>
+          <button class="btn btn-success" type="submit">{% ds_text "✅ Save" %}</button>
         </form>
       {% endif %}
     </div>
   </div>
 
   {% if edit_mode %}
-    <div class="section-title">Edit Shipper</div>
+    <div class="section-title">{% ds_text "Edit Shipper" %}</div>
 
     <div class="edit-box" style="margin-bottom:12px;">
       <form method="post" class="shipper-form">
         {% csrf_token %}
         <input type="hidden" name="action" value="change_shipper">
 
-        <label class="shipper-label">Shipper</label>
+        <label class="shipper-label">{% ds_text "Shipper" %}</label>
 
         <select name="shipper_id" class="shipper-select">
-          <option value="">-- Select shipper --</option>
+          <option value="">{% ds_text "-- Select shipper --" %}</option>
           {% for s in shippers %}
             <option value="{{ s.id }}" {% if batch.shipper_id == s.id %}selected{% endif %}>
               {{ s.name }}
@@ -93,11 +94,11 @@
           {% endfor %}
         </select>
 
-        <button class="btn btn-primary" type="submit">Update Shipper</button>
+        <button class="btn btn-primary" type="submit">{% ds_text "Update Shipper" %}</button>
       </form>
     </div>
 
-    <div class="section-title">Add / Scan Shipment</div>
+    <div class="section-title">{% ds_text "Add / Scan Shipment" %}</div>
 
     <div class="edit-grid">
       <div class="edit-box">
@@ -105,20 +106,20 @@
           {% csrf_token %}
           <input type="hidden" name="action" value="stage_add">
 
-          <textarea class="scan-box" name="scan_codes" placeholder="One code per line&#10;Example:&#10;DS202603240001&#10;DS202603240002&#10;RTS-55-1">{{ staged_add_text }}</textarea>
+          <textarea class="scan-box" name="scan_codes" placeholder="{% ds_text "One code per line Example: DS202603240001 DS202603240002 RTS-55-1" %}">{{ staged_add_text }}</textarea>
 
           <div class="edit-actions">
-            <button class="btn btn-primary" type="submit">➕ Preview Add</button>
+            <button class="btn btn-primary" type="submit">{% ds_text "➕ Preview Add" %}</button>
           </div>
 
           <div class="edit-help">
-            Preview only. Nothing is saved until you click <b>Save</b>.
+            {% ds_text "Preview only. Nothing is saved until you click" %} <b>{% ds_text "Save" %}</b>.
           </div>
         </form>
       </div>
 
       <div class="preview-box">
-        <div class="preview-title">Preview</div>
+        <div class="preview-title">{% ds_text "Preview" %}</div>
 
         {% if preview_rows %}
           <div class="table-wrap">
@@ -126,14 +127,14 @@
               <thead>
                 <tr>
                   <th class="th-center" style="width:55px;">N</th>
-                  <th class="th-center">TRACKING</th>
-                  <th class="th-center">SELLER</th>
-                  <th class="th-center">RECEIVER LOCATION</th>
-                  <th class="th-center">CUSTOMER</th>
-                  <th class="th-center">PHONE</th>
-                  <th class="th-center">PRICE</th>
+                  <th class="th-center">{% ds_text "TRACKING" %}</th>
+                  <th class="th-center">{% ds_text "SELLER" %}</th>
+                  <th class="th-center">{% ds_text "RECEIVER LOCATION" %}</th>
+                  <th class="th-center">{% ds_text "CUSTOMER" %}</th>
+                  <th class="th-center">{% ds_text "PHONE" %}</th>
+                  <th class="th-center">{% ds_text "PRICE" %}</th>
                   <th class="th-center">COD</th>
-                  <th class="th-center">STATUS</th>
+                  <th class="th-center">{% ds_text "STATUS" %}</th>
                 </tr>
               </thead>
 
@@ -166,7 +167,7 @@
 
                     <td class="td-center">
                       {% if p.ok %}
-                        <span class="st-ok">OK</span>
+                        <span class="st-ok">{% ds_text "OK" %}</span>
                       {% else %}
                         <span class="st-remove">{{ p.why }}</span>
                       {% endif %}
@@ -179,55 +180,55 @@
         {% endif %}
 
         {% if preview_return %}
-          <div class="preview-title" style="margin-top:12px;">Return Codes</div>
+          <div class="preview-title" style="margin-top:12px;">{% ds_text "Return Codes" %}</div>
           <div class="preview-list">
             {% for p in preview_return %}
               <div class="preview-item {% if p.status == 'OK' %}preview-ok{% else %}preview-warn{% endif %}">
                 <div><b>{{ p.code }}</b></div>
-                <div>{{ p.status }}</div>
+                <div>{% ds_text p.status %}</div>
               </div>
             {% endfor %}
           </div>
         {% endif %}
 
         {% if preview_notfound %}
-          <div class="preview-title" style="margin-top:12px;">Not Found</div>
+          <div class="preview-title" style="margin-top:12px;">{% ds_text "Not Found" %}</div>
           <div class="preview-list">
             {% for code in preview_notfound %}
               <div class="preview-item preview-bad">
-                <b>{{ code }}</b> — Not found
+                <b>{{ code }}</b> {% ds_text "— Not found" %}
               </div>
             {% endfor %}
           </div>
         {% endif %}
 
         {% if not preview_rows and not preview_return and not preview_notfound %}
-          <div class="preview-empty">No preview yet.</div>
+          <div class="preview-empty">{% ds_text "No preview yet." %}</div>
         {% endif %}
       </div>
     </div>
   {% endif %}
 
   {% if return_blocks %}
-    <div class="section-title">Return Batch</div>
+    <div class="section-title">{% ds_text "Return Batch" %}</div>
 
     <div class="table-wrap">
       <table class="ds-table wide">
         <thead>
           <tr>
             <th class="th-center" style="width:55px;">N</th>
-            <th class="th-center" style="width:190px;">Return Code</th>
-            <th class="th-center" style="width:220px;">Seller</th>
-            <th class="th-center">Location</th>
-            <th class="th-center" style="width:150px;">Phone</th>
-            <th class="th-center" style="width:110px;">Total PC</th>
+            <th class="th-center" style="width:190px;">{% ds_text "Return Code" %}</th>
+            <th class="th-center" style="width:220px;">{% ds_text "Seller" %}</th>
+            <th class="th-center">{% ds_text "Location" %}</th>
+            <th class="th-center" style="width:150px;">{% ds_text "Phone" %}</th>
+            <th class="th-center" style="width:110px;">{% ds_text "Total PC" %}</th>
             <th class="th-center" style="width:110px;">COD</th>
 
             {% if edit_mode %}
-              <th class="th-center" style="width:130px;">Action</th>
+              <th class="th-center" style="width:130px;">{% ds_text "Action" %}</th>
             {% endif %}
 
-            <th class="th-center" style="width:120px;">Status</th>
+            <th class="th-center" style="width:120px;">{% ds_text "Status" %}</th>
           </tr>
         </thead>
 
@@ -249,14 +250,14 @@
                       {% csrf_token %}
                       <input type="hidden" name="action" value="undo_remove_return">
                       <input type="hidden" name="label_code" value="{{ r.label_code }}">
-                      <button class="btn btn-ghost" type="submit">Undo</button>
+                      <button class="btn btn-ghost" type="submit">{% ds_text "Undo" %}</button>
                     </form>
                   {% else %}
                     <form method="post" style="display:inline;">
                       {% csrf_token %}
                       <input type="hidden" name="action" value="stage_remove_return">
                       <input type="hidden" name="label_code" value="{{ r.label_code }}">
-                      <button class="btn btn-danger" type="submit">Remove</button>
+                      <button class="btn btn-danger" type="submit">{% ds_text "Remove" %}</button>
                     </form>
                   {% endif %}
                 </td>
@@ -264,9 +265,9 @@
 
               <td class="td-center">
                 {% if r.staged_removed %}
-                  <span class="st-remove">REMOVE</span>
+                  <span class="st-remove">{% ds_text "REMOVE" %}</span>
                 {% else %}
-                  <span class="st-ok">ACTIVE</span>
+                  <span class="st-ok">{% ds_text "ACTIVE" %}</span>
                 {% endif %}
               </td>
             </tr>
@@ -276,7 +277,7 @@
     </div>
   {% endif %}
 
-  <div class="section-title">PP Delivery</div>
+  <div class="section-title">{% ds_text "PP Delivery" %}</div>
 
   <!-- SAME TABLE ONLY. NO SHOP SEPARATE ROW. NO SHOP PC COUNT. -->
   <div class="table-wrap">
@@ -284,20 +285,20 @@
       <thead>
         <tr>
           <th class="th-center" style="width:55px;">N</th>
-          <th class="th-center" style="width:180px;">TRACKING</th>
-          <th class="th-center" style="width:220px;">SELLER</th>
-          <th class="th-center">RECEIVER LOCATION</th>
-          <th class="th-center" style="width:180px;">CUSTOMER</th>
-          <th class="th-center" style="width:150px;">PHONE</th>
-          <th class="th-center" style="width:110px;">PRICE</th>
+          <th class="th-center" style="width:180px;">{% ds_text "TRACKING" %}</th>
+          <th class="th-center" style="width:220px;">{% ds_text "SELLER" %}</th>
+          <th class="th-center">{% ds_text "RECEIVER LOCATION" %}</th>
+          <th class="th-center" style="width:180px;">{% ds_text "CUSTOMER" %}</th>
+          <th class="th-center" style="width:150px;">{% ds_text "PHONE" %}</th>
+          <th class="th-center" style="width:110px;">{% ds_text "PRICE" %}</th>
           <th class="th-center" style="width:90px;">COD</th>
-          <th class="th-center" style="width:220px;">REASON</th>
+          <th class="th-center" style="width:220px;">{% ds_text "REASON" %}</th>
 
           {% if edit_mode %}
-            <th class="th-center" style="width:120px;">ACTION</th>
+            <th class="th-center" style="width:120px;">{% ds_text "ACTION" %}</th>
           {% endif %}
 
-          <th class="th-center" style="width:120px;">STATUS</th>
+          <th class="th-center" style="width:120px;">{% ds_text "STATUS" %}</th>
         </tr>
       </thead>
 
@@ -344,18 +345,18 @@
                     class="btn btn-danger btn-move"
                     type="button"
                     data-modal-open="moveModal{{ it.id }}"
-                    {% if it.ticked or it.delivery_cleared_at %}disabled title="Already marked/cleared for delivery"{% endif %}
+                    {% if it.ticked or it.delivery_cleared_at %}disabled title="{% ds_text "Already marked/cleared for delivery" %}"{% endif %}
                   >
-                    Remove
+                    {% ds_text "Remove" %}
                   </button>
                 </td>
               {% endif %}
 
               <td class="td-center">
                 {% if it.ticked %}
-                  <span class="st-done">DONE</span>
+                  <span class="st-done">{% ds_text "DONE" %}</span>
                 {% else %}
-                  <span class="st-pending">PENDING</span>
+                  <span class="st-pending">{% ds_text "PENDING" %}</span>
                 {% endif %}
               </td>
             </tr>
@@ -364,7 +365,7 @@
               <div class="reason-modal" id="moveModal{{ it.id }}">
                 <div class="reason-modal-card move-modal-card">
                   <div class="reason-modal-head">
-                    <div class="reason-modal-title">Remove Shipment</div>
+                    <div class="reason-modal-title">{% ds_text "Remove Shipment" %}</div>
                     <button type="button" class="modal-x" data-modal-close="moveModal{{ it.id }}">×</button>
                   </div>
 
@@ -375,37 +376,37 @@
 
                     <div class="reason-modal-body move-modal-body">
                       <div class="move-order-info">
-                        <div>Shipment</div>
+                        <div>{% ds_text "Shipment" %}</div>
                         <b class="mono">{% firstof o.full_tracking o.tracking_no o.id %}</b>
-                        <span>Current: {{ batch.code }}{% if batch.shipper %} · {{ batch.shipper.name }}{% endif %}</span>
+                        <span>{% ds_text "Current:" %} {{ batch.code }}{% if batch.shipper %} · {{ batch.shipper.name }}{% endif %}</span>
                       </div>
 
-                      <div class="move-action-title">What do you want to do?</div>
+                      <div class="move-action-title">{% ds_text "What do you want to do?" %}</div>
                       <div class="move-action-grid" data-action-box>
                         <button type="button" class="move-action-card active" data-move-action="remove">
-                          <b>Remove only</b>
+                          <b>{% ds_text "Remove only" %}</b>
                           <span>Take this order out of the batch</span>
                         </button>
                         <button type="button" class="move-action-card" data-move-action="move">
-                          <b>Move to another batch</b>
+                          <b>{% ds_text "Move to another batch" %}</b>
                           <span>Quickly reassign to another shipper</span>
                         </button>
                       </div>
 
                       <div class="remove-only-section">
-                        <label class="move-label" for="removeReason{{ it.id }}">Reason <span class="required-star reason-required-star">*</span></label>
+                        <label class="move-label" for="removeReason{{ it.id }}">{% ds_text "Reason" %} <span class="required-star reason-required-star">*</span></label>
                         <textarea
                           id="removeReason{{ it.id }}"
                           class="reason-area move-reason"
                           name="remove_reason"
                           maxlength="255"
-                          placeholder="Why is this order being removed?"
+                          placeholder="{% ds_text "Why is this order being removed?" %}"
                           required
                         ></textarea>
                       </div>
 
                       <div class="move-only-section" style="display:none;">
-                        <label class="move-label" for="batchSearch{{ it.id }}">Choose staff / active batch</label>
+                        <label class="move-label" for="batchSearch{{ it.id }}">{% ds_text "Choose staff / active batch" %}</label>
                         <input type="hidden" name="target_batch_id" class="move-target-input" value="" disabled>
 
                         <div class="move-picker">
@@ -418,7 +419,7 @@
                               placeholder="Search staff name or batch code..."
                               autocomplete="off"
                             >
-                            <span class="move-result-count"><span data-result-count>{{ reassign_batches|length }}</span> available</span>
+                            <span class="move-result-count"><span data-result-count>{{ reassign_batches|length }}</span> {% ds_text "available" %}</span>
                           </div>
 
                           <div class="move-batch-list">
@@ -436,18 +437,18 @@
                               >
                                 <span class="move-card-top">
                                   <span class="move-option-main">
-                                    <strong>{% if rb.shipper %}{{ rb.shipper.name }}{% else %}No shipper{% endif %}</strong>
+                                    <strong>{% if rb.shipper %}{{ rb.shipper.name }}{% else %}{% ds_text "No shipper" %}{% endif %}</strong>
                                     <span class="mono">{{ rb.code }}</span>
                                   </span>
                                   <span class="move-option-created">
-                                    <small>Assigned</small>
+                                    <small>{% ds_text "Assigned" %}</small>
                                     <b>{{ rb.created_at|date:'d M Y' }} · {{ rb.created_at|date:'H:i' }}</b>
                                   </span>
                                 </span>
                                 <span class="move-card-bottom">
-                                  <span class="move-count-pill normal"><b>{{ rb.move_normal_pc }}</b> Normal</span>
-                                  <span class="move-count-pill returns"><b>{{ rb.move_return_pc }}</b> Return</span>
-                                  <span class="move-final-pill">After move <b>{{ rb.move_normal_pc|add:'1' }}</b> Normal</span>
+                                  <span class="move-count-pill normal"><b>{{ rb.move_normal_pc }}</b> {% ds_text "Normal" %}</span>
+                                  <span class="move-count-pill returns"><b>{{ rb.move_return_pc }}</b> {% ds_text "Return" %}</span>
+                                  <span class="move-final-pill">{% ds_text "After move" %} <b>{{ rb.move_normal_pc|add:'1' }}</b> {% ds_text "Normal" %}</span>
                                 </span>
                               </button>
                             {% empty %}
@@ -459,13 +460,13 @@
 
                         <div class="batch-move-preview" hidden>
                           <div class="selected-destination">
-                            <span>Selected</span>
+                            <span>{% ds_text "Selected" %}</span>
                             <strong data-preview-staff>-</strong>
                             <small><span data-preview-code>-</span> · <span data-preview-assigned>-</span></small>
                             <b><span data-preview-normal>0</span> → <span data-preview-final>1</span> normal pcs</b>
                           </div>
                           <span data-preview-return hidden>0</span>
-                          <span data-preview-clear hidden>Not cleared</span>
+                          <span data-preview-clear hidden>{% ds_text "Not cleared" %}</span>
                         </div>
                       </div>
 
@@ -475,8 +476,8 @@
                     </div>
 
                     <div class="reason-modal-foot">
-                      <button type="button" class="btn btn-ghost" data-modal-close="moveModal{{ it.id }}">Cancel</button>
-                      <button type="submit" class="btn btn-success move-confirm-btn">Confirm Remove</button>
+                      <button type="button" class="btn btn-ghost" data-modal-close="moveModal{{ it.id }}">{% ds_text "Cancel" %}</button>
+                      <button type="submit" class="btn btn-success move-confirm-btn">{% ds_text "Confirm Remove" %}</button>
                     </div>
                   </form>
                 </div>
@@ -486,7 +487,7 @@
             <div class="reason-modal" id="reasonModal{{ it.id }}">
               <div class="reason-modal-card">
                 <div class="reason-modal-head">
-                  <div class="reason-modal-title">Update Reason</div>
+                  <div class="reason-modal-title">{% ds_text "Update Reason" %}</div>
                   <button type="button" class="modal-x" data-modal-close="reasonModal{{ it.id }}">×</button>
                 </div>
 
@@ -496,15 +497,15 @@
 
                   <div class="reason-modal-body">
                     <div class="reason-meta">
-                      Shipment: <b>{% firstof o.tracking_no o.id %}</b>
+                      {% ds_text "Shipment:" %} <b>{% firstof o.tracking_no o.id %}</b>
                     </div>
 
-                    <textarea class="reason-area" name="reason_{{ it.id }}" placeholder="Type reason / note here...">{% firstof it.reason o.reason "" %}</textarea>
+                    <textarea class="reason-area" name="reason_{{ it.id }}" placeholder="{% ds_text "Type reason / note here..." %}">{% firstof it.reason o.reason "" %}</textarea>
                   </div>
 
                   <div class="reason-modal-foot">
-                    <button type="button" class="btn btn-ghost" data-modal-close="reasonModal{{ it.id }}">Cancel</button>
-                    <button type="submit" class="btn btn-success">Save Reason</button>
+                    <button type="button" class="btn btn-ghost" data-modal-close="reasonModal{{ it.id }}">{% ds_text "Cancel" %}</button>
+                    <button type="submit" class="btn btn-success">{% ds_text "Save Reason" %}</button>
                   </div>
                 </form>
               </div>
@@ -513,7 +514,7 @@
         {% empty %}
           <tr>
             <td colspan="{% if edit_mode %}11{% else %}10{% endif %}" style="padding:14px;opacity:.7;text-align:center;">
-              No items.
+              {% ds_text "No items." %}
             </td>
           </tr>
         {% endfor %}

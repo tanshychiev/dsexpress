@@ -1,0 +1,96 @@
+{% extends 'shipdispatch/base.html' %}{% load static shipper_language %}
+{% block header %}<a class="ds-top-back" aria-label="{% shiptext 'Back' %}" href="{% if staff_workflow %}{% url 'shipdispatch:detail' selected_batch.pk %}{% elif from_collection %}{% url 'shipdispatch:home' %}?mode=deliver&amp;list=1&amp;open={{ selected_batch.pk }}#ds-batches{% else %}{% url 'shipdispatch:home' %}{% endif %}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12 19-7-7 7-7M5 12h14"/></svg></a>{% endblock %}
+{% block content %}
+<div class="ds-rider-workflow ds-mobile-page" id="rider-workflow" data-lookup="{% url 'shipdispatch:workflow_lookup' %}" data-submit="{% url 'shipdispatch:workflow_submit' %}" data-mode="{{ mode }}" data-staff="{% if staff_workflow %}1{% else %}0{% endif %}" data-rate="{{ rate }}" data-from-collection="{% if from_collection %}{% url 'shipdispatch:home' %}?mode=deliver&amp;list=1&amp;open={{ selected_batch.pk }}#ds-batches{% endif %}" data-fixed-batch="{% if selected_batch %}{{ selected_batch.pk }}{% endif %}">
+{% if staff_workflow %}<p class="ds-rider-pill inbound">{% shiptext 'Internal staff assistance' %} · {{ shipper.name }} · #{{ selected_batch.pk }}</p>{% endif %}
+<h1>{% if mode == 'inbound' %}{% shiptext 'Scan to Inbound' %}{% else %}{% shiptext 'Scan Done' %}{% endif %}</h1>
+<p class="muted">{% if mode == 'inbound' %}{% shiptext 'Record returned parcels with a new photo. Official order status and COD do not change.' %}{% else %}{% shiptext 'Confirm delivery, capture photo proof and record actual payments.' %}{% endif %}</p>
+<div class="ds-rider-toolbar">
+{% if staff_workflow %}
+<a class="ds-rider-btn {% if mode != 'done' %}ds-rider-outline{% endif %}" href="{% url 'shipdispatch:staff_rider' selected_batch.pk %}">{% shiptext 'Scan Done' %}</a>
+<a class="ds-rider-btn {% if mode != 'inbound' %}ds-rider-outline{% endif %}" href="{% url 'shipdispatch:staff_rider' selected_batch.pk %}?mode=inbound">{% shiptext 'Scan to Inbound' %}</a>
+{% else %}
+<a class="ds-rider-btn ds-rider-outline" href="{% if mode == 'inbound' %}{% url 'shipdispatch:delivery' %}{% else %}{% url 'shipdispatch:inbound' %}{% endif %}{% if selected_batch %}?batch={{ selected_batch.pk }}{% endif %}">{% if mode == 'inbound' %}{% shiptext 'Scan Done' %}{% else %}{% shiptext 'Scan to Inbound' %}{% endif %}</a>
+<a class="ds-rider-btn ds-rider-warn" href="{% url 'shipdispatch:report_picker' %}" id="ds-report-from-workflow">{% shiptext 'Scan & Report Problem' %}</a>
+{% endif %}
+</div>
+{% if error %}<div class="ds-rider-status" data-state="error" role="alert">{% shiptext error %}</div>{% endif %}
+{% if can_update %}
+<section>
+<h2>{% shiptext 'Scan or select order' %}</h2>
+<form id="rider-form" method="post" enctype="multipart/form-data">{% csrf_token %}
+<input type="hidden" name="mode" value="{{ mode }}"><input type="hidden" name="batch_id" id="rider-batch" value="{% if selected_batch %}{{ selected_batch.pk }}{% endif %}">
+<label for="code">{% shiptext 'Tracking number' %}</label>
+<div class="ds-rider-scanline"><input id="code" name="code" value="{{ initial_code }}" required maxlength="50" autocomplete="off" placeholder="{% shiptext 'Scan or type tracking number' %}"><button type="button" id="rider-find">{% shiptext 'Find order' %}</button></div>
+<button type="button" id="scan" class="secondary ds-rider-full">{% shiptext 'Open camera scanner' %}</button><div id="reader"></div>
+<label class="ds-rider-sound"><input type="checkbox" data-scan-sound checked>{% shiptext 'Scan sound' %}</label>
+<div id="rider-message" class="ds-rider-status" role="status" aria-live="polite" hidden></div>
+<div id="rider-details" hidden>
+<div class="ds-rider-parcel"><div><b id="rider-track"></b><div id="rider-receiver"></div><div class="muted" id="rider-address"></div><a id="rider-call" hidden></a></div><div><small class="muted">{% shiptext 'COD due' %}</small><div class="cod" id="rider-cod"></div></div></div>
+{% if mode == 'done' %}
+<div id="rider-payment" class="ds-rider-pay" hidden>
+<h3>{% shiptext 'Actual payment collected' %}</h3>
+<div class="ds-rider-grid">
+<div><label for="cash_usd">{% shiptext 'Cash USD' %}</label><input type="number" min="0" step="0.01" inputmode="decimal" id="cash_usd" name="cash_usd" placeholder="0.00"></div>
+<div><label for="cash_khr">{% shiptext 'Cash KHR' %}</label><input type="number" min="0" step="1" inputmode="numeric" id="cash_khr" name="cash_khr" placeholder="0"></div>
+<div><label for="aba_usd">{% shiptext 'ABA USD' %}</label><input type="number" min="0" step="0.01" inputmode="decimal" id="aba_usd" name="aba_usd" placeholder="0.00"></div>
+<div><label for="aba_khr">{% shiptext 'ABA KHR' %}</label><input type="number" min="0" step="1" inputmode="numeric" id="aba_khr" name="aba_khr" placeholder="0"></div>
+</div>
+<p class="muted">{% shiptext 'Exchange rate' %}: <b id="rider-rate">{{ rate }}</b> KHR/USD</p>
+<div class="ds-rider-total"><span>{% shiptext 'Total received' %}</span><b id="rider-paid">$0.00</b></div><p id="rider-diff" role="status" class="muted"></p>
+</div>
+<p id="rider-non-cod" class="ds-rider-pill" hidden>{% shiptext 'Non-COD · photo proof required' %}</p>
+{% endif %}
+<label for="rider-note">{% shiptext 'Reason / note' %}</label><textarea id="rider-note" name="note" maxlength="500" rows="2" placeholder="{% shiptext 'Optional delivery note or reason' %}"></textarea>
+<div class="ds-rider-photo">
+<h3>{% if mode == 'inbound' %}{% shiptext 'New return photo' %}{% else %}{% shiptext 'Delivery photo proof' %}{% endif %}</h3>
+<img id="rider-original-photo" alt="{% shiptext 'Existing proof photo' %}" hidden>
+<p class="muted" id="rider-original-note" hidden>{% shiptext 'Same outcome correction: existing proof may be retained.' %}</p>
+<img id="rider-preview" alt="{% shiptext 'Photo preview' %}" hidden>
+<label for="proof">{% shiptext 'Take / upload photo' %}</label><input type="file" name="photo" id="proof" accept="image/*">
+<p class="muted">{% shiptext 'A photo is required even for a non-COD parcel.' %}</p>
+</div>
+{% if staff_workflow %}<label for="staff_reason">{% shiptext 'Staff correction or assistance reason' %}</label><input name="staff_reason" id="staff_reason" required maxlength="250" placeholder="{% shiptext 'Enter reason for internal override' %}"><p class="muted">{% shiptext 'Original submissions remain in history.' %}</p>{% endif %}
+<button type="submit" id="rider-submit" class="ds-rider-full" disabled>{% if mode == 'inbound' %}{% shiptext 'Save return record' %}{% else %}{% shiptext 'Confirm delivery' %}{% endif %}</button>
+</div>
+</form>
+<noscript><p class="error">{% shiptext 'Enable JavaScript to scan and validate parcels.' %}</p></noscript>
+</section>
+{% endif %}
+{% if groups %}
+<section><h2>{% shiptext 'Delivery orders' %}</h2><div class="ds-rider-grid"><div><label for="rider-search">{% shiptext 'Search' %}</label><input id="rider-search" type="search" placeholder="{% shiptext 'Search tracking / phone' %}"></div><div><label for="rider-filter">{% shiptext 'Status' %}</label><select id="rider-filter"><option value="all">{% shiptext 'All' %}</option><option value="pending">{% shiptext 'To deliver' %}</option><option value="done">{% shiptext 'Scanned done' %}</option><option value="inbound">{% shiptext 'Return recorded' %}</option><option value="closed">{% shiptext 'Closed / returned' %}</option></select></div></div><p id="rider-no-match" class="muted" hidden>{% shiptext 'No matching orders.' %}</p></section>
+{% endif %}
+{% for g in groups %}
+<section data-run="{{ g.batch.pk }}">
+<div class="ds-rider-toolbar" style="margin-top:0"><h2>{{ g.batch.date|date:'d/m/Y' }} · #{{ g.batch.pk }}</h2><span class="ds-rider-pill {% if g.pending %}pending{% endif %}">{% if g.batch.work_finished_at %}{% shiptext 'Delivery run finished' %}{% elif g.batch.pp_batch.status == 'DONE' %}{% shiptext 'Completed' %}{% else %}{% shiptext 'Collection' %}{% endif %}</span></div>
+<div class="ds-rider-stats"><div class="ds-rider-stat"><small>{% shiptext 'Delivered' %}</small><b>{{ g.done }}</b></div><div class="ds-rider-stat warn"><small>{% shiptext 'Return recorded' %}</small><b>{{ g.returned }}</b></div><div class="ds-rider-stat"><small>{% shiptext 'Remaining' %}</small><b>{{ g.pending }}</b></div></div>
+<div class="ds-rider-receipt"><span>{% shiptext 'Expected COD' %}</span><b>${{ g.expected|floatformat:2 }}</b></div>
+<div class="ds-rider-receipt"><span>{% shiptext 'Cash USD' %} / {% shiptext 'Cash KHR' %}</span><b>${{ g.cash_usd|floatformat:2 }} / ៛{{ g.cash_khr }}</b></div>
+<div class="ds-rider-receipt"><span>{% shiptext 'ABA USD' %} / {% shiptext 'ABA KHR' %}</span><b>${{ g.aba_usd|floatformat:2 }} / ៛{{ g.aba_khr }}</b></div>
+<div class="ds-rider-receipt"><span>{% shiptext 'Total received' %}</span><b>${{ g.received|floatformat:2 }}</b></div>
+<div class="ds-rider-receipt"><span>{% shiptext 'Difference' %}</span><b>${{ g.difference|floatformat:2 }}</b></div>
+{% if g.missing_payment %}<p class="muted">{% shiptext 'Older delivery drafts have missing payment entries.' %} ({{ g.missing_payment }})</p>{% endif %}
+{% if g.rate_changed %}<p class="muted">{% shiptext 'Exchange rate changed; staff will review current settlement rate.' %}</p>{% endif %}
+{% if g.editable and not g.pending and not g.missing_payment and not g.batch.work_finished_at %}<form method="post" class="rider-finish-form">{% csrf_token %}<input type="hidden" name="mode" value="finish"><input type="hidden" name="batch_id" value="{{ g.batch.pk }}">{% if staff_workflow %}<label>{% shiptext "Staff correction or assistance reason" %}</label><input name="staff_reason" required maxlength="250">{% endif %}<button type="submit" class="ds-rider-full">{% shiptext 'Finish delivery run' %}</button></form>{% endif %}
+{% if g.batch.work_finished_at %}<p class="muted">{% shiptext 'Delivery run finished' %}: {{ g.batch.work_finished_at|date:"d/m H:i" }}</p>{% endif %}
+{% if staff_workflow %}<a class="ds-rider-btn ds-rider-outline ds-rider-full" href="{% url 'clearpp_detail' g.batch.pp_batch_id %}">{% shiptext 'Clear PP / COD' %}</a>{% endif %}
+{% for row in g.rows %}<article class="ds-rider-order" data-order-status="{{ row.status }}">
+<header><b>{{ row.item.order.tracking_no }}</b><span class="ds-rider-pill {{ row.status }}">{% if row.status == 'done' %}{% shiptext 'Scanned done' %}{% elif row.status == 'inbound' %}{% shiptext 'Return recorded' %}{% elif row.status == 'closed' %}{% shiptext 'Closed / returned' %}{% else %}{% shiptext 'To deliver' %}{% endif %}</span></header>
+<p><strong>{% firstof row.item.order.seller_name row.item.order.seller.name '—' %}</strong></p><p>{{ row.item.order.receiver_name|default_if_none:'' }} · <span class="ds-rider-amount">${{ row.item.order.cod|default_if_none:0|floatformat:2 }}</span></p><p>{{ row.item.order.receiver_address|default_if_none:'' }}</p>{% if row.item.order.receiver_phone %}<p><a href="tel:{{ row.item.order.receiver_phone }}">{% shiptext 'Call' %} {{ row.item.order.receiver_phone }}</a></p>{% endif %}
+{% if row.draft and row.draft.has_photo %}<p><a href="{% url 'shipdispatch:proof' row.draft.pk %}">{% shiptext 'View photo' %}</a> · {% shiptext 'Draft · pending COD' %}</p>{% endif %}
+{% if row.returned %}<p><a href="{% url 'shipdispatch:photo' row.returned.photo_id %}">{% shiptext 'View return photo' %}</a> · {{ row.returned.created_at|date:"d/m H:i" }}</p>{% endif %}
+{% if staff_workflow %}{% if row.draft.staff_reason %}<p class="muted">{{ row.draft.created_by.username }} · {{ row.draft.staff_reason }}</p>{% endif %}{% if row.returned.staff_reason %}<p class="muted">{{ row.returned.created_by.username }} · {{ row.returned.staff_reason }}</p>{% endif %}{% endif %}
+{% if staff_workflow and row.past_deliveries or staff_workflow and row.past_returns %}<details><summary>{% shiptext "Correction history" %}</summary>{% for d in row.past_deliveries %}<p class="muted">{% shiptext "Superseded delivery draft" %} · {{ d.created_at|date:"d/m H:i" }} · {{ d.created_by.username }} · {% shiptext "Cash USD" %} ${{ d.cash_usd|default_if_none:"-" }} · KHR {{ d.cash_khr|default_if_none:"-" }} · {% shiptext "Reason" %}: {{ d.void_reason }} · {{ d.voided_by.username }} {% if d.has_photo %}<a href="{% url 'shipdispatch:proof' d.pk %}">{% shiptext "View photo" %}</a>{% endif %}</p>{% endfor %}{% for r in row.past_returns %}<p class="muted">{% shiptext "Superseded return record" %} · {{ r.created_at|date:"d/m H:i" }} · {{ r.created_by.username }} · {{ r.void_reason }} · {{ r.voided_by.username }} <a href="{% url 'shipdispatch:photo' r.photo_id %}">{% shiptext "View photo" %}</a></p>{% endfor %}</details>{% endif %}
+<div class="ds-rider-toolbar">
+{% if g.editable %}{% if row.status == 'pending' or staff_workflow %}<button type="button" class="rider-pick" data-code="{{ row.item.order.tracking_no }}" data-batch="{{ g.batch.pk }}">{% if staff_workflow and row.status != 'pending' %}{% shiptext 'Correct record' %}{% else %}{% shiptext 'Select order' %}{% endif %}</button>{% endif %}{% endif %}
+{% if not staff_workflow %}<a class="ds-rider-btn ds-rider-warn" href="{% url 'shipdispatch:support_order' row.item.pk %}">{% shiptext 'Report problem' %}</a>{% endif %}
+</div></article>{% empty %}<p class="muted">{% shiptext 'No verified orders.' %}</p>{% endfor %}
+</section>
+{% empty %}<section><p>{% shiptext 'No verified orders.' %}</p><a class="ds-rider-btn ds-rider-outline ds-rider-full" href="{% if staff_workflow %}{% url 'shipdispatch:detail' selected_batch.pk %}{% else %}{% url 'shipdispatch:home' %}?mode=deliver{% endif %}">{% shiptext 'Open collections' %}</a></section>{% endfor %}
+{% if not staff_workflow %}<a class="ds-rider-btn ds-rider-outline ds-rider-full" href="{% url 'shipdispatch:support' %}">{% shiptext 'Shipper Support' %}</a>{% include 'shipdispatch/rider_nav.html' %}{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}
+{% include 'shipdispatch/scanner.html' %}
+<script defer src="{% static 'js/rider_workflow.js' %}?v=20261224r3"></script>
+{% endblock %}

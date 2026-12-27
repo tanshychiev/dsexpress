@@ -2849,5 +2849,10 @@
   "Too many possible combined transfers; review manually.": "មានការផ្គូផ្គងប្រាក់រួមច្រើនពេក សូមពិនិត្យដោយដៃ។",
   "Combined transfer": "ប្រាក់ផ្ទេររួម",
   "Possible overpayment": "អាចមានប្រាក់ផ្ទេរលើស",
-  "Confirm excess received if selected transfers exceed the report": "បញ្ជាក់ប្រាក់លើស បើប្រាក់ផ្ទេរដែលជ្រើសលើសចំនួនក្នុងរបាយការណ៍"
+  "Confirm excess received if selected transfers exceed the report": "បញ្ជាក់ប្រាក់លើស បើប្រាក់ផ្ទេរដែលជ្រើសលើសចំនួនក្នុងរបាយការណ៍",
+  "Payment window: original assignment through 12 hours after Clear COD finalization. Earlier imported payments are eligible. Bank alerts are not bank statement confirmation.": "រយៈពេលផ្ទៀងផ្ទាត់៖ ចាប់ពីពេលប្រគល់ការងាររហូតដល់ ១២ ម៉ោងក្រោយបិទ COD។ ការផ្ទេរដែលនាំចូលពីប្រវត្តិអាចផ្គូផ្គងបាន។ សារធនាគារមិនមែនជាការបញ្ជាក់ពីរបាយការណ៍ធនាគារទេ។",
+  "History unavailable": "មិនទាន់មានប្រវត្តិផ្ទេរប្រាក់",
+  "These reports are older than confirmed live feed coverage. Import original historical bank alerts to reconcile them. Unmatched history is not proof of a missing payment.": "របាយការណ៍ទាំងនេះមានកាលបរិច្ឆេទមុនពេលទទួលសារធនាគារដោយស្វ័យប្រវត្តិ។ សូមនាំចូលសារធនាគារចាស់ដើមដើម្បីផ្ទៀងផ្ទាត់។ ការខ្វះប្រវត្តិមិនមែនមានន័យថាមិនបានផ្ទេរប្រាក់ទេ។",
+  "No overdue unmatched transfers with known live coverage in this date range.": "មិនមានការផ្ទេរដែលហួសពេល និងមិនទាន់ផ្គូផ្គងក្នុងរយៈពេលដែលមានការទទួលសារធនាគារដោយស្វ័យប្រវត្តិទេ។",
+  "Paste original ABA / KHQR notifications from the complete historical export. Imported alerts retain their original payment date and historical source. Use the original reference date to resolve the year.": "បិទភ្ជាប់សារជូនដំណឹងដើមពី ABA / KHQR ក្នុងប្រវត្តិដែលបាននាំចេញគ្រប់គ្រាន់។ សារដែលនាំចូលនឹងរក្សាកាលបរិច្ឆេទផ្ទេរប្រាក់ដើម និងប្រភពប្រវត្តិ។ ប្រើកាលបរិច្ឆេទយោងដើមដើម្បីកំណត់ឆ្នាំ។"
 }

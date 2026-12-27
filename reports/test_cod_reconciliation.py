@@ -302,3 +302,94 @@ class CODReconciliationTests(TestCase):
     def test_known_overpayment_does_not_override_competing_exact_unknown(self):
         self.clear(usd="100");self.alert("110",payer=self.shipper.name);self.alert("100",payer="Unknown A")
         self.assertEqual(auto_match(),0)
+
+    def test_v73_history_before_clear_and_before_bot_is_accepted(self):
+        # This is the old-alert example: the actual transfer occurs BEFORE
+        # Clear COD finalization, but AFTER the assigned time.
+        assigned=self.now-timedelta(days=6,hours=4)
+        final=assigned+timedelta(hours=4)
+        self.clear(usd="54",assigned=assigned,final=final)
+        paid=final-timedelta(minutes=2)
+        text=(f"$54.00 paid by Rider One (*811) on {paid.astimezone(LOCAL):%b %d %Y, %I:%M %p} "
+              "via ABA PAY at DailyShip by S.TAN. Trx. ID: 179783550158088, APV: 885839.")
+        self.assertEqual(import_notifications(text,self.now,"DailyShip by S.TAN",user=self.admin),(1,0,0))
+        self.assertEqual(auto_match(include_history=True),1)
+        match=CODAllocation.objects.get()
+        self.assertEqual(match.alert.amount,Decimal("54"))
+        self.assertLess(match.alert.paid_at,final)
+        self.assertGreaterEqual(match.alert.paid_at,assigned)
+        self.assertEqual(match.alert.source,"manual")
+        self.assertFalse(match.alert.paid_at>=state().first_connected_at)
+        self.client.force_login(self.admin)
+        r=self.client.get(reverse("cod_transfer_reconciliation"),{"date_from":(today()-timedelta(days=7)).isoformat()})
+        self.assertEqual(r.context["counts"]["matched"],1)
+        self.assertFalse(r.context["history_rows"])
+        self.assertFalse(r.context["missing_rows"])
+
+    def test_v73_receipt_before_assignment_is_ineligible_even_manual(self):
+        self.clear(usd="54")
+        alert=self.alert("54",payer=self.shipper.name,paid=self.assigned-timedelta(seconds=1))
+        self.assertEqual(auto_match(include_history=True),0)
+        with self.assertRaisesMessage(ValueError,"outside this report"):
+            allocate(self.group().key,[alert.pk],user=self.admin,reason="Verify")
+        self.assertFalse(CODAllocation.objects.exists())
+
+    def test_v73_history_gap_and_wrong_late_overpayment_not_a_candidate(self):
+        assigned=self.now-timedelta(days=6,hours=4)
+        final=assigned+timedelta(hours=4)
+        self.clear(usd="54",assigned=assigned,final=final)
+        self.alert("137.60",payer=self.shipper.name,paid=final+timedelta(days=5))
+        self.assertEqual(auto_match(),0)
+        self.client.force_login(self.admin)
+        r=self.client.get(reverse("cod_transfer_reconciliation"),{"date_from":(today()-timedelta(days=7)).isoformat()})
+        self.assertFalse(r.context["error_rows"])
+        self.assertFalse(r.context["missing_rows"])
+        self.assertEqual(r.context["counts"]["history"],1)
+        row=r.context["history_rows"][0]
+        self.assertEqual(row["status"],"History unavailable")
+        self.assertEqual(row["candidate_count"],0)
+        self.assertEqual(r.context["history_totals"]["USD"],Decimal("54"))
+        self.assertContains(r,"History unavailable")
+        self.assertContains(r,'id="import-history"')
+
+    def test_v73_new_on_time_equal_amount_wins_over_old_late_match(self):
+        self.clear(usd="54",assigned=self.now-timedelta(days=3,hours=5),final=self.now-timedelta(days=3))
+        self.clear(usd="54")
+        receipt=self.alert("54",payer=self.shipper.name,paid=self.final-timedelta(minutes=1))
+        self.assertEqual(auto_match(),1)
+        new=self.group()
+        self.assertEqual(CODAllocation.objects.get(alert=receipt).report_date,new.day)
+        self.assertEqual(CODAllocation.objects.get(alert=receipt).shift,new.shift)
+        self.assertEqual(auto_match(),0)
+
+    def test_v73_late_exact_recognized_is_still_accepted_if_unique(self):
+        assigned=self.now-timedelta(hours=30)
+        final=self.now-timedelta(hours=27)
+        self.clear(usd="54",assigned=assigned,final=final)
+        self.alert("54",payer=self.shipper.name,paid=self.now-timedelta(hours=1))
+        self.assertEqual(auto_match(),1)
+        self.assertIn("late payment",CODAllocation.objects.get().reason)
+        self.client.force_login(self.admin)
+        r=self.client.get(reverse("cod_transfer_reconciliation"))
+        self.assertTrue(r.context["detail_rows"][0]["late"])
+        self.assertFalse(r.context["missing_rows"])
+
+    def test_v73_late_exact_cannot_steal_from_new_unfinalized_assignment(self):
+        self.clear(usd="54",assigned=self.now-timedelta(days=3,hours=4),final=self.now-timedelta(days=3))
+        PPDeliveryBatch.objects.create(created_by=self.admin,shipper=self.shipper,assigned_at=self.now-timedelta(hours=3))
+        self.alert("54",payer=self.shipper.name,paid=self.now-timedelta(hours=1))
+        self.assertEqual(auto_match(),0)
+
+    def test_v73_late_exact_cannot_steal_component_of_new_split(self):
+        old=self.clear(usd="54",assigned=self.now-timedelta(days=3,hours=4),final=self.now-timedelta(days=3))
+        new=self.clear(usd="174.63")
+        a=self.alert("54",payer=self.shipper.name,paid=self.now-timedelta(minutes=50))
+        b=self.alert("120.63",payer=self.shipper.name,paid=self.now-timedelta(minutes=30))
+        self.assertEqual(auto_match(),1)
+        self.assertEqual(set(CODAllocation.objects.values_list("alert_id",flat=True)),{a.pk,b.pk})
+        self.assertEqual(set(CODAllocation.objects.values_list("report_date",flat=True)),{new.batch.assigned_at.astimezone(LOCAL).date()})
+
+    def test_v73_different_currency_cannot_match_before_or_after_finalization(self):
+        self.clear(usd="54",khr=0)
+        self.alert("54","KHR",payer=self.shipper.name,paid=self.final-timedelta(minutes=1))
+        self.assertEqual(auto_match(),0)

@@ -8,7 +8,7 @@ import json
 from django.db import transaction
 from django.db.models import F, Q
 from django.utils import timezone
-from deliverpp.models import ClearPPCOD
+from deliverpp.models import ClearPPCOD, PPDeliveryBatch
 from masterdata.models import Shipper
 from .cod_alert_parser import LOCAL, normal, payer_key, parse_alerts
 from .models import CODBankAlert, CODAllocation, CODPayerAlias, CODReconState
@@ -84,9 +84,36 @@ def snapshot(claim, group):
     matched=sum((a.alert.amount for a in active),ZERO)
     return active,stale,matched,max(ZERO,claim.amount-matched)
 
-def eligible(claim,alert):
-    # Date/shift follows original assignment; transfer may be made later.
-    return (alert.currency==claim.currency and claim.assigned_at<=alert.paid_at<=claim.deadline+timedelta(days=LATE_DAYS))
+def on_time(claim, alert):
+    # Use the actual bank payment timestamp, not import time, bot start, or
+    # Clear COD save time. Payment before original assignment is never eligible.
+    return claim.currency == alert.currency and claim.assigned_at <= alert.paid_at <= claim.deadline
+
+
+def eligible(claim, alert):
+    # Manual review (or the narrowly restricted late exact-match phase) may
+    # consider later payment evidence. The grace deadline is NOT a new start.
+    return claim.currency == alert.currency and claim.assigned_at <= alert.paid_at <= claim.deadline + timedelta(days=LATE_DAYS)
+
+
+def late_conflict(claim, alert, reports, open_assignments):
+    # A later payment may belong to another current or still-open collection.
+    # Do not take it for an older overdue report just because the amount fits.
+    return any(other.key != claim.key and other.shipper_id == claim.shipper_id
+               and on_time(other, alert) for other in reports) or any(
+        claim.assigned_at < assigned <= alert.paid_at
+        for assigned in open_assignments.get(claim.shipper_id, ())
+    )
+
+
+def pending_assignments(since, until):
+    grouped = defaultdict(list)
+    for sid, assigned in PPDeliveryBatch.objects.filter(
+        assigned_at__gte=since, assigned_at__lte=until,
+        shipper__isnull=False, clear_cod__finalized_at__isnull=True,
+    ).exclude(status=PPDeliveryBatch.STATUS_CANCELLED).values_list("shipper_id", "assigned_at"):
+        grouped[sid].append(assigned)
+    return grouped
 
 def aliases():
     index=defaultdict(set)
@@ -124,10 +151,10 @@ def eligible_source(alert,include_history=False):
 
 
 def auto_allowed(claim,alert,index,names,include_history=False):
-    if not eligible_source(alert,include_history) or not eligible(claim,alert):
+    if not eligible_source(alert,include_history) or not on_time(claim,alert):
         return False
     owners=payer_owners(alert,index,names)
-    return owners=={claim.shipper_id} if owners else alert.paid_at<=claim.deadline
+    return owners=={claim.shipper_id} if owners else True
 
 def free_alerts(start,end,currency=None,amount=None):
     # Only unallocated incoming alerts; never reuse another shipper's receipt.
@@ -146,7 +173,7 @@ def combined_pairs(claim,remaining,alerts,owners):
     if remaining<=0:return options,components,False
     for a in alerts:
         who=owners.get(a.pk,set())
-        if (0<a.amount<remaining and eligible(claim,a) and a.paid_at<=claim.deadline and
+        if (0<a.amount<remaining and on_time(claim,a) and
             (not who or who=={claim.shipper_id})):
             by_amount[a.amount].append(a)
     eligible_alerts=[a for group in by_amount.values() for a in group]
@@ -161,9 +188,10 @@ def combined_pairs(claim,remaining,alerts,owners):
     return options,components,False
 
 
-def suggestions(claim,remaining,alerts,index,names=None,combined_ids=None):
+def suggestions(claim,remaining,alerts,index,names=None,combined_ids=None,reports=(),open_assignments=None):
     names=shipper_names() if names is None else names
     combined_ids=combined_ids or set()
+    open_assignments=open_assignments or {}
     candidates=[]
     for alert in alerts:
         if not eligible(claim,alert):continue
@@ -171,6 +199,10 @@ def suggestions(claim,remaining,alerts,index,names=None,combined_ids=None):
         if owners and owners!={claim.shipper_id}:continue
         known=owners=={claim.shipper_id}
         exact=alert.amount==remaining
+        # Late different-amount payments are not overpayment/partial suggestions
+        # for old reports. A uniquely identified late exact receipt may be shown.
+        if not on_time(claim,alert) and (not (known and exact) or
+                late_conflict(claim,alert,reports,open_assignments)):continue
         if not exact and not known and alert.pk not in combined_ids:continue
         candidates.append((alert,known,exact))
     candidates.sort(key=lambda x:(not x[1],not x[2],x[0].pk not in combined_ids,abs((x[0].paid_at-claim.finalized_at).total_seconds()),x[0].pk))
@@ -284,13 +316,13 @@ def auto_match(include_history=False, reviewer=None):
                 free.pop(alert.pk)
             outstanding.pop(key);writable.discard(key);count+=1
 
-        # PHASE 1: exact, identified payer. Unknown payments of the same amount
+        # PHASE 1: on-time exact, identified payer. Unknown payments of the same amount
         # do not block an otherwise unique known-payer match.
         by_claim=defaultdict(list);by_alert=defaultdict(list)
         for key,(c,rem) in outstanding.items():
             for pk in known[c.shipper_id,c.currency]:
                 a=free.get(pk)
-                if a and a.amount==rem and eligible(c,a):
+                if a and a.amount==rem and on_time(c,a):
                     by_claim[key].append(pk);by_alert[pk].append(key)
         for key,ids in list(by_claim.items()):
             if len(ids)==1 and len(by_alert[ids[0]])==1:
@@ -303,7 +335,7 @@ def auto_match(include_history=False, reviewer=None):
         for key,(c,rem) in outstanding.items():
             for pk in known[c.shipper_id,c.currency]:
                 a=free.get(pk)
-                if not a or a.amount>rem or not eligible(c,a):continue
+                if not a or a.amount>rem or not on_time(c,a):continue
                 uses[pk].add(key)
                 if a.amount==rem:exact_known.add(key)
                 elif a.paid_at<=c.deadline:partial[key].append(pk)
@@ -327,11 +359,11 @@ def auto_match(include_history=False, reviewer=None):
         # receipt for that report, and competing reports still count.
         by_claim=defaultdict(list);by_alert=defaultdict(list);known_pending=set()
         for key,(c,rem) in outstanding.items():
-            if any(pk in free and eligible(c,free[pk]) for pk in known[c.shipper_id,c.currency]):
+            if any(pk in free and on_time(c,free[pk]) for pk in known[c.shipper_id,c.currency]):
                 known_pending.add(key)
             for pk in amounts[c.currency,rem]:
                 a=free.get(pk)
-                if a and eligible(c,a) and a.paid_at<=c.deadline:
+                if a and on_time(c,a):
                     by_claim[key].append(pk);by_alert[pk].append(key)
         for key,ids in list(by_claim.items()):
             if key not in known_pending and len(ids)==1 and len(by_alert[ids[0]])==1:
@@ -343,10 +375,10 @@ def auto_match(include_history=False, reviewer=None):
         for key,(c,rem) in outstanding.items():
             for pk,a in free.items():
                 who=owners[pk]
-                if not eligible(c,a) or (who and who!={c.shipper_id}):continue
+                if not on_time(c,a) or (who and who!={c.shipper_id}):continue
                 if who=={c.shipper_id}:
                     known_remaining[key].add(pk);known_uses[pk].add(key)
-                if a.amount==rem and (who or a.paid_at<=c.deadline):
+                if a.amount==rem:
                     direct_uses[pk].add(key);exact_rows.add(key)
         plans={};pair_uses=defaultdict(set)
         for key,(c,rem) in outstanding.items():
@@ -370,11 +402,28 @@ def auto_match(include_history=False, reviewer=None):
         for key,(c,rem) in list(outstanding.items()):
             if key not in writable or key in exact_rows:continue
             if plans.get(key,([],False))[0] or plans.get(key,([],False))[1]:continue
-            identified=[free[pk] for pk in known[c.shipper_id,c.currency] if pk in free and eligible(c,free[pk])]
-            if not 1<=len(identified)<=2 or any(a.paid_at>c.deadline for a in identified):continue
+            identified=[free[pk] for pk in known[c.shipper_id,c.currency] if pk in free and on_time(c,free[pk])]
+            if not 1<=len(identified)<=2:continue
             if sum((a.amount for a in identified),ZERO)<=rem:continue
             if len(identified)==2 and (any(a.amount>=rem for a in identified) or abs(identified[0].paid_at-identified[1].paid_at)>COMBINED_GAP):continue
-            if any(any(other.key!=key and other.shipper_id==c.shipper_id and eligible(other,a) for other in report) for a in identified):continue
+            if any(any(other.key!=key and other.shipper_id==c.shipper_id and on_time(other,a) for other in report) for a in identified):continue
             if any(direct_uses[a.pk] or (pair_uses[a.pk]-{key}) for a in identified):continue
             commit(key,[a.pk for a in identified],"auto","Recognized payer, uniquely attributable overpayment; excess requires review",allow_over=True)
+        # PHASE 6: recognized, exact late payments only, as a fallback.
+        # Never let an overdue report consume a receipt needed for an on-time
+        # settlement, including a split or an as-yet unfinalized assignment.
+        # Do not auto-match anonymous, partial, or excess late payments.
+        open_assignments=pending_assignments(min(c.assigned_at for c in report),timezone.now())
+        late_by_claim=defaultdict(list);late_by_alert=defaultdict(list)
+        for key,(c,rem) in outstanding.items():
+            if key in exact_rows or plans.get(key,([],False))[0] or plans.get(key,([],False))[1]:continue
+            if any(pk in free and on_time(c,free[pk]) for pk in known[c.shipper_id,c.currency]):continue
+            for pk in known[c.shipper_id,c.currency]:
+                a=free.get(pk)
+                if (a and a.amount==rem and eligible(c,a) and not on_time(c,a)
+                    and not late_conflict(c,a,report,open_assignments)):
+                    late_by_claim[key].append(pk);late_by_alert[pk].append(key)
+        for key,ids in late_by_claim.items():
+            if len(ids)==1 and len(late_by_alert[ids[0]])==1:
+                commit(key,ids,"auto","Unique recognized exact late payment; no competing on-time assignment")
         return count

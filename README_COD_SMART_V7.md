@@ -1,26 +1,37 @@
-# DS Express V7.2 – smart COD matching / missing-payment queue
+# DS Express V7.3 – assignment-time COD reconciliation
 
-Requires DS Express V6 (production base commit 0b8cdf6) or V7/V7.1. No model or migration changes.
+Cumulative source update for V6 through V7.2; no database schema changes.
 
-## Matching order
+## Payment timing
 
-1. Same currency, exact outstanding amount and a unique recognized payer (name or staff-approved alias). A second unidentified payment of the same amount cannot block the uniquely identified one. Duplicate/conflicting identities or multiple receipts remain for review.
-2. Unique exact total of two or more on-time receipts from the same known payer, only when no other outstanding report can use those components (bounded to 12 candidates; ambiguous sums stay for staff).
-3. Unknown/family account: only an exact same-currency amount, within the assignment-to-finalization-plus-12-hour window, with one eligible unallocated payment and one outstanding report; an unresolved known-payer candidate blocks amount-only guessing.
-4. Two different transfers can form an exact combined amount (e.g. USD 108.63 + 66.00 = 174.63), even with different payer names, if both are within the payment window, at most 60 minutes apart, and the pair and components are unique across outstanding settlements. Exact single receipts and recognized splits have priority; conflicting identities, alternative pairs, excessive search size and other direct uses are blocked. Amount-only combined matching does not independently establish the payer's identity. The bank alerts, not rider screenshots, are the evidence.
-5. Overpayment: associate one known-payer receipt or two close known-payer receipts totaling more than the outstanding amount only when uniquely attributable to one eligible settlement and no alternative exact candidate competes. Keep the actual total and overpaid excess separately in the exception queue. Anonymous different-amount deposits cannot be safely attributed automatically; an authorized reviewer may explicitly record confirmed excess. Extra receipts after a report already balances remain unallocated for review rather than being assumed to be overpayments.
+* Use the actual bank notification payment timestamp, including the original date/time of imported history. It is independent of installation date, Telegram bot activation, alert receipt/import date and Clear COD save time.
+* An eligible on-time transfer is **at or after original assignment** and **at or before Clear COD finalization + 12 hours**. Never allocate a receipt made before assignment, even manually. Within a same-rider/day/shift/currency grouped report, the earliest contributing assignment is the start, and the last contributing finalization sets the deadline.
+* On-time exact known payer, unique recognized splits, unique exact unknown/family payer, unique two-transfer combined totals and clearly attributable overpayments have priority. USD and KHR stay separate. No payment ID can be reused.
+* Late fallback (existing seven-day review limit): only a unique exact recognized payer may be auto-matched after the on-time phases, and only if not competing with another on-time or newer unfinalized assignment. Anonymous late payments, late partial amounts and late excess amounts are not guessed. Exact explicitly verified late evidence can still be manually reviewed. Late different-amount receipts are no longer suggested as overpayment candidates against old reports.
+* Existing active, manual, conflicting and released allocations retain their audit history. The update does not forcibly unmatch earlier allocations or modify Clear COD balances, orders, inventory, bank records or cash.
 
-One receipt can have only one active allocation. Previously released transfers/rows remain for manual review. Both the reconciliation record and receipt are preserved, including the reason and source. Original Clear COD, inventory, orders, cash, expenses, and bank transactions are unchanged. An alert match is not independent bank-statement confirmation. Auto matching scans the last 30 days. Late unknown-payer deposits, ambiguous amounts, unsupported/conflicting messages and older reports still require review. Recognized payers may match up to the existing seven-day late review window if unique.
+## Dashboard
 
-Live positive receipt matching is not blocked by the report's assignment occurring before the bot started. Lack of live coverage still prevents automatic missing-payment Telegram notifications for that earlier period; the screen flags the coverage gap. Missing means no matching evidence after 12 hours, not proof that money was not transferred.
+The default view shows missing payments after 12 hours, genuine matching errors and overpayment exceptions. A separate collapsed **History unavailable** section shows overdue reports without a candidate whose assignment predates confirmed live feed coverage; their amounts remain visible in historical and full totals but are not labeled missing merely because the bot had not started. Import original historical notifications from the **Import existing bank alerts** panel. The date/time of assignment, finalization and deadline are now displayed for each detail row. Matched and normally waiting rows stay under Payment details. A transfer notification is not independent bank-statement confirmation, and an unmatched transfer is not proof of non-payment; investigate feed gaps.
+
+The bot cannot automatically recover chat history from before it joined. Export the bank-notification group from Telegram Desktop as JSON and use the included offline helper to copy original notifications into the historical import form. Import all relevant batches before enabling historical amount-only auto matching. Imported evidence stays labeled historical, and ambiguous matches stay for review. Importing a receipt does not assert complete historical coverage: without a match, pre-live accounts remain in History unavailable until reviewed. Prior date ranges and older records remain available for manual review. The worker automatically revisits the last 30 days, including payments made before the bot started or software was deployed.
 
 ## Server activation
 
-After the V7.2 source is deployed, the service is stopped/restarted, and code checks pass, edit the existing root-only `/etc/dsexpress-cod-bot.env` without displaying its token:
+Use the included Windows source installer and selected-file Git push script. On the Ubuntu server in SSH, run:
 
-* `DS_COD_AUTO_MATCH=1`: continuously match eligible official alerts (including those already received).
-* `DS_COD_AUTO_MATCH_HISTORY=1`: owner-authorized matching from the previously imported original history. This also includes later staff imports with an attributed importer. Only paste genuine exported notifications; history remains labeled as imported, not upgraded to authenticated live evidence. Set this to 0 when importing incomplete/multiple archive batches, then to 1 after the full archive has been imported. Unattributed manual evidence is not auto-matched. Conflicting staff-imported IDs are blocked.
+    cd /var/www/dsexpress
+    git fetch origin main
+    git show origin/main:deploy/update_cod_v73_ubuntu.sh > /root/update_cod_v73_ubuntu.sh && bash /root/update_cod_v73_ubuntu.sh
 
-Do not publish this configuration file or the token. Restart `dsexpress-cod-bot.service` after changing settings. The worker matches automatically after each poll, including when no new message is returned, so later finalized Clear COD can be picked up automatically. Review `journalctl -u dsexpress-cod-bot.service -n 25 --no-pager` (no payment text or token).
+The server script checks the target version, refuses other incoming files, preserves unrelated local configuration and customer portal changes, backs up SQLite and private bot settings, then fast-forwards main, checks Django, enables the existing worker settings, and starts both services. Existing archive matching is enabled per the owner's request. For an incomplete new historical export, temporarily disable DS_COD_AUTO_MATCH_HISTORY before importing multiple batches and enable it again once complete. Do not print or commit the root-only bot environment file.
 
-The default COD reconciliation screen shows only overdue missing amounts, overpayments and unresolved matching/bank/settlement errors. Successful matches, normal waiting rows, full totals, historical import and other audit details are inside the closed Payment details disclosure. Tap a row to see expected/allocated evidence. Full currency totals reflect the selected dates and shipper. The page is not a bank statement. For Telegram alerts, use only a confirmed separate management/private chat ID in `DS_COD_ALERT_CHAT`; blank means no outgoing alerts.
+The worker uses:
+- DS_COD_AUTO_MATCH=1
+- DS_COD_AUTO_MATCH_HISTORY=1
+
+If any deployment step stops, read the error and the backup path. Do not run git reset --hard. Confirm both services are active and read the worker's latest logs (never display the token). A fresh page should show the new assignment-time description and the history section when needed. This code does not create replacement payment evidence; it cannot match a missing original notification.
+
+## Verification
+
+41 focused automated reconciliation tests passed, covering pre-finalization and pre-bot historical receipts, pre-assignment rejection, newer report priority, older wrong-amount suggestions, late exact fallback, missing-history separation, exact combined amounts, overpayment, source trust, permissions, duplicate IDs, and unchanged Clear COD. Django checks and migration drift checks passed. Production records and service activation must be verified on the server after deployment.

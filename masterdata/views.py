@@ -1143,28 +1143,57 @@ def shipper_toggle_active(request, pk: int):
 # =============================
 @login_required
 def seller_autocomplete(request):
-    q = (request.GET.get("q") or "").strip()
-    results = []
+    # The existing route is used by both V4 typeahead (items) and the V10
+    # popup (results). Preserve the legacy ten-result response while allowing
+    # staff to browse the complete list using the explicit page parameter.
+    q = (request.GET.get("q") or "").strip()[:200]
+    paged = "page" in request.GET
+    empty = {"items": [], "results": [], "count": 0, "has_more": False}
+    if paged and not request.user.is_staff:
+        return JsonResponse(empty, status=403)
+    if not paged and not q:
+        return JsonResponse(empty)
 
-    if q:
-        sellers = (
-            Seller.objects.filter(is_active=True)
-            .filter(
-                Q(code__icontains=q)
-                | Q(name__icontains=q)
-                | Q(phone__icontains=q)
-            )
-            .order_by("name")[:10]
-        )
+    sellers = Seller.objects.all()
+    if not (paged and request.GET.get("include_inactive") == "1"):
+        sellers = sellers.filter(is_active=True)
 
-        for s in sellers:
-            results.append(
-                {
-                    "id": s.id,
-                    "code": s.code,
-                    "name": s.name,
-                    "phone": s.phone or "",
-                }
-            )
+    # A full pasted code/name label, one-letter search, phone and Khmer digits
+    # all work. Terms are matched across fields, not restricted to shop names.
+    for term in q.split():
+        if term in ("-", "·", "—"):
+            continue
+        normalized = term.translate(str.maketrans("០១២៣៤៥៦៧៨៩", "0123456789"))
+        match = Q(name__icontains=term) | Q(code__icontains=term) | Q(phone__icontains=term)
+        if normalized != term:
+            match |= Q(code__icontains=normalized) | Q(phone__icontains=normalized)
+        sellers = sellers.filter(match)
+    sellers = sellers.order_by("-is_active", "name", "pk")
+    if paged:
+        try:
+            page = max(1, min(int(request.GET["page"]), 10000))
+        except (ValueError, TypeError):
+            page = 1
+        limit = 40
+    else:
+        page, limit = 1, 10
 
-    return JsonResponse({"items": results})
+    count = sellers.count()
+    results = [
+        {
+            "id": s.id,
+            "code": s.code,
+            "name": s.name,
+            "phone": s.phone or "",
+            "is_active": s.is_active,
+            "text": str(s),
+        }
+        for s in sellers[(page - 1) * limit : page * limit]
+    ]
+    return JsonResponse({
+        "items": results,
+        "results": results,
+        "count": count,
+        "page": page,
+        "has_more": page * limit < count,
+    })

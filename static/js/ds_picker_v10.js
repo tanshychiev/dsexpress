@@ -18,7 +18,7 @@
     const status=elem("div","ds-picker-status");status.setAttribute("role","status");
     const footer=elem("div","ds-picker-footer"), left=elem("div");left.append(status);footer.append(left);
     const more=button("ds-picker-more","More results");more.hidden=true;footer.append(more);
-    const selected=new Set(config.selected||[]);let controller,timer,page=1,query="",items=[],generation=0;
+    const selected=new Set(config.selected||[]);let controller,timer,page=1,query="",items=[],generation=0,retry=null;
     if(config.clear){const clear=button("ds-picker-clear","Clear / All");footer.append(clear);clear.onclick=()=>{config.clear();dialog.close();};}
     if(config.multiple){const apply=button("ds-picker-apply","Apply selection");footer.append(apply);apply.onclick=()=>{config.choose([...selected]);dialog.close();};}
     function render(){
@@ -37,19 +37,19 @@
       controller?.abort();controller=new AbortController();
       if(!next){items=[];page=1;query=search.value;results.replaceChildren();}
       else page++;
-      status.textContent=tr("Searching…");more.disabled=true;
+      retry=null;more.textContent=tr("More results");status.textContent=tr("Searching…");more.hidden=true;more.disabled=true;
       try{
         const data=await config.load(query,page,controller.signal);
         if(token!==generation||!dialog.open)return;
         items=next?items.concat(data.items):data.items;render();
-        status.textContent=items.length+" "+tr("results");more.hidden=!data.more;more.disabled=false;
+        status.textContent=items.length+(Number.isFinite(data.total)&&data.total>items.length?" / "+data.total:"")+" "+tr("results");more.hidden=!data.more;more.disabled=false;
       }catch(e){
-        if(e.name!=="AbortError"&&token===generation){if(next)page--;status.textContent=tr("Could not load results. Try again.");more.hidden=false;more.disabled=false;}
+        if(e.name!=="AbortError"&&token===generation){if(next)page--;retry=next;status.textContent=tr("Could not load results. Try again.");more.textContent=tr("Try again");more.hidden=false;more.disabled=false;}
       }
     }
-    search.addEventListener("input",()=>{clearTimeout(timer);timer=setTimeout(()=>load(),150);});
+    search.addEventListener("input",()=>{clearTimeout(timer);generation++;controller?.abort();results.replaceChildren();more.hidden=true;more.disabled=true;status.textContent=tr("Searching…");timer=setTimeout(()=>load(),150);});
     search.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();const first=results.querySelector("button:not(:disabled)");if(first)first.click();}else if(e.key==="ArrowDown"){e.preventDefault();results.querySelector("button:not(:disabled)")?.focus();}});
-    more.onclick=()=>load(true);close.onclick=()=>dialog.close();dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});
+    more.onclick=()=>load(retry===null?true:retry);close.onclick=()=>dialog.close();dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close();});
     dialog.addEventListener("close",()=>{controller?.abort();clearTimeout(timer);dialog.remove();if(current===dialog)current=null;config.source?.focus({preventScroll:true});},{once:true});
     shell.append(head,searchWrap,results,footer);dialog.append(shell);document.body.append(dialog);current=dialog;dialog.showModal();search.focus({preventScroll:true});load();
   }
@@ -64,13 +64,17 @@
   // Keep the native select itself visible/focusable (including validation and labels).
   document.addEventListener("pointerdown",e=>{if(eligible(e.target)&&e.button===0){e.preventDefault();e.stopPropagation();native(e.target);}},true);
   document.addEventListener("keydown",e=>{if(eligible(e.target)&&["Enter"," ","F4","ArrowDown"].includes(e.key)){e.preventDefault();e.stopPropagation();native(e.target);}},true);
-  async function remoteLoad(kind,sellerId,q,page,signal){
+  async function remoteLoad(kind,sellerId,q,page,signal,includeInactive=false){
     const url=kind==="seller"?"/api/sellers/autocomplete/":"/inventory/api/products/";
-    const resp=await fetch(url+"?"+new URLSearchParams({q,page,seller_id:sellerId||""}),{signal,headers:{Accept:"application/json"}});
+    const resp=await fetch(url+"?"+new URLSearchParams({q,page,seller_id:sellerId||"",include_inactive:includeInactive?"1":"0"}),{signal,headers:{Accept:"application/json"}});
     if(!resp.ok)throw Error(resp.status);
-    const data=await resp.json(), rows=data.results||[];
+    const data=await resp.json();
+    const rows=Array.isArray(data)?data:Array.isArray(data.results)?data.results:Array.isArray(data.items)?data.items:null;
+    if(!rows)throw Error("Unexpected search response");
+    const total=Number.isFinite(data.count)?data.count:undefined;
+    const more=typeof data.has_more==="boolean"?data.has_more:(total!==undefined&&total>page*(kind==="seller"?40:80));
     return {items:rows.map(r=>({...r,id:String(r.id),label:kind==="seller"?(r.code?r.code+" · ":"")+r.name:r.name,
-      meta:kind==="seller"?(r.phone||""):[r.sku,r.seller_name,("Available: "+r.available_qty)].filter(Boolean).join(" · ")})),more:!!data.has_more||((data.count||0)>page*(kind==="seller"?40:80))};
+      meta:kind==="seller"?[r.phone,r.is_active===false?tr("Inactive"):""].filter(Boolean).join(" · "):[r.sku,r.seller_name,("Available: "+r.available_qty)].filter(Boolean).join(" · ")})),more,total};
   }
   function bindRemote(input,hidden,kind,options={}){
     if(!input||!hidden||input.dataset.dsPicker)return;
@@ -78,7 +82,7 @@
     if(options.legacy)options.legacy.classList.add("ds-picker-legacy");
     const choose=()=>{if(input.disabled)return;if(options.requireSeller&&!options.seller?.()){alert(tr("Choose shop first."));return;}
       pick({source:input,title:options.title||(kind==="seller"?"Choose shop":"Choose product"),
-        load:async(q,page,signal)=>{const data=await remoteLoad(kind,options.seller?.(),q,page,signal);
+        load:async(q,page,signal)=>{const data=await remoteLoad(kind,options.seller?.(),q,page,signal,options.includeInactive);
           if(options.allowCreate&&page===1&&q.trim())data.items.unshift({id:"new",name:q.trim(),label:"+ "+tr("Create product")+": "+q.trim(),meta:tr("New product"),createNew:true});
           return data;},selected:[hidden.value],
         choose:item=>{if(options.onChoose)options.onChoose(item);else{input.value=options.label?options.label(item):item.name+(item.code?" - "+item.code:item.sku?" - "+item.sku:"");hidden.value=item.id;hidden.dispatchEvent(new Event("change",{bubbles:true}));}},
@@ -91,7 +95,7 @@
     const $=id=>document.getElementById(id);
     for(const [i,h,b,clear] of [["seller_search","seller_id","seller_dropdown",true],["sellerSearch","sellerId","sellerDropdown",true],["inventory_seller_search","inventory_seller_id","inventory_seller_dropdown",true],["history_seller_search","history_seller_id","history_seller_dropdown",true],["sellerSearchInput","sellerHiddenInput","sellerDropdown",true]]){
       const input=$(i),hidden=$(h);if(!input||!hidden||hidden.tagName==="SELECT"||input.dataset.dsPicker)continue;
-      bindRemote(input,hidden,"seller",{legacy:$(b),allowClear:clear,label:item=>i==="sellerSearchInput"?item.name:item.name+(item.code?" - "+item.code:""),
+      bindRemote(input,hidden,"seller",{legacy:$(b),allowClear:clear,includeInactive:i==="seller_search"&&input.name==="seller"&&hidden.name==="seller_id",label:item=>i==="sellerSearchInput"?item.name:item.name+(item.code?" - "+item.code:""),
         onChoose:item=>{input.value=i==="sellerSearchInput"?item.name:item.name+(item.code?" - "+item.code:"");const changed=hidden.value!==item.id;hidden.value=item.id;
           if(changed){const pi=$("productSearch"),ph=$("productId");if(pi)pi.value="";if(ph)ph.value="";hidden.dispatchEvent(new Event("change",{bubbles:true}));}},
         onClear:()=>{const pi=$("productSearch"),ph=$("productId");if(pi)pi.value="";if(ph)ph.value="";}});

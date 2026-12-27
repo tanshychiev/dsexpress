@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% load ds_language %}
+{% block page_title %}{% ds_text "One-time QR login" %}{% endblock %}
+{% block content %}
+<style>
+.qr-login-card{max-width:510px;margin:22px auto;padding:24px;border:1px solid #dbe9e0;border-radius:20px;background:white;text-align:center;color:#163a2b}
+.qr-login-card h2{font-size:23px;margin:0 0 14px}.qr-login-card .qr-user{font-size:20px;font-weight:800}
+.qr-login-card p{line-height:1.55;color:#5c7165}.qr-login-card img{width:min(100%,300px);height:auto;border:1px solid #dbe9e0;border-radius:12px}
+.qr-login-card input{width:100%;padding:12px;border-radius:10px;border:1px solid #c9dcd1;font:inherit;box-sizing:border-box}
+.qr-login-card button,.qr-login-card .qr-back{display:block;width:100%;box-sizing:border-box;padding:12px;margin-top:12px;border:0;border-radius:10px;background:#087d47;color:white;font:inherit;font-weight:700;text-decoration:none}
+.qr-login-card .qr-back{background:#e6f2e9;color:#12623b}.qr-login-card .qr-error{color:#b42318;background:#fff0ed;padding:9px;border-radius:8px}
+.qr-login-card .qr-expiry{display:inline-block;padding:6px 12px;border-radius:20px;background:#e6f2e9;color:#087d47;font-weight:750}
+</style>
+<div class="qr-login-card">
+ <h2>{% ds_text "One-time QR login" %}</h2>
+ <div class="qr-user">{{ target.username }}</div>
+ {% if error %}<p class="qr-error" role="alert">{% ds_text error %}</p>{% endif %}
+ {% if qr_image %}
+ <p>{% ds_text "Scan using your phone camera, then open the link to sign in automatically." %}</p>
+ <img id="ds-login-qr" src="data:image/png;base64,{{ qr_image }}" alt="{% ds_text 'One-time login QR code' %}">
+ <p class="qr-expiry" id="ds-login-expiry" data-expires="{{ expires|date:'c' }}">{% ds_text "Valid for two minutes · one use only" %}</p>
+ <p>{% ds_text "Only share this code with the intended account holder." %}</p>
+ <script>(()=>{const img=document.getElementById('ds-login-qr'),label=document.getElementById('ds-login-expiry');const expire=()=>{if(Date.now()>=Date.parse(label.dataset.expires)){img.hidden=true;label.textContent=label.dataset.expired;return true}return false};label.dataset.expired='{% ds_text "QR code expired. Generate a new one." as expired %}{{ expired|escapejs }}';if(!expire()){const timer=setInterval(()=>{if(expire())clearInterval(timer)},1000)}})();</script>
+ {% else %}<p>{% ds_text "Confirm your current password to generate a login QR code." %}</p>{% endif %}
+ <form method="post">{% csrf_token %}
+ <label for="qr-password">{% ds_text "Your current password" %}</label><input id="qr-password" type="password" name="password" required autocomplete="current-password">
+ <button type="submit">{% if qr_image %}{% ds_text "Generate new QR" %}{% else %}{% ds_text "Generate QR" %}{% endif %}</button>
+ </form>
+ <a class="qr-back" href="/orders/">{% ds_text "Back to system" %}</a>
+</div>
+{% endblock %}

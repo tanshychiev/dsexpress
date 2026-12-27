@@ -17,6 +17,7 @@
       {% ds_text "Customer Stock PNG" %}
     </a>{% endif %}
 
+    <a class="btn-soft" href="{% url 'inventory:stock_ledger' %}?seller_id={{ selected_seller_id|default:'' }}">{% ds_text "Stock ledger" %}</a>
     <a class="btn-green" href="{% url 'inventory:stock_in' %}">{% ds_text "+ Stock In" %}</a>
   </div>
 </div>
@@ -131,7 +132,7 @@
             </td>
 
             <td>
-              <strong>{{ row.name }}</strong>
+              <strong><a href="{% url 'inventory:stock_ledger' %}?seller_id={{ row.product.seller_id }}&amp;product_id={{ row.product_id }}">{{ row.name }}</a></strong><div><a class="muted" href="{% url 'inventory:stock_ledger' %}?seller_id={{ row.product.seller_id }}&amp;product_id={{ row.product_id }}">Check stock history →</a></div>
               <div class="muted">{{ row.product_type|default:"-" }}</div>
             </td>
 

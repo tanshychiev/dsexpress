@@ -47,14 +47,14 @@ class ShipperCameraTests(TestCase):
         url=lookup.json()['url']
         flow=url+'?scan_flow=1'
         self.assertContains(self.client.get(flow),'scan next')
-        result=self.client.post(flow,{'reason_choice':'no_answer'})
+        result=self.client.post(flow,{'reason_choice':'no_answer','photo':self.photo()})
         self.assertRedirects(result,picker+'?scan=1&saved=1',fetch_redirect_response=False)
         case=DeliveryUpdate.objects.get(report_order=order)
         self.assertRedirects(self.client.get(flow),reverse('shipdispatch:support_thread',args=[case.pk])+'?scan_flow=1',fetch_redirect_response=False)
         update=self.client.post(reverse('shipdispatch:support_thread',args=[case.pk])+'?scan_flow=1',{'action':'update_reason','reason_choice':'refused'})
         self.assertRedirects(update,picker+'?scan=1&saved=1',fetch_redirect_response=False)
         new=self.order('02')
-        normal=self.client.post(reverse('shipdispatch:support_unassigned',args=[new.tracking_no]),{'reason_choice':'no_answer'})
+        normal=self.client.post(reverse('shipdispatch:support_unassigned',args=[new.tracking_no]),{'reason_choice':'no_answer','photo':self.photo()})
         self.assertIn('/support/case/',normal.url)
         self.assertEqual(Order.objects.filter(status=Order.STATUS_INBOUND).count(),2)
 
@@ -83,3 +83,76 @@ class ShipperCameraTests(TestCase):
         self.assertEqual(result.status_code,302)
         self.assertTrue(self.client.get(path+'?live_scan_state=1').json()['closed'])
         self.assertEqual(self.client.post(path,{'action':'scan_add','scan_codes':order.tracking_no},HTTP_X_DS_LIVE_SCAN='1').status_code,400)
+
+    def test_report_photo_is_required_only_before_assignment(self):
+        from .models import ParcelPhoto
+        order=self.order('04')
+        picker=reverse('shipdispatch:report_picker')
+        direct=reverse('shipdispatch:support_unassigned',args=[order.tracking_no])+'?scan_flow=1'
+        page=self.client.get(direct)
+        self.assertContains(page,'data-auto-camera="1"')
+        self.assertContains(page,'id="rp-file"')
+        self.assertContains(page,'capture="environment" required')
+        bad=self.client.post(direct,{'reason_choice':'no_answer'})
+        self.assertContains(bad,'Take a parcel photo before submitting the report.')
+        self.assertFalse(DeliveryUpdate.objects.filter(report_order=order).exists())
+        invalid=self.client.post(direct,{'reason_choice':'no_answer','photo':SimpleUploadedFile('not.jpg',b'not image',content_type='image/jpeg')})
+        self.assertContains(invalid,'Invalid image.')
+        self.assertFalse(DeliveryUpdate.objects.filter(report_order=order).exists())
+        good=self.client.post(direct,{'reason_choice':'no_answer','photo':self.photo()})
+        self.assertRedirects(good,picker+'?scan=1&saved=1',fetch_redirect_response=False)
+        case=DeliveryUpdate.objects.get(report_order=order)
+        self.assertTrue(case.jpeg)
+        self.assertTrue(case.has_photo)
+        self.assertEqual(Assignment.objects.count(),0)
+        self.assertEqual(ParcelPhoto.objects.count(),0)
+        self.assertEqual(self.client.get(reverse('shipdispatch:proof',args=[case.pk])).status_code,200)
+        assigned=self.order('05')
+        item=add_parcel(self.shipper,self.user,assigned.tracking_no,self.photo())
+        from .models import AssignmentItem
+        item=AssignmentItem.objects.get(order=assigned)
+        path=reverse('shipdispatch:support_order',args=[item.pk])+'?scan_flow=1'
+        page=self.client.get(path)
+        from html.parser import HTMLParser
+        class PhotoInputs(HTMLParser):
+            found=False
+            def handle_starttag(self,tag,attrs):
+                if tag=='input' and dict(attrs).get('name')=='photo':
+                    self.found=True
+        parser=PhotoInputs();parser.feed(page.content.decode())
+        self.assertFalse(parser.found)
+        self.assertNotContains(page,'id="rp-file"')
+        self.assertContains(page,'Assignment photo already saved')
+        self.assertContains(page,reverse('shipdispatch:photo',args=[item.photo_id]))
+        good=self.client.post(path,{'reason_choice':'no_answer'})
+        self.assertRedirects(good,picker+'?scan=1&saved=1',fetch_redirect_response=False)
+        reason=DeliveryUpdate.objects.get(item=item,kind=DeliveryUpdate.REMARK)
+        self.assertFalse(reason.has_photo)
+        self.assertEqual(ParcelPhoto.objects.count(),1)
+        self.client.force_login(self.staff)
+        payload=self.client.get(reverse('shipdispatch:support_counts')).json()
+        self.assertEqual(payload['open'],2)
+        self.assertEqual(payload['latest_report']['tracking'],assigned.tracking_no)
+        self.assertEqual(payload['latest_report']['reason'],reason.note)
+        self.assertContains(self.client.get(reverse('shipdispatch:remarks')),'ds-office-alert')
+        # The new preassignment report is still pending until office approval.
+        self.assertEqual(case.review_status,'PENDING')
+        self.client.post(reverse('shipdispatch:support_thread',args=[case.pk]),{'action':'approve'})
+        case.refresh_from_db()
+        self.assertEqual(case.review_status,'APPROVED')
+        self.assertEqual(self.client.get(reverse('shipdispatch:support_counts')).json()['open'],1)
+
+    def test_repair_missing_photo_on_existing_report_without_duplication(self):
+        order=self.order('06')
+        case=DeliveryUpdate.objects.create(report_order=order,report_shipper=self.shipper,created_by=self.user,
+            kind=DeliveryUpdate.REMARK,note='Existing reason',report_order_updated_at=order.updated_at or order.created_at)
+        path=reverse('shipdispatch:support_unassigned',args=[order.tracking_no])+'?scan_flow=1'
+        self.assertContains(self.client.get(path),'Submit report photo')
+        self.assertContains(self.client.get(path),'Existing reason')
+        self.assertContains(self.client.post(path,{}),'Take a parcel photo before submitting the report.')
+        response=self.client.post(path,{'photo':self.photo()})
+        self.assertEqual(response.status_code,302)
+        case.refresh_from_db()
+        self.assertTrue(case.has_photo)
+        self.assertEqual(case.note,'Existing reason')
+        self.assertEqual(DeliveryUpdate.objects.filter(report_order=order).count(),1)

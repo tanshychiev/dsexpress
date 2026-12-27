@@ -30,6 +30,8 @@ CLOSED_STOCK_STATUSES = {
     "DELIVERED",
     "DONE",
     "RETURNED",
+    "DONE_RETURN",
+    "DONE RETURN",
     "VOID",
     "CANCELLED",
     "CANCELED",
@@ -166,7 +168,7 @@ def get_seller_current_stock(seller: Seller):
     return rows
 
 
-def match_product(seller: Seller, raw_text: str | None, *, allow_single_fallback=True) -> Optional[StockProduct]:
+def match_product(seller: Seller, raw_text: str | None, *, allow_single_fallback=False) -> Optional[StockProduct]:
     """
     Match order product text to stock product.
 
@@ -198,7 +200,7 @@ def match_product(seller: Seller, raw_text: str | None, *, allow_single_fallback
         .filter(seller=seller, alias_text__iexact=raw)
         .first()
     )
-    if alias and alias.product and alias.product.is_active:
+    if alias and alias.product and alias.product.is_active and alias.product.seller_id == seller.pk:
         return alias.product
 
     exact_name_products = list(
@@ -264,6 +266,7 @@ def create_movement(
     )
 
 
+@transaction.atomic
 def add_stock_in(
     *,
     product: StockProduct,
@@ -286,6 +289,7 @@ def add_stock_in(
     )
 
 
+@transaction.atomic
 def adjust_stock(
     *,
     product: StockProduct,
@@ -301,6 +305,7 @@ def adjust_stock(
     - real_qty = physical count
     - diff_qty = add/minus difference
     """
+    StockProduct.objects.select_for_update().get(pk=product.pk)
     if real_qty is None and diff_qty is None:
         raise ValueError("Please enter real qty or diff qty.")
 
@@ -322,6 +327,7 @@ def adjust_stock(
     )
 
 
+@transaction.atomic
 def confirm_stock(
     *,
     product: StockProduct,
@@ -336,6 +342,7 @@ def confirm_stock(
     - create adjustment first
     - then save snapshot
     """
+    StockProduct.objects.select_for_update().get(pk=product.pk)
     real_qty = int(real_qty or 0)
 
     with transaction.atomic():
@@ -387,7 +394,7 @@ def release_order_stock(order, actor=None, note: str = ""):
     Order cancelled / void / product changed.
     Add reserved stock back for single-product stock link.
     """
-    link = getattr(order, "stock_link", None)
+    link = OrderStockLink.objects.filter(order=order).select_related("product", "seller").first()
 
     if not link or not link.product or link.reserved_qty <= 0:
         return None
@@ -443,7 +450,7 @@ def release_order_stock_items(order, actor=None, note: str = ""):
         item.reserved_qty = 0
         item.save(update_fields=["reserved_qty"])
 
-    link = getattr(order, "stock_link", None)
+    link = OrderStockLink.objects.filter(order=order).select_related("product", "seller").first()
     if link:
         link.reserved_qty = 0
         link.released_at = timezone.now()
@@ -458,123 +465,61 @@ def release_order_stock_items(order, actor=None, note: str = ""):
         )
 
 
+@transaction.atomic
 def mark_order_delivered(order, actor=None, note: str = ""):
-    """
-    Delivered order.
-
-    Stock was already deducted when order was reserved.
-    Delivery only clears reserved display.
-    """
-    link = getattr(order, "stock_link", None)
-
-    if link and link.product and not link.delivered_at:
-        create_movement(
-            seller=link.seller,
-            product=link.product,
-            order=order,
-            movement_type=StockMovement.ORDER_DELIVERED,
-            qty_delta=0,
-            actor=actor,
-            note=note or f"Order delivered {order.tracking_no}",
-        )
-
-        link.reserved_qty = 0
-        link.delivered_at = timezone.now()
-        link.updated_by = actor
-        link.save(
-            update_fields=[
-                "reserved_qty",
-                "delivered_at",
-                "updated_by",
-                "updated_at",
-            ]
-        )
-
+    link = OrderStockLink.objects.select_for_update().filter(order=order).first()
+    if not link:
+        return
+    if not link.delivered_at:
+        items = list(OrderStockItem.objects.filter(order=order).select_related("product", "seller"))
+        allocations = [(i.seller, i.product, i.quantity) for i in items] if items else (
+            [(link.seller, link.product, link.quantity)] if link.product_id else [])
+        for seller, product, qty in allocations:
+            create_movement(seller=seller, product=product, order=order,
+                            movement_type=StockMovement.ORDER_DELIVERED, qty_delta=0,
+                            actor=actor, note=f"{note or 'Order delivered'} | {qty} pcs (already deducted)")
+    link.reserved_qty = 0
+    link.delivered_at = timezone.now()
+    link.updated_by = actor
+    link.save(update_fields=["reserved_qty", "delivered_at", "updated_by", "updated_at"])
     OrderStockItem.objects.filter(order=order).update(reserved_qty=0)
 
-
+@transaction.atomic
 def return_order_stock_good(order, actor=None, note: str = ""):
-    """
-    Return stock back to available stock.
-    """
-    link = getattr(order, "stock_link", None)
-
-    if link and link.product and not link.returned_at:
-        qty = int(link.reserved_qty or link.quantity or 0)
-
+    link = OrderStockLink.objects.select_for_update().filter(order=order).first()
+    if not link or link.returned_at:
+        return
+    items = list(OrderStockItem.objects.filter(order=order).select_related("product", "seller"))
+    allocations = [(i.seller, i.product, i.quantity) for i in items] if items else (
+        [(link.seller, link.product, link.quantity)] if link.product_id else [])
+    for seller, product, qty in allocations:
         if qty > 0:
-            create_movement(
-                seller=link.seller,
-                product=link.product,
-                order=order,
-                movement_type=StockMovement.RETURN_GOOD,
-                qty_delta=qty,
-                actor=actor,
-                note=note or f"Returned good stock from order {order.tracking_no}",
-            )
-
-        link.reserved_qty = 0
-        link.returned_at = timezone.now()
-        link.updated_by = actor
-        link.save(
-            update_fields=[
-                "reserved_qty",
-                "returned_at",
-                "updated_by",
-                "updated_at",
-            ]
-        )
-
-    items = (
-        OrderStockItem.objects
-        .select_related("product", "seller")
-        .filter(order=order)
-    )
-
-    for item in items:
-        create_movement(
-            seller=item.seller,
-            product=item.product,
-            order=order,
-            movement_type=StockMovement.RETURN_GOOD,
-            qty_delta=item.quantity,
-            actor=actor,
-            note=f"Returned mixed stock: {item.product.name} x{item.quantity}",
-        )
-        item.reserved_qty = 0
-        item.save(update_fields=["reserved_qty"])
+            create_movement(seller=seller, product=product, order=order,
+                            movement_type=StockMovement.RETURN_GOOD, qty_delta=qty,
+                            actor=actor, note=note or "Returned good stock")
+    OrderStockItem.objects.filter(order=order).update(reserved_qty=0)
+    link.reserved_qty = 0
+    link.returned_at = timezone.now()
+    link.updated_by = actor
+    link.save(update_fields=["reserved_qty", "returned_at", "updated_by", "updated_at"])
 
 
+@transaction.atomic
 def return_order_stock_damaged(order, actor=None, note: str = ""):
-    """
-    Return damaged.
-    Do not add to available stock.
-    """
-    link = getattr(order, "stock_link", None)
-
-    if link and link.product and not link.returned_at:
-        create_movement(
-            seller=link.seller,
-            product=link.product,
-            order=order,
-            movement_type=StockMovement.RETURN_DAMAGED,
-            qty_delta=0,
-            actor=actor,
-            note=note or f"Returned damaged stock from order {order.tracking_no}",
-        )
-
-        link.reserved_qty = 0
-        link.returned_at = timezone.now()
-        link.updated_by = actor
-        link.save(
-            update_fields=[
-                "reserved_qty",
-                "returned_at",
-                "updated_by",
-                "updated_at",
-            ]
-        )
-
+    """Record damaged goods without adding to available stock (single or mixed)."""
+    link = OrderStockLink.objects.select_for_update().filter(order=order).first()
+    if not link or link.returned_at:
+        return
+    items = list(OrderStockItem.objects.filter(order=order).select_related("seller","product"))
+    allocations = [(i.seller, i.product, i.quantity) for i in items] if items else (
+        [(link.seller, link.product, link.quantity)] if link.product_id else [])
+    for seller, product, qty in allocations:
+        create_movement(seller=seller,product=product,order=order,movement_type=StockMovement.RETURN_DAMAGED,
+                        qty_delta=0,actor=actor,note=f"{note or 'Damaged return'}: {qty} pcs")
+    link.reserved_qty=0
+    link.returned_at=timezone.now()
+    link.updated_by=actor
+    link.save(update_fields=["reserved_qty","returned_at","updated_by","updated_at"])
     OrderStockItem.objects.filter(order=order).update(reserved_qty=0)
 
 
@@ -613,493 +558,118 @@ def clear_closed_order_reserved_display(order, actor=None):
         return link
 
 
-def _put_back_current_done_order_stock(order, actor=None, note: str = ""):
+def validated_stock_items(order, items_data):
+    """Validate every product first, merge duplicates, never silently skip a bad row."""
+    if not isinstance(items_data, list) or not items_data:
+        raise ValueError("Choose at least one stock product.")
+    quantities = {}
+    for row in items_data:
+        try:
+            product_id = int(row.get("product_id") or row.get("id"))
+            qty = int(row.get("qty") if row.get("qty") is not None else row.get("quantity"))
+        except (TypeError, ValueError, AttributeError):
+            raise ValueError("Invalid stock product or quantity.")
+        if qty <= 0:
+            raise ValueError("Stock quantity must be greater than zero.")
+        quantities[product_id] = quantities.get(product_id, 0) + qty
+    products = StockProduct.objects.filter(pk__in=quantities, seller_id=order.seller_id, is_active=True)
+    if products.count() != len(quantities):
+        raise ValueError("A stock product does not belong to this shop or is inactive. Choose goods again.")
+    return [{"product_id": pk, "qty": qty} for pk, qty in quantities.items()]
+
+
+@transaction.atomic
+def _apply_stock_plan(order, plan, *, mixed, actor=None, raw_text="", note=""):
+    """Apply only the difference between old and new allocations, atomically.
+
+    Available stock is debited on reservation, not on delivery. For a delivered
+    edit, old item quantity is the sold allocation. For a pending edit, use
+    the actually reserved amount. This avoids inflating daily stock in/out
+    with a full release and re-reserve every time an order is edited.
     """
-    For delivered/done order edit.
+    from collections import Counter
+    from orders.models import Order
 
-    Example:
-    Old done goods = A
-    New goods = B + C
-
-    Correct movement:
-    A +1 back
-    B -1
-    C -1
-    Reserved = 0
-    """
-    link = getattr(order, "stock_link", None)
-
-    items = list(
-        OrderStockItem.objects
-        .select_related("product", "seller")
-        .filter(order=order)
-    )
-
-    if items:
-        for item in items:
-            qty = int(item.quantity or 0)
-
-            if item.product and qty > 0:
-                create_movement(
-                    seller=item.seller,
-                    product=item.product,
-                    order=order,
-                    movement_type=StockMovement.ADJUSTMENT,
-                    qty_delta=qty,
-                    actor=actor,
-                    note=note or f"Done order goods edited: put back old item {item.product.name} x{qty}",
-                )
-
-        OrderStockItem.objects.filter(order=order).delete()
-
-    elif link and link.product:
-        qty = int(link.quantity or 0)
-
-        if qty > 0:
-            create_movement(
-                seller=link.seller,
-                product=link.product,
-                order=order,
-                movement_type=StockMovement.ADJUSTMENT,
-                qty_delta=qty,
-                actor=actor,
-                note=note or f"Done order goods edited: put back old item {link.product.name} x{qty}",
-            )
-
-    if link:
-        link.reserved_qty = 0
-        link.shortage_qty = 0
-        link.updated_by = actor
-        link.save(
-            update_fields=[
-                "reserved_qty",
-                "shortage_qty",
-                "updated_by",
-                "updated_at",
-            ]
-        )
-
-
-def replace_done_order_stock_single(
-    *,
-    order,
-    product: StockProduct | None,
-    qty: int,
-    raw_text: str = "",
-    actor=None,
-    note: str = "",
-):
-    """
-    Delivered/done order edited to one product.
-    Do not reserve. Transfer sold stock.
-
-    Example:
-    Old done goods = A
-    New goods = B
-
-    Correct movement:
-    A +1 back
-    B -1
-    Reserved = 0
-    """
-    qty = max(int(qty or 1), 1)
-
-    with transaction.atomic():
-        _put_back_current_done_order_stock(
-            order,
-            actor=actor,
-            note="Done order single goods edited",
-        )
-
-        link = _get_or_create_order_link(order)
-        link.seller = order.seller
-        link.raw_product_text = raw_text or order.product_desc or ""
-        link.quantity = qty
-        link.product = product
-        link.reserved_qty = 0
-        link.shortage_qty = 0
-        link.updated_by = actor
-
-        if not product:
-            link.status = OrderStockLink.UNMATCHED
-            link.save()
-            return link
-
-        available_before = current_available_qty(product)
-        shortage = max(qty - available_before, 0)
-
-        link.status = (
-            OrderStockLink.STOCK_LACK
-            if shortage > 0
-            else OrderStockLink.LINKED
-        )
-        link.shortage_qty = shortage
-        link.save()
-
-        create_movement(
-            seller=order.seller,
-            product=product,
-            order=order,
-            movement_type=StockMovement.ADJUSTMENT,
-            qty_delta=-qty,
-            actor=actor,
-            note=note or f"Done order goods changed to {product.name} x{qty}. Available before: {available_before}",
-        )
-
-        return link
-
-
-def replace_done_order_stock_items(order, items_data, actor=None):
-    """
-    Delivered/done order edited to mixed products.
-    Do not reserve. Transfer sold stock.
-
-    Example:
-    Old done goods = A
-    New goods = B + C
-
-    Correct movement:
-    A +1 back
-    B -1
-    C -1
-    Reserved = 0
-    """
-    with transaction.atomic():
-        _put_back_current_done_order_stock(
-            order,
-            actor=actor,
-            note="Done order mixed goods edited",
-        )
-
-        link = _get_or_create_order_link(order)
-        link.seller = order.seller
-        link.product = None
-        link.quantity = int(order.quantity or 1)
-        link.reserved_qty = 0
-        link.shortage_qty = 0
-        link.updated_by = actor
-
-        total_qty = 0
-        total_shortage = 0
-        product_desc_parts = []
-
-        for item in items_data:
-            product_id = item.get("product_id") or item.get("id")
-            qty = int(item.get("qty") or item.get("quantity") or 1)
-            qty = max(qty, 1)
-
-            product = StockProduct.objects.filter(
-                id=product_id,
-                seller=order.seller,
-                is_active=True,
-            ).first()
-
-            if not product:
-                continue
-
-            available_before = current_available_qty(product)
-            shortage = max(qty - available_before, 0)
-
-            item_status = (
-                OrderStockItem.STOCK_LACK
-                if shortage > 0
-                else OrderStockItem.LINKED
-            )
-
-            OrderStockItem.objects.create(
-                order=order,
-                link=link,
-                seller=order.seller,
-                product=product,
-                quantity=qty,
-                reserved_qty=0,
-                shortage_qty=shortage,
-                status=item_status,
-                raw_product_text=product.name,
-            )
-
-            create_movement(
-                seller=order.seller,
-                product=product,
-                order=order,
-                movement_type=StockMovement.ADJUSTMENT,
-                qty_delta=-qty,
-                actor=actor,
-                note=f"Done order mixed goods changed to {product.name} x{qty}. Available before: {available_before}",
-            )
-
-            total_qty += qty
-            total_shortage += shortage
-            product_desc_parts.append(f"{product.name} x{qty}")
-
-        if total_qty <= 0:
-            link.status = OrderStockLink.UNMATCHED
-            link.reserved_qty = 0
-            link.shortage_qty = 0
-            link.raw_product_text = order.product_desc or ""
-            link.save()
-            return link
-
-        link.status = (
-            OrderStockLink.STOCK_LACK
-            if total_shortage > 0
-            else OrderStockLink.LINKED
-        )
-        link.reserved_qty = 0
-        link.shortage_qty = total_shortage
-        link.raw_product_text = " + ".join(product_desc_parts)
-        link.quantity = total_qty
-        link.save()
-
-        order.product_desc = " + ".join(product_desc_parts)
-        order.quantity = total_qty
-        order._skip_stock_signal = True
-        order.save(update_fields=["product_desc", "quantity"])
-
-        return link
-
-
-def set_order_stock(
-    *,
-    order,
-    product: StockProduct | None,
-    qty: int | None = None,
-    raw_text: str = "",
-    actor=None,
-    note: str = "",
-) -> OrderStockLink:
-    """
-    Single-product stock for one order.
-
-    Pending order:
-    - release old reserved stock
-    - reserve new stock
-
-    Delivered/done order:
-    - put old done stock back
-    - deduct new done stock
-    - reserved stays 0
-    """
-    qty = int(qty if qty is not None else (order.quantity or 1))
-    qty = max(qty, 1)
-    raw_text = raw_text or order.product_desc or ""
-
-    if order_stock_is_done(order):
-        return replace_done_order_stock_single(
-            order=order,
-            product=product,
-            qty=qty,
-            raw_text=raw_text,
-            actor=actor,
-            note=note,
-        )
-
-    if order_stock_is_closed(order):
+    Order.objects.select_for_update().get(pk=order.pk)
+    if order_stock_is_closed(order) and not order_stock_is_done(order):
         return clear_closed_order_reserved_display(order, actor=actor)
+    done = order_stock_is_done(order)
+    setting = get_seller_inventory_setting(order.seller)
+    if setting.stock_mode == InventorySellerSetting.NO_STOCK:
+        plan = {}
+    link = OrderStockLink.objects.select_for_update().filter(order=order).first()
+    old_items = list(OrderStockItem.objects.select_for_update().filter(order=order))
+    old = Counter()
+    if old_items:
+        for item in old_items:
+            old[item.product_id] += item.quantity if done else item.reserved_qty
+    elif link and link.product_id:
+        old[link.product_id] = link.quantity if done else link.reserved_qty
+    ids = sorted(set(old) | set(plan))
+    products = {p.pk:p for p in StockProduct.objects.select_for_update().filter(pk__in=ids).order_by("pk").select_related("seller")}
+    if any(pk not in products or products[pk].seller_id != order.seller_id or not products[pk].is_active for pk in plan):
+        raise ValueError("Selected product is not active or belongs to a different shop.")
 
-    with transaction.atomic():
-        release_order_stock(
-            order,
-            actor=actor,
-            note="Stock changed, old stock released",
-        )
-        release_order_stock_items(
-            order,
-            actor=actor,
-            note="Stock changed, old mixed stock released",
-        )
-        OrderStockItem.objects.filter(order=order).delete()
+    before = {pk:current_available_qty(product) for pk,product in products.items()}
+    for pk in ids:
+        change = old.get(pk,0) - plan.get(pk,0)
+        if change < 0 and not done and setting.stock_mode == InventorySellerSetting.STRICT and before[pk]+change < 0:
+            raise ValueError(f"Not enough stock for {products[pk].name}: additional {-change} required; available {before[pk]}.")
+        if change:
+            movement_type = StockMovement.ADJUSTMENT if done else (
+                StockMovement.ORDER_RELEASED if change > 0 else
+                (StockMovement.STOCK_LACK if before[pk]+change < 0 else StockMovement.ORDER_RESERVED))
+            create_movement(seller=products[pk].seller, product=products[pk], order=order,
+                            movement_type=movement_type, qty_delta=change, actor=actor,
+                            note=f"{note or 'Order stock allocation updated'}: {products[pk].name} x{old.get(pk,0)} → x{plan.get(pk,0)}")
 
-        link = _get_or_create_order_link(order)
-        link.seller = order.seller
-        link.raw_product_text = raw_text
-        link.quantity = qty
-        link.product = product
-        link.shortage_qty = 0
-        link.updated_by = actor
+    link = link or _get_or_create_order_link(order)
+    was_status, was_raw = link.status, link.raw_product_text
+    link.seller = order.seller
+    link.product_id = next(iter(plan)) if plan and not mixed else None
+    link.quantity = sum(plan.values()) if plan else order.quantity
+    link.raw_product_text = raw_text or order.product_desc or ""
+    link.reserved_qty = 0 if done else sum(plan.values())
+    shortage_by_product = {pk:min(qty,max(0,-(before[pk]+old.get(pk,0)-qty))) for pk,qty in plan.items()}
+    link.shortage_qty = sum(shortage_by_product.values())
+    link.status = (OrderStockLink.STOCK_LACK if link.shortage_qty else OrderStockLink.LINKED) if plan else (
+        OrderStockLink.NO_STOCK_REQUIRED if setting.stock_mode == InventorySellerSetting.NO_STOCK else OrderStockLink.UNMATCHED)
+    link.released_at = link.returned_at = None
+    link.delivered_at = (link.delivered_at or timezone.now()) if done else None
+    link.updated_by = actor
+    link.save()
+    OrderStockItem.objects.filter(order=order).delete()
+    if mixed and plan:
+        OrderStockItem.objects.bulk_create([
+            OrderStockItem(order=order, link=link, seller=order.seller, product=products[pk],
+                           quantity=qty, reserved_qty=0 if done else qty,
+                           shortage_qty=shortage_by_product[pk],
+                           status=OrderStockItem.STOCK_LACK if shortage_by_product[pk] else OrderStockItem.LINKED,
+                           raw_product_text=products[pk].name)
+            for pk,qty in plan.items()])
+        order.product_desc = " + ".join(f"{products[pk].name} x{qty}" for pk,qty in plan.items())
+        order.quantity = sum(plan.values())
+        link.raw_product_text = order.product_desc
+        link.save(update_fields=["raw_product_text","updated_at"])
+        order._skip_stock_signal = True
+        order.save(update_fields=["product_desc","quantity"])
+    if link.status == OrderStockLink.UNMATCHED and (was_status != link.status or was_raw != link.raw_product_text or not old):
+        create_movement(seller=order.seller, product=None, order=order, movement_type=StockMovement.IMPORT_UNMATCHED,
+                        qty_delta=0, actor=actor, note=f"Unmatched product: {link.raw_product_text}")
+    return link
 
-        setting = get_seller_inventory_setting(order.seller)
 
-        if setting.stock_mode == InventorySellerSetting.NO_STOCK:
-            link.product = None
-            link.status = OrderStockLink.NO_STOCK_REQUIRED
-            link.reserved_qty = 0
-            link.save()
-            return link
-
-        if product is None:
-            link.product = None
-            link.status = OrderStockLink.UNMATCHED
-            link.reserved_qty = 0
-            link.save()
-
-            create_movement(
-                seller=order.seller,
-                product=None,
-                order=order,
-                movement_type=StockMovement.IMPORT_UNMATCHED,
-                qty_delta=0,
-                actor=actor,
-                note=f"Unmatched stock text: {raw_text}",
-            )
-            return link
-
-        available_before = current_available_qty(product)
-        shortage = max(qty - available_before, 0)
-
-        link.status = (
-            OrderStockLink.STOCK_LACK
-            if shortage > 0
-            else OrderStockLink.LINKED
-        )
-        link.shortage_qty = shortage
-        link.reserved_qty = qty
-        link.save()
-
-        create_movement(
-            seller=order.seller,
-            product=product,
-            order=order,
-            movement_type=(
-                StockMovement.STOCK_LACK
-                if shortage > 0
-                else StockMovement.ORDER_RESERVED
-            ),
-            qty_delta=-qty,
-            actor=actor,
-            note=note or f"Reserved stock for order {order.tracking_no}. Available before: {available_before}",
-        )
-
-        return link
+def set_order_stock(*, order, product, qty=None, raw_text="", actor=None, note=""):
+    qty = int(qty if qty is not None else order.quantity)
+    if qty <= 0:
+        raise ValueError("Stock quantity must be greater than zero.")
+    plan = {product.pk:qty} if product else {}
+    return _apply_stock_plan(order, plan, mixed=False, actor=actor, raw_text=raw_text, note=note)
 
 
 def set_order_stock_items(order, items_data, actor=None):
-    """
-    Mixed product stock.
-
-    Pending order:
-    - release old reserved stock
-    - reserve new mixed stock
-
-    Delivered/done order:
-    - put old done stock back
-    - deduct new mixed done stock
-    - reserved stays 0
-    """
-    if order_stock_is_done(order):
-        return replace_done_order_stock_items(
-            order=order,
-            items_data=items_data,
-            actor=actor,
-        )
-
-    if order_stock_is_closed(order):
-        return clear_closed_order_reserved_display(order, actor=actor)
-
-    with transaction.atomic():
-        release_order_stock(order, actor=actor, note="Changing to mixed stock")
-        release_order_stock_items(order, actor=actor, note="Changing mixed stock")
-        OrderStockItem.objects.filter(order=order).delete()
-
-        link = _get_or_create_order_link(order)
-        link.seller = order.seller
-        link.product = None
-        link.quantity = int(order.quantity or 1)
-        link.shortage_qty = 0
-        link.reserved_qty = 0
-        link.updated_by = actor
-
-        setting = get_seller_inventory_setting(order.seller)
-
-        if setting.stock_mode == InventorySellerSetting.NO_STOCK:
-            link.status = OrderStockLink.NO_STOCK_REQUIRED
-            link.save()
-            return link
-
-        total_reserved = 0
-        total_shortage = 0
-        product_desc_parts = []
-
-        for item in items_data:
-            product_id = item.get("product_id") or item.get("id")
-            qty = int(item.get("qty") or item.get("quantity") or 1)
-            qty = max(qty, 1)
-
-            product = StockProduct.objects.filter(
-                id=product_id,
-                seller=order.seller,
-                is_active=True,
-            ).first()
-
-            if not product:
-                continue
-
-            available_before = current_available_qty(product)
-            shortage = max(qty - available_before, 0)
-
-            item_status = (
-                OrderStockItem.STOCK_LACK
-                if shortage > 0
-                else OrderStockItem.LINKED
-            )
-
-            OrderStockItem.objects.create(
-                order=order,
-                link=link,
-                seller=order.seller,
-                product=product,
-                quantity=qty,
-                reserved_qty=qty,
-                shortage_qty=shortage,
-                status=item_status,
-                raw_product_text=product.name,
-            )
-
-            create_movement(
-                seller=order.seller,
-                product=product,
-                order=order,
-                movement_type=(
-                    StockMovement.STOCK_LACK
-                    if shortage > 0
-                    else StockMovement.ORDER_RESERVED
-                ),
-                qty_delta=-qty,
-                actor=actor,
-                note=(
-                    f"Mixed order reserved: {product.name} x{qty}. "
-                    f"Available before: {available_before}"
-                ),
-            )
-
-            total_reserved += qty
-            total_shortage += shortage
-            product_desc_parts.append(f"{product.name} x{qty}")
-
-        if total_reserved <= 0:
-            link.status = OrderStockLink.UNMATCHED
-            link.reserved_qty = 0
-            link.shortage_qty = 0
-            link.raw_product_text = order.product_desc or ""
-            link.save()
-            return link
-
-        link.status = (
-            OrderStockLink.STOCK_LACK
-            if total_shortage > 0
-            else OrderStockLink.LINKED
-        )
-        link.reserved_qty = total_reserved
-        link.shortage_qty = total_shortage
-        link.raw_product_text = " + ".join(product_desc_parts)
-        link.save()
-
-        order.product_desc = " + ".join(product_desc_parts)
-        order.quantity = total_reserved
-        order._skip_stock_signal = True
-        order.save(update_fields=["product_desc", "quantity"])
-
-        return link
+    items = validated_stock_items(order,items_data)
+    return _apply_stock_plan(order,{i["product_id"]:i["qty"] for i in items},mixed=True,actor=actor)
 
 
 def set_order_stock_items_from_json(order, stock_items_json: str, actor=None):
@@ -1108,11 +678,11 @@ def set_order_stock_items_from_json(order, stock_items_json: str, actor=None):
     """
     try:
         items_data = json.loads(stock_items_json or "[]")
-    except Exception:
-        items_data = []
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Invalid selected stock products.") from exc
 
     if not isinstance(items_data, list) or not items_data:
-        return None
+        raise ValueError("Select stock products again.")
 
     return set_order_stock_items(
         order=order,
@@ -1139,40 +709,41 @@ def auto_link_order_stock(order, actor=None) -> OrderStockLink:
             note="Seller does not require stock",
         )
 
-    product = match_product(order.seller, order.product_desc or "")
-
+    raw = order.product_desc or ""
+    product = match_product(order.seller, raw, allow_single_fallback=False)
     if product:
-        return set_order_stock(
-            order=order,
-            product=product,
-            qty=order.quantity,
-            raw_text=order.product_desc or "",
-            actor=actor,
-            note="Auto linked stock from order product description",
-        )
-
-    return set_order_stock(
-        order=order,
-        product=None,
-        qty=order.quantity,
-        raw_text=order.product_desc or "",
-        actor=actor,
-        note="Could not auto match stock",
-    )
+        return set_order_stock(order=order, product=product, qty=order.quantity, raw_text=raw, actor=actor)
+    parsed = split_stock_description(raw)
+    if parsed:
+        quantities = {}
+        for name, qty in parsed:
+            matched = match_product(order.seller, name, allow_single_fallback=False)
+            if not matched:
+                break
+            quantities[matched.pk] = quantities.get(matched.pk, 0) + qty
+        else:
+            if sum(quantities.values()) != order.quantity:
+                raise ValueError("Order quantity and product description do not agree. Correct one before saving.")
+            return set_order_stock_items(order, [{"product_id": pk, "qty": qty} for pk, qty in quantities.items()], actor=actor)
+    if setting.stock_mode == InventorySellerSetting.STRICT:
+        raise ValueError(f"Inventory product not found: {raw}. Choose the exact stock product.")
+    return set_order_stock(order=order, product=None, qty=order.quantity, raw_text=raw, actor=actor,
+                           note="Unmatched product: staff must review")
 
 
 def split_stock_description(raw_text):
     """Recognize the same explicit Name xQty + Name xQty format used by the UI."""
-    parts = (raw_text or "").strip().split(" + ")
+    parts = re.split(r"\s*[+＋]\s*", (raw_text or "").strip())
     parsed = []
     for part in parts:
-        match = re.fullmatch(r"(.+?)\s*[xX×]\s*(\d+)\s*", part)
+        match = re.fullmatch(r"(.+?)\s*[xX×*]\s*(\d+)\s*", part)
         if not match or int(match[2]) <= 0:
             return []
         parsed.append((match[1].strip(), int(match[2])))
     return parsed
 
 
+@transaction.atomic
 def sync_excel_order_stock(order, old_product_desc, old_quantity, actor=None, old_seller_id=None):
     """Apply an edited Excel row using the existing ledger services, atomically.
 
@@ -1193,6 +764,8 @@ def sync_excel_order_stock(order, old_product_desc, old_quantity, actor=None, ol
     if order_stock_is_closed(order) and not order_stock_is_done(order):
         if shop_changed and (old_items or (link and link.product_id)):
             raise ValueError("Cannot transfer a returned/void order with historical stock links. Reconcile stock first.")
+        if (old_items or (link and link.product_id)) and (not same_text or order.quantity != old_quantity):
+            raise ValueError("Returned/void order stock is historical. Reopen and reconcile before changing goods.")
         return clear_closed_order_reserved_display(order, actor=actor)
     if setting.stock_mode == InventorySellerSetting.NO_STOCK:
         return set_order_stock(order=order, product=None, actor=actor)
@@ -1201,13 +774,15 @@ def sync_excel_order_stock(order, old_product_desc, old_quantity, actor=None, ol
     # SQLite serializes writes; databases with row locks also lock the products.
     list(StockProduct.objects.select_for_update().filter(seller_id__in=[order.seller_id, old_seller_id or order.seller_id]).order_by("pk").values_list("pk", flat=True))
     if same_text and old_items and not shop_changed:
-        if order.quantity != sum(item.quantity for item in old_items):
-            raise ValueError("Mixed order: edit Product Desc with each product quantity (A x2 + B x3), not Qty alone.")
-        return link
+        if order.quantity == sum(item.quantity for item in old_items):
+            return link
+        if len(old_items) == 1:
+            return set_order_stock_items(order, [{"product_id": old_items[0].product_id, "qty": order.quantity}], actor=actor)
+        raise ValueError("Mixed order: edit each product quantity (A x2 + B x3), not Qty alone.")
 
     # Prefer an exact product match, so a literal product name ending in x2 is safe.
     product = None
-    if same_text and link and link.product_id and not shop_changed and link.product.seller_id == order.seller_id:
+    if same_text and link and link.product_id and not shop_changed and link.product.seller_id == order.seller_id and not split_stock_description(raw):
         product = link.product
     elif raw:
         product = match_product(order.seller, raw, allow_single_fallback=False)
@@ -1217,7 +792,9 @@ def sync_excel_order_stock(order, old_product_desc, old_quantity, actor=None, ol
         if order.quantity != total and order.quantity != old_quantity:
             raise ValueError("Qty does not equal the quantities in Product Desc.")
         if same_text and order.quantity != total:
-            raise ValueError("Edit Product Desc to change explicit product quantities.")
+            if len(parsed) != 1:
+                raise ValueError("Edit Product Desc to change explicit mixed product quantities.")
+            parsed = [(parsed[0][0], order.quantity)]
         items = {}
         for name, qty in parsed:
             matched = match_product(order.seller, name, allow_single_fallback=False)
@@ -1231,6 +808,7 @@ def sync_excel_order_stock(order, old_product_desc, old_quantity, actor=None, ol
                            note="Stock synchronized from Excel bulk update")
 
 
+@transaction.atomic
 def sync_order_status_stock(
     *,
     order,
@@ -1251,35 +829,56 @@ def sync_order_status_stock(
     if old_status == new_status:
         return None
 
-    if new_status in ["VOID", "CANCELLED", "CANCELED"]:
-        release_order_stock(
-            order,
-            actor=actor,
-            note=f"Order status changed to {new_status}",
-        )
-        release_order_stock_items(
-            order,
-            actor=actor,
-            note=f"Order status changed to {new_status}",
-        )
+    inactive = CLOSED_STOCK_STATUSES - DONE_STOCK_STATUSES
+    link = OrderStockLink.objects.filter(order=order).first()
+    if new_status in inactive:
+        if old_status in inactive:
+            return None
+        if new_status in {"RETURNED", "DONE_RETURN", "DONE RETURN"} or old_status in DONE_STOCK_STATUSES:
+            return return_order_stock_good(order, actor=actor, note=f"Order status changed to {new_status}")
+        release_order_stock(order, actor=actor, note=f"Order status changed to {new_status}")
+        release_order_stock_items(order, actor=actor, note=f"Order status changed to {new_status}")
         return None
 
-    if new_status in ["RETURNED"]:
-        return_order_stock_good(
-            order,
-            actor=actor,
-            note=f"Order status changed to {new_status}",
-        )
+    if old_status in inactive:
+        # Previously released/returned goods must be deducted again if reopened.
+        if link:
+            items = list(OrderStockItem.objects.filter(order=order))
+            if items:
+                plan = [{"product_id": i.product_id, "qty": i.quantity} for i in items]
+                # New reservation is required; prior closed allocation was released.
+                if new_status in DONE_STOCK_STATUSES:
+                    original = order.status
+                    order.status = "CREATED"
+                    try:
+                        set_order_stock_items(order, plan, actor=actor)
+                    finally:
+                        order.status = original
+                else:
+                    set_order_stock_items(order, plan, actor=actor)
+            elif link.product_id:
+                original = order.status
+                order.status = "CREATED"
+                try:
+                    set_order_stock(order=order, product=link.product, qty=link.quantity, actor=actor)
+                finally:
+                    order.status = original
+        if new_status in DONE_STOCK_STATUSES:
+            mark_order_delivered(order, actor=actor)
         return None
 
-    if new_status in ["DELIVERED", "DONE"]:
-        mark_order_delivered(
-            order,
-            actor=actor,
-            note=f"Order status changed to {new_status}",
-        )
-        return None
+    if new_status in DONE_STOCK_STATUSES:
+        return mark_order_delivered(order, actor=actor, note=f"Order status changed to {new_status}")
 
+    if old_status in DONE_STOCK_STATUSES and new_status not in CLOSED_STOCK_STATUSES and link:
+        # Undo completion: the allocation is still deducted; restore reservation display only.
+        items = list(OrderStockItem.objects.filter(order=order))
+        for item in items:
+            item.reserved_qty = item.quantity
+            item.save(update_fields=["reserved_qty"])
+        link.reserved_qty = sum(i.quantity for i in items) if items else (link.quantity if link.product_id else 0)
+        link.delivered_at = None
+        link.save(update_fields=["reserved_qty", "delivered_at", "updated_at"])
     return None
 
 
@@ -1333,7 +932,7 @@ def delete_order_stock(order, actor=None, note: str = ""):
         return None
 
     status = str(getattr(order, "status", "") or "").upper()
-    link = getattr(order, "stock_link", None)
+    link = OrderStockLink.objects.filter(order=order).select_related("product", "seller").first()
 
     with transaction.atomic():
         # Returned / Void / Cancelled should not add stock twice.
@@ -1436,7 +1035,7 @@ def restore_order_stock(order, actor=None, note: str = ""):
         return None
 
     status = str(getattr(order, "status", "") or "").upper()
-    link = getattr(order, "stock_link", None)
+    link = OrderStockLink.objects.filter(order=order).select_related("product", "seller").first()
 
     with transaction.atomic():
         # Returned / Void / Cancelled should not reserve stock again.
@@ -1606,3 +1205,18 @@ def restore_order_stock(order, actor=None, note: str = ""):
                 )
 
         return None
+
+@transaction.atomic
+def update_order_status_fields(order_id, **fields):
+    """Province COD uses QuerySet.update to preserve carrier-specific done dates.
+    Apply that exact write with an inventory transition in the same transaction.
+    """
+    from orders.models import Order
+    order = Order.objects.select_for_update().get(pk=order_id)
+    old_status = order.status
+    Order.objects.filter(pk=order.pk).update(**fields)
+    order.refresh_from_db()
+    if not order.is_deleted and old_status != order.status:
+        sync_order_status_stock(order=order, old_status=old_status, new_status=order.status,
+                                actor=order.updated_by)
+    return 1

@@ -147,6 +147,11 @@
 
             <td>
               <div class="actions">
+                {% if u.is_active and not u.account.is_archived %}
+                  {% if request.user.pk == u.pk or request.user.is_superuser and not u.is_superuser %}
+                    <a class="btn btn-role" href="{% url 'qr_login_generate' u.pk %}">{% ds_text "QR Login" %}</a>
+                  {% endif %}
+                {% endif %}
                 <a class="btn btn-role" href="{% url 'user_edit' u.id %}">{% ds_text "Set Role" %}</a>
                 <a class="btn" href="{% url 'user_edit' u.id %}">{% ds_text "Edit" %}</a>
                 <a class="btn" href="{% url 'user_change_password' u.id %}">{% ds_text "Change PW" %}</a>

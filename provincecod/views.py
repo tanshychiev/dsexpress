@@ -2,6 +2,7 @@ from datetime import datetime, time, timedelta
 from decimal import Decimal
 
 from accounts.live_scan import live_scan
+from inventory.services import update_order_status_fields
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
@@ -608,9 +609,7 @@ def batch_create(request):
                             status_before=old_status,
                         )
 
-                        Order.objects.filter(
-                            pk=order.pk
-                        ).update(
+                        update_order_status_fields(order.pk,
                             status="PROCESSING",
                             delivery_shipper=shipper,
                             updated_at=timezone.now(),
@@ -968,9 +967,7 @@ def batch_detail(request, pk):
                             status_before=old_status,
                         )
 
-                        Order.objects.filter(
-                            pk=order.pk
-                        ).update(
+                        update_order_status_fields(order.pk,
                             status="PROCESSING",
                             delivery_shipper=(
                                 batch.shipper

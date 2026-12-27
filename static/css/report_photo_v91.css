@@ -1,0 +1,18 @@
+.ds-report .report-photo-step{clear:both;margin:16px 0;padding:15px;border:1px solid #e9d2a0;border-radius:16px;background:#fff8e9}
+.report-photo-step [hidden]{display:none!important}
+.rp-heading{display:flex;gap:12px;align-items:center;margin-bottom:12px;color:#47330b}
+.rp-icon{font-size:24px}
+.rp-heading strong{display:block;font-size:17px}
+.rp-heading small{display:block;font-size:12px;color:#87621a;margin-top:3px}
+.ds-report .rp-view{overflow:hidden;border-radius:12px;background:#10271d;padding:8px}
+.rp-view video{display:block;width:100%;max-height:43vh;border-radius:8px;object-fit:contain}
+.ds-report .report-photo-step .rp-shutter{color:white;background:#087d47;font-weight:700;padding:13px;border-radius:10px}
+.ds-report .report-photo-step .rp-cancel{color:white;background:#354f42;margin-top:8px;padding:9px;border-radius:10px}
+.ds-report .report-photo-step .rp-secondary{background:#e4f3e9;color:#087d47;border-radius:10px;padding:10px}
+.ds-report .report-photo-step .rp-preview{float:none;width:100%;height:auto;max-height:38vh;object-fit:contain;background:white;border-radius:10px;margin-bottom:10px}
+.rp-file-label{display:block;font-weight:700;color:#145536;margin-top:10px}
+#rp-file{display:block;width:100%;box-sizing:border-box;padding:9px 0;font:inherit;font-size:13px}
+#rp-file::file-selector-button{border:0;border-radius:8px;color:#fff;background:#087d47;padding:12px 14px;font:inherit;font-weight:700;margin-right:7px}
+#rp-status{font-size:13px;color:#7d5811;line-height:1.5;margin-bottom:0}
+.report-photo-step[data-ready-state="1"]{background:#edf8ef;border-color:#b1dbc1}
+.report-photo-step[data-ready-state="1"] #rp-status{color:#087d47}

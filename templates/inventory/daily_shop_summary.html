@@ -54,7 +54,7 @@
   <form method="get" action="{% url 'inventory:daily_summary' %}" class="inv-filter">
     <div class="form-row shop-picker" id="daily-shop-picker">
       <label for="summary-seller" id="summary-seller-label">{% ds_text "Shop name" %}</label>
-      <select class="ds-input" name="seller_id" id="summary-seller" required><option value="">{% ds_text "Choose shop" %}</option>{% for shop in sellers %}<option value="{{ shop.pk }}" data-shop-name="{{ shop.name }}" data-shop-code="{{ shop.code }}" data-inactive="{% if not shop.is_active %}1{% else %}0{% endif %}" {% if seller.pk == shop.pk %}selected{% endif %}>{{ shop.name }} — {{ shop.code }}{% if not shop.is_active %} (Inactive){% endif %}</option>{% endfor %}</select>
+      <select class="ds-input" name="seller_id" id="summary-seller" required><option value="">{% ds_text "Choose shop" %}</option>{% for shop in sellers %}<option value="{{ shop.pk }}" data-shop-name="{{ shop.name }}" data-shop-code="{{ shop.code }}" data-inactive="{% if not shop.is_active %}1{% else %}0{% endif %}" {% if seller.pk == shop.pk %}selected{% endif %}>{{ shop.name }} — {{ shop.code }}{% if shop.phone %} · {{ shop.phone }}{% endif %}{% if not shop.is_active %} (Inactive){% endif %}</option>{% endfor %}</select>
       <div class="shop-picker-field" id="daily-shop-field" hidden>
         <svg class="shop-picker-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
         <input class="ds-input" id="daily-shop-search" type="text" placeholder="{% ds_text "Search shop name or code…" %}" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="daily-shop-options" spellcheck="false">
@@ -247,10 +247,10 @@ stock in
   document.addEventListener('click', event => { if (!root.contains(event.target)) close(); });
   root.addEventListener('focusout', event => { if (!root.contains(event.relatedTarget)) close(); });
   select.addEventListener('change', () => { input.value = selected()?.label || ''; syncAction(); });
-  select.required = false;
-  select.hidden = true;
-  field.hidden = false;
-  root.querySelector('#summary-seller-label').htmlFor = input.id;
+  document.addEventListener("DOMContentLoaded",()=>{
+    if(window.DSPicker){select.hidden=false;select.required=true;field.hidden=true;popup.hidden=true;root.querySelector('#summary-seller-label').htmlFor=select.id;}
+    else{select.required=false;select.hidden=true;field.hidden=false;root.querySelector('#summary-seller-label').htmlFor=input.id;}
+  });
 })();
 </script>
 {% endif %}

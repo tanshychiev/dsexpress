@@ -171,6 +171,7 @@
   }
   sellerSearch.addEventListener('input',()=>{sellerId.value='';clearTimeout(sellerTimer);sellerTimer=setTimeout(()=>searchSeller(sellerSearch.value),140)});
   sellerSearch.addEventListener('focus',()=>sellerSearch.value.trim()&&searchSeller(sellerSearch.value));
+  sellerId.addEventListener('change',()=>{resetProductChoices();scheduleDraftSave()});
 
   function resetProductChoices(){rows.querySelectorAll('.product-row').forEach(r=>clearChoice(r,true));}
   function setRowMode(row,isNew){
@@ -213,6 +214,16 @@
 
   function setupSearch(row){
     const input=row.querySelector('.product-search'),box=row.querySelector('.product-dropdown');let timer;
+    function bindPopup(){
+      if(!window.DSPicker)return;
+      window.DSPicker.bindRemote(input,row.querySelector('.product-id'),'product',{
+        legacy:box,seller:()=>sellerId.value,allowClear:true,
+        requireSeller:true,allowCreate:true,
+        onChoose:x=>setChoice(row,x,!!x.createNew),
+        onClear:()=>{clearChoice(row,true);scheduleDraftSave();}
+      });
+    }
+    if(window.DSPicker)bindPopup();else document.addEventListener('DOMContentLoaded',bindPopup,{once:true});
     const search=q=>{
       const sid=sellerId.value;if(!sid){box.innerHTML='<div class="dd-item"><div class="dd-copy"><strong>Choose Seller / Shop first</strong></div></div>';box.style.display='block';return}
       fetch(`/inventory/api/products/?seller_id=${encodeURIComponent(sid)}&q=${encodeURIComponent(q.trim())}`).then(r=>r.json()).then(d=>{

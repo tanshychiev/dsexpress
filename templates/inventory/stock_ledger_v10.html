@@ -1,0 +1,89 @@
+{% extends "inventory/base_inventory.html" %}
+{% load ds_language %}
+{% block title %}Stock Ledger | DS Express{% endblock %}
+{% block inventory_content %}
+<div class="inv-head">
+  <div><h1 class="inv-title">{% ds_text "Stock Ledger & Reconciliation" %}</h1><p class="inv-sub">Beginning → stock in / out → ending. Based on actual inventory movement time.</p></div>
+  {% if seller %}<a class="btn-green" href="?{{ query }}&amp;format=xlsx">↓ {% ds_text "Export Excel" %}</a>{% endif %}
+</div>
+<div class="inv-card">
+  <form method="get" class="inv-filter">
+    <div class="form-row"><label for="ledgerShop">{% ds_text "Shop" %}</label>
+      <select class="ds-input" name="seller_id" id="ledgerShop" required onchange="document.getElementById('ledgerProduct').value='';this.form.requestSubmit();">
+        <option value="">{% ds_text "Choose shop" %}</option>
+        {% for shop in sellers %}<option value="{{ shop.pk }}" {% if seller.pk == shop.pk %}selected{% endif %}>{{ shop.code }} — {{ shop.name }}{% if shop.phone %} · {{ shop.phone }}{% endif %}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="form-row"><label for="ledgerProduct">{% ds_text "Product" %}</label><select class="ds-input" name="product_id" id="ledgerProduct"><option value="">{% ds_text "All products" %}</option>
+      {% for product in products %}<option value="{{ product.pk }}" {% if product_id == product.pk %}selected{% endif %}>{{ product.name }} · {{ product.sku }}</option>{% endfor %}
+    </select></div>
+    <div class="form-row"><label for="ledgerFrom">{% ds_text "Beginning date" %}</label><input required id="ledgerFrom" type="date" class="ds-input" name="from_date" value="{{ start|date:'Y-m-d' }}"></div>
+    <div class="form-row"><label for="ledgerTo">{% ds_text "Ending date" %}</label><input required id="ledgerTo" type="date" class="ds-input" name="to_date" value="{{ end|date:'Y-m-d' }}"></div>
+    <button type="submit" class="btn-green">{% ds_text "Show ledger" %}</button>
+  </form>
+  <p class="muted">Cambodia time, 00:00–23:59. Stock is deducted when reserved, not when delivered. Current stock = available + pending reserved.</p>
+</div>
+{% if not seller %}
+  <div class="inv-card"><strong>{% ds_text "Choose a shop and date range to begin." %}</strong></div>
+{% else %}
+<div class="inv-card">
+  <h2 class="inv-title" style="font-size:18px">{{ seller.code }} · {{ seller.name }}</h2>
+  <div class="ds-ledger-kpis">
+    <div class="ds-ledger-kpi"><span class="muted">{% ds_text "Products" %}</span><strong>{{ totals|length }}</strong></div>
+    <div class="ds-ledger-kpi"><span class="muted">{% ds_text "Movement entries" %}</span><strong>{{ details|length }}</strong></div>
+    <div class="ds-ledger-kpi"><span class="muted">{% ds_text "Orders to review" %}</span><strong>{{ issues|length }}</strong><a href="#ledger-audit">{% ds_text "View issues" %}</a></div>
+  </div>
+  <div class="inv-table-wrap"><table class="inv-table ds-ledger-table">
+    <thead><tr><th>{% ds_text "Product / SKU" %}</th><th>{% ds_text "Beginning" %}</th><th>{% ds_text "Stock In" %}</th><th>{% ds_text "Stock Out" %}</th><th>{% ds_text "Returns / releases" %}</th><th>{% ds_text "Manual ±" %}</th><th>{% ds_text "Confirm ±" %}</th><th>{% ds_text "Ending" %}</th><th>{% ds_text "Available now" %}</th><th>{% ds_text "Reserved now" %}</th><th>{% ds_text "Opening basis" %}</th></tr></thead>
+    <tbody>{% for row in totals %}<tr>
+      <td><strong>{{ row.product.name }}</strong><div class="muted">{{ row.product.sku }}</div></td>
+      <td>{{ row.opening }}</td><td class="ds-ledger-positive">+{{ row.stock_in }}</td><td class="ds-ledger-negative">−{{ row.stock_out }}</td><td>{{ row.credit }}</td><td>{{ row.adjustment }}</td><td>{{ row.snapshot }}</td><td><strong>{{ row.closing }}</strong></td><td>{{ row.available_now }}</td><td>{{ row.reserved_now }}</td><td class="ds-ledger-note muted">{{ row.opening_source }}</td>
+    </tr>{% empty %}<tr><td colspan="11">No inventory products for this shop.</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <p class="muted">Ending = Beginning + In − Out + returns/releases + adjustments + confirmation changes. Available now can differ from the historical ending date.</p>
+</div>
+<div class="inv-card">
+  <div class="inv-head"><h2 class="inv-title" style="font-size:18px">Daily balances</h2><input class="ds-input" style="max-width:280px" type="search" placeholder="Search date, product or SKU" data-filter-table="ledgerDaily"></div>
+  <div class="inv-table-wrap ds-ledger-scroll"><table id="ledgerDaily" class="inv-table ds-ledger-table">
+    <thead><tr><th>Date</th><th>{% ds_text "Product" %}</th><th>{% ds_text "Beginning" %}</th><th>{% ds_text "Stock In" %}</th><th>{% ds_text "Stock Out" %}</th><th>{% ds_text "Returns / releases" %}</th><th>{% ds_text "Manual ±" %}</th><th>{% ds_text "Confirm ±" %}</th><th>{% ds_text "Ending" %}</th></tr></thead>
+    <tbody>{% for row in daily %}<tr><td>{{ row.date|date:"d-m-Y" }}</td><td>{{ row.product.name }} <span class="muted">{{ row.product.sku }}</span></td><td>{{ row.opening }}</td><td class="ds-ledger-positive">{{ row.stock_in }}</td><td class="ds-ledger-negative">{{ row.stock_out }}</td><td>{{ row.credit }}</td><td>{{ row.adjustment }}</td><td>{{ row.snapshot }}</td><td><strong>{{ row.closing }}</strong></td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+<div class="inv-card">
+  <div class="inv-head"><h2 class="inv-title" style="font-size:18px">Movement detail</h2><input class="ds-input" style="max-width:280px" type="search" placeholder="Tracking, product, staff, note…" data-filter-table="ledgerDetail"></div>
+  <div class="inv-table-wrap ds-ledger-scroll"><table class="inv-table ds-ledger-table" id="ledgerDetail">
+    <thead><tr><th>Date / time</th><th>{% ds_text "Product" %}</th><th>Movement</th><th>Tracking</th><th>Before</th><th>Change</th><th>After</th><th>Staff</th><th>Note</th></tr></thead>
+    <tbody>{% for row in details %}<tr>
+      <td>{{ row.stamp|date:"d-m-Y H:i:s" }}</td><td>{{ row.product.name }}<div class="muted">{{ row.product.sku }}</div></td><td>{{ row.kind }}<div class="muted">{{ row.ref }}</div></td>
+      <td>{% if row.order_id %}<a href="{% url 'order_created' pk=row.order_id %}">{{ row.tracking }}</a>{% else %}—{% endif %}</td>
+      <td>{{ row.before }}</td><td class="{% if row.delta < 0 %}ds-ledger-negative{% elif row.delta > 0 %}ds-ledger-positive{% endif %}">{{ row.delta }}</td><td>{{ row.after }}</td><td>{{ row.actor }}</td><td class="ds-ledger-note">{{ row.note }}</td>
+    </tr>{% empty %}<tr><td colspan="9">No stock movements in this period.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</div>
+<div class="inv-card" id="ledger-audit">
+  <div class="inv-head"><div><h2 class="inv-title" style="font-size:18px">Order stock audit · {{ issues|length }}</h2><p class="muted">Current quantity and links compared with the lifetime order movement ledger. Includes orders created, completed or moved in this date range.</p></div><input class="ds-input" style="max-width:280px" type="search" placeholder="Find tracking / issue" id="auditSearch"></div>
+  <div class="ds-ledger-audit" id="auditCards">
+  {% for issue in issues %}
+    <article class="ds-ledger-issue">
+      <strong><a href="{% url 'order_created' pk=issue.order.pk %}">{{ issue.order.tracking_no }}</a> · {{ issue.order.status }}</strong><p>{{ issue.order.product_desc }} · Qty {{ issue.order.quantity }}</p>
+      <p class="ds-ledger-negative">{{ issue.reasons }}</p>
+      <div class="inv-filter"><div><span class="muted">Expected products</span><br>{{ issue.expected }}</div><div><span class="muted">Linked products</span><br>{{ issue.linked }}</div><div><span class="muted">Net deducted</span><br>{{ issue.actual }}</div><div><span class="muted">Suggested signed correction</span><br>{{ issue.correction }}</div></div>
+      <div class="ds-ledger-actions" style="margin-top:10px">
+        <a class="btn-soft" href="{% url 'order_created' pk=issue.order.pk %}">Review order</a>
+        {% if issue.safe and request.user.is_superuser %}
+          <form method="post" action="{% url 'inventory:repair_stock_order' issue.order.pk %}" onsubmit="return confirm('Apply ONLY the displayed net stock correction? Original ledger records will be preserved.');">{% csrf_token %}<input type="hidden" name="signature" value="{{ issue.signature }}"><button class="btn-green">Apply reviewed correction</button></form>
+        {% else %}<span class="muted">{{ issue.manual_reason }}</span>{% endif %}
+      </div>
+    </article>
+  {% empty %}<p>No inconsistencies detected in the selected orders.</p>{% endfor %}</div>
+</div>
+{% endif %}
+<script>
+document.querySelectorAll('[data-filter-table]').forEach(input=>input.addEventListener('input',()=>{
+  const q=input.value.toLowerCase().trim();document.getElementById(input.dataset.filterTable).querySelectorAll('tbody tr').forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(q));
+}));
+document.getElementById('auditSearch')?.addEventListener('input',e=>{
+  const q=e.target.value.toLowerCase().trim();document.querySelectorAll('#auditCards article').forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(q));
+});
+</script>
+{% endblock %}

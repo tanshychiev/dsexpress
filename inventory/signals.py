@@ -1,62 +1,36 @@
+"""Synchronize ordinary model edits; explicit create/import services remain authoritative."""
 from django.db.models.signals import pre_save, post_save
 from django.dispatch import receiver
-
 from orders.models import Order
-
-from .services import sync_order_status_stock
+from .services import sync_order_status_stock, sync_excel_order_stock, CLOSED_STOCK_STATUSES
 
 
 @receiver(pre_save, sender=Order)
-def remember_old_order_status(sender, instance, **kwargs):
-    if not instance.pk:
-        instance._old_status_for_stock = None
-        return
-
-    try:
-        old = Order.objects.only("status").get(pk=instance.pk)
-        instance._old_status_for_stock = old.status
-    except Order.DoesNotExist:
-        instance._old_status_for_stock = None
+def remember_old_order(sender, instance, raw=False, using=None, **kwargs):
+    instance._old_stock_order = None
+    if not raw and instance.pk and not getattr(instance, "_skip_stock_signal", False):
+        instance._old_stock_order = (Order.objects.using(using).select_for_update()
+            .filter(pk=instance.pk).values("status", "seller_id", "product_desc", "quantity", "is_deleted").first())
 
 
 @receiver(post_save, sender=Order)
-def sync_stock_after_order_status_change(sender, instance, created, **kwargs):
-    """
-    IMPORTANT:
-    Do not auto-link stock when order is created.
-
-    Why:
-    create_order/import_orders already call:
-    - auto_link_order_stock()
-    - set_order_stock_items()
-
-    If signal also auto-links on create, history becomes:
-    -20, +20, -20
-
-    So signal only handles status change:
-    - VOID/CANCEL = stock back
-    - RETURNED = stock back
-    - DELIVERED/DONE = clear reserved
-    """
-
-    if getattr(instance, "_skip_stock_signal", False):
+def sync_stock_after_order_save(sender, instance, created, raw=False, using=None, **kwargs):
+    if raw or created or getattr(instance, "_skip_stock_signal", False):
         return
-
-    if getattr(instance, "is_deleted", False):
+    old = getattr(instance, "_old_stock_order", None)
+    if not old or old["is_deleted"] or instance.is_deleted:
         return
-
-    if created:
-        return
-
-    old_status = getattr(instance, "_old_status_for_stock", None)
-
-    if old_status and old_status != instance.status:
-        try:
-            sync_order_status_stock(
-                order=instance,
-                old_status=old_status,
-                new_status=instance.status,
-                actor=getattr(instance, "updated_by", None),
-            )
-        except Exception:
-            pass
+    # Use persisted fields, not other unsaved attributes on update_fields saves.
+    saved = Order.objects.using(using).get(pk=instance.pk)
+    actor = saved.updated_by
+    changed = any(old[key] != getattr(saved, key) for key in ("seller_id", "product_desc", "quantity"))
+    if changed:
+        new_status = saved.status
+        if old["status"] != new_status and old["status"] in CLOSED_STOCK_STATUSES:
+            raise ValueError("Reopen the order before changing its goods in a separate edit.")
+        saved.status = old["status"]
+        sync_excel_order_stock(saved, old["product_desc"], old["quantity"], actor=actor, old_seller_id=old["seller_id"])
+        saved.status = new_status
+        instance.product_desc, instance.quantity = saved.product_desc, saved.quantity
+    if old["status"] != saved.status:
+        sync_order_status_stock(order=saved, old_status=old["status"], new_status=saved.status, actor=actor)

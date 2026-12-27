@@ -47,6 +47,11 @@ def counts(request):
     active=qs.filter(review_status='PENDING')
     # Revision includes the latest case and reply, and changes when a case is resolved.
     payload={'open':active.count(),'revision':str(active.aggregate(last=Max('pk'))['last'])+':'+str(SupportMessage.objects.filter(case__in=qs).aggregate(last=Max('pk'))['last'])}
+    if staff:
+        latest=active.select_related('item__order','item__assignment__shipper','report_order','report_shipper').defer('jpeg').order_by('-created_at','-pk').first()
+        if latest:
+            payload['latest_report']={'shipper':latest.case_shipper.name,'tracking':latest.case_order.tracking_no,
+                'reason':latest.note[:500],'url':reverse('shipdispatch:support_thread',args=[latest.pk])}
     if not staff:
         unread=SupportMessage.objects.filter(case__in=qs,from_staff=True,pk__gt=F('case__shipper_seen_message_id'))
         cases=list(unread.values('case_id','case__item_id').annotate(latest=Max('pk')).order_by('-latest'))
@@ -238,17 +243,18 @@ def unassigned_case(request,code):
         return HttpResponseForbidden('Tracking number not found or unavailable for reporting.')
     pending=DeliveryUpdate.objects.filter(item__isnull=True,report_order=order,report_shipper=shipper,
         kind=DeliveryUpdate.REMARK,review_status='PENDING').first()
-    if pending: return redirect(reverse('shipdispatch:support_thread',args=[pending.pk])+('?scan_flow=1' if request.GET.get('scan_flow')=='1' else ''))
+    if pending and pending.has_photo and not pending.purged_at:
+        return redirect(reverse('shipdispatch:support_thread',args=[pending.pk])+('?scan_flow=1' if request.GET.get('scan_flow')=='1' else ''))
     error=''
     if request.method=='POST':
         try:
             with transaction.atomic():
-                note=build_reason(request.POST)
-                voice,mime=audio_upload(request.FILES.get('voice'))
-                if note==VOICE_REASON_INTERNAL: raise DispatchError('Enter a written reason or record voice.')
+                note=pending.note if pending else build_reason(request.POST)
+                voice,mime=(None,'') if pending else audio_upload(request.FILES.get('voice'))
+                if not pending and note==VOICE_REASON_INTERNAL: raise DispatchError('Enter a written reason or record voice.')
                 if voice and not note:
                     note=VOICE_REASON_INTERNAL
-                case=submit_unassigned_report(shipper,request.user,code,note,request.FILES.get('photo'))
+                case=submit_unassigned_report(shipper,request.user,code,note,request.FILES.get('photo'),existing_case_id=pending.pk if pending else None)
                 if voice:
                     if case.note==VOICE_REASON_INTERNAL and not case.support_voice_reason:
                         case.support_voice_reason=True;case.save(update_fields=['support_voice_reason'])
@@ -257,7 +263,7 @@ def unassigned_case(request,code):
             return redirect('shipdispatch:support_thread',pk=case.pk)
         except (DispatchError,OperationalError,IntegrityError) as exc:
             error=str(exc) if isinstance(exc,DispatchError) else 'Collection changed. Refresh and try again.'
-    return render(request,'shipdispatch/support_order.html',{'item':None,'order':order,'preassignment':True,'available':True,'error':error,'staff':False})
+    return render(request,'shipdispatch/support_order.html',{'item':None,'order':order,'preassignment':True,'existing_report':pending,'available':True,'error':error,'staff':False})
 
 # DS_CHAT_IMAGE_V1
 @never_cache

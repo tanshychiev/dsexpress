@@ -902,6 +902,14 @@
     }
   });
 
+  function clearManualGoods(){
+    selectedGoods = [];
+    hiddenItems.value = "";
+    selectedBox.innerHTML = '<div class="muted">Manual goods entry. Stock will be matched on save.</div>';
+  }
+  productInput.addEventListener("input", clearManualGoods);
+  qtyInput?.addEventListener("input", clearManualGoods);
+  document.getElementById("seller_id")?.addEventListener("change", clearManualGoods);
   renderSelectedGoods();
 })();
 </script>

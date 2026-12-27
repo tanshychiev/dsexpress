@@ -470,24 +470,20 @@ def _soft_delete_queryset(qs, user):
 # ============================================================
 @login_required
 def seller_autocomplete(request):
+    if not request.user.is_staff:
+        return JsonResponse({"results": [], "count": 0}, status=403)
     q = (request.GET.get("q") or "").strip()
 
-    qs = Seller.objects.all().order_by("name")
-
-    if q:
-        qs = qs.filter(
-            Q(name__icontains=q) |
-            Q(code__icontains=q)
-        )
-
-    data = []
-    for s in qs[:20]:
-        data.append({
-            "id": s.id,
-            "name": s.name,
-            "code": s.code,
-            "text": s.name,
-        })
+    qs = Seller.objects.filter(is_active=True).order_by("name", "code")
+    for term in q.split()[:8]:
+        qs = qs.filter(Q(name__icontains=term) | Q(code__icontains=term) | Q(phone__icontains=term))
+    try:
+        page = max(1, min(int(request.GET.get("page", "1")), 10000))
+    except ValueError:
+        page = 1
+    limit = 40
+    data = [{"id": v.id, "name": v.name, "code": v.code, "phone": v.phone, "text": v.name}
+            for v in qs[(page-1)*limit:page*limit]]
 
     return JsonResponse({
         "debug_q": q,
@@ -1601,35 +1597,35 @@ def create_order(request: HttpRequest):
                     is_active=True,
                 ).first()
 
-            with transaction.atomic():
-                o = Order.objects.create(
-                    tracking_no=f"TEMP-{timezone.now().timestamp()}",
-                    seller=seller,
-                    seller_code=seller.code or "",
-                    seller_name=seller_name or None,
-                    seller_order_code=seller_order_code or None,
-                    product_desc=product_desc or None,
-                    quantity=quantity,
-                    price=price,
-                    cod=cod,
-                    delivery_fee=delivery_fee,
-                    additional_fee=additional_fee,
-                    province_fee=province_fee,
-                    delivery_shipper=shipper,
-                    receiver_name=receiver_name or None,
-                    receiver_phone=receiver_phone or None,
-                    receiver_address=receiver_address or None,
-                    remark=remark or None,
-                    reason=reason or None,
-                    status=Order.STATUS_CREATED,
-                )
+            try:
+                with transaction.atomic():
+                    o = Order.objects.create(
+                        tracking_no=f"TEMP-{timezone.now().timestamp()}",
+                        seller=seller,
+                        seller_code=seller.code or "",
+                        seller_name=seller_name or None,
+                        seller_order_code=seller_order_code or None,
+                        product_desc=product_desc or None,
+                        quantity=quantity,
+                        price=price,
+                        cod=cod,
+                        delivery_fee=delivery_fee,
+                        additional_fee=additional_fee,
+                        province_fee=province_fee,
+                        delivery_shipper=shipper,
+                        receiver_name=receiver_name or None,
+                        receiver_phone=receiver_phone or None,
+                        receiver_address=receiver_address or None,
+                        remark=remark or None,
+                        reason=reason or None,
+                        status=Order.STATUS_CREATED,
+                    )
 
-                apply_pricing(o)
+                    apply_pricing(o)
 
-                o.tracking_no = _make_tracking_no()
-                o.save()
+                    o.tracking_no = _make_tracking_no()
+                    o.save()
 
-                try:
                     from inventory.services import (
                         auto_link_order_stock,
                         set_order_stock_items_from_json,
@@ -1644,11 +1640,12 @@ def create_order(request: HttpRequest):
                     else:
                         auto_link_order_stock(o, actor=request.user)
 
-                except Exception as e:
-                    messages.warning(
-                        request,
-                        f"Order created, but inventory stock was not linked: {e}",
-                    )
+            except Exception as e:
+                errors.append(f"Order not created: {e}")
+                return render(request, "orders/create_order.html", {
+                    "errors": errors, "form_data": form_data, "sellers": sellers,
+                    "selected_seller_id": seller_id, "seller_search_display": seller_search_display,
+                })
 
             add_audit_log(
                 module=AuditLog.MODULE_ORDER,
@@ -1943,32 +1940,34 @@ def order_edit(request: HttpRequest, pk: int):
             order.updated_at = timezone.now()
             order.updated_by = request.user
 
-            # Stop possible order post_save signal from auto-linking stock again.
-            # We manually sync inventory below only when shop/goods/qty/stock items changed.
-            order._skip_stock_signal = True
-            order.save()
-
-            if stock_related_changed:
-                try:
-                    from inventory.services import (
-                        auto_link_order_stock,
-                        set_order_stock_items_from_json,
-                    )
-
-                    if stock_items_json_has_items:
-                        set_order_stock_items_from_json(
-                            order=order,
-                            stock_items_json=stock_items_json,
-                            actor=request.user,
-                        )
-                    else:
-                        auto_link_order_stock(order, actor=request.user)
-
-                except Exception as e:
-                    messages.warning(
-                        request,
-                        f"Order updated, but inventory stock was not linked: {e}",
-                    )
+            try:
+                with transaction.atomic():
+                    locked = Order.objects.select_for_update().get(pk=order.pk)
+                    if any(getattr(locked, k) != old_snapshot[k] for k in ("seller_id", "product_desc", "quantity")):
+                        raise ValueError("Order stock changed while you were editing. Reload the order and try again.")
+                    order._skip_stock_signal = True
+                    order.save()
+                    if stock_related_changed:
+                        from inventory.services import sync_excel_order_stock, set_order_stock_items, validated_stock_items
+                        # Only trust picker selections when they agree with the submitted description and quantity.
+                        if stock_items_changed and stock_items_json_has_items:
+                            plan = validated_stock_items(order, parsed_stock_items)
+                            from inventory.models import StockProduct
+                            names = {p.pk: p.name for p in StockProduct.objects.filter(pk__in=[x["product_id"] for x in plan])}
+                            canonical = " + ".join(f'{names[x["product_id"]]} x{x["qty"]}' for x in plan)
+                            if canonical.strip() != (order.product_desc or "").strip() or sum(x["qty"] for x in plan) != order.quantity:
+                                raise ValueError("Goods picker, description and quantity disagree. Choose goods again or edit the description.")
+                            set_order_stock_items(order, plan, actor=request.user)
+                        else:
+                            sync_excel_order_stock(order, old_snapshot["product_desc"], old_snapshot["quantity"],
+                                                   actor=request.user, old_seller_id=old_snapshot["seller_id"])
+            except Exception as e:
+                errors.append(f"Order not saved: {e}")
+                return render(request, "orders/order_edit.html", {
+                    "order": order, "errors": errors, "sellers": sellers,
+                    "is_done_or_delivered": is_done_or_delivered, "is_admin_user": is_admin,
+                    "receiver_only_edit": receiver_only_edit,
+                })
 
             new_snapshot = {
                 "tracking_no": order.tracking_no,

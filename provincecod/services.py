@@ -1,5 +1,7 @@
 from decimal import Decimal, ROUND_HALF_UP
 
+from inventory.services import update_order_status_fields
+
 from django.db import transaction
 from django.utils import timezone
 
@@ -124,7 +126,7 @@ def remove_pending_item(item, user):
     old_status = str(order.status or "").upper()
     restore_status = item.status_before or "INBOUND"
 
-    Order.objects.filter(pk=order.pk).update(
+    update_order_status_fields(order.pk,
         status=restore_status,
         cod=item.original_cod,
         delivery_shipper=None,
@@ -168,7 +170,7 @@ def cancel_pending_batch(batch, user):
         old_status = str(order.status or "").upper()
         restore_status = item.status_before or "INBOUND"
 
-        Order.objects.filter(pk=order.pk).update(
+        update_order_status_fields(order.pk,
             status=restore_status,
             cod=item.original_cod,
             delivery_shipper=None,
@@ -271,7 +273,7 @@ def complete_batch_sent(batch, user):
 
         # Province COD orders now use the real Order status SENT.
         # update() keeps the selected done_at date.
-        Order.objects.filter(pk=order.pk).update(
+        update_order_status_fields(order.pk,
             cod=ZERO,
             delivery_fee=ZERO,
             province_fee=item.province_fee,
@@ -370,7 +372,7 @@ def _transition_item(
     item.save(update_fields=list(dict.fromkeys(update_fields)))
 
     if order_status and old_order_status != order_status:
-        Order.objects.filter(pk=item.order_id).update(
+        update_order_status_fields(item.order_id,
             status=order_status,
             updated_at=now,
             updated_by=user,
@@ -474,7 +476,7 @@ def correct_item_status(item, user, target_status, reason):
     item.save(update_fields=list(dict.fromkeys(update_fields)))
 
     new_order_status = order_status_map[target_status]
-    Order.objects.filter(pk=item.order_id).update(
+    update_order_status_fields(item.order_id,
         status=new_order_status,
         updated_at=now,
         updated_by=user,
@@ -642,7 +644,7 @@ def mark_item_paid(item, user, carrier_fee=None, carrier_reference="", note=""):
 
     # A paid COD parcel must remain delivered in the normal Order workflow.
     if old_order_status != "DELIVERED":
-        Order.objects.filter(pk=item.order_id).update(
+        update_order_status_fields(item.order_id,
             status="DELIVERED",
             updated_at=now,
             updated_by=user,
@@ -739,9 +741,7 @@ def mark_item_returning(
         ]
     )
 
-    Order.objects.filter(
-        pk=item.order_id
-    ).update(
+    update_order_status_fields(item.order_id,
         status="RETURN_ASSIGNED",
         updated_at=now,
         updated_by=user,
@@ -790,7 +790,7 @@ def mark_item_return_received(item, user, received_person="", note=""):
         },
     )
 
-    Order.objects.filter(pk=item.order_id).update(
+    update_order_status_fields(item.order_id,
         status="RETURNED",
         updated_at=timezone.now(),
         updated_by=user,

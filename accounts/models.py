@@ -112,3 +112,27 @@ class LiveScanDraft(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["user", "workflow"], name="unique_staff_live_scan_workflow"),
         ]
+
+
+class NavigationPin(models.Model):
+    """Personal shortcuts; do not grant access to a page."""
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    path = models.CharField(max_length=250)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=['user', 'path'], name='unique_ds_user_navigation_pin')]
+        ordering = ['created_at', 'pk']
+
+
+class OneTimeLoginCode(models.Model):
+    """Short-lived bearer credential; only the SHA-256 digest is persisted."""
+    digest = models.CharField(max_length=64, unique=True)
+    target = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='ds_qr_login_codes')
+    issuer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='ds_issued_qr_codes')
+    fingerprint = models.CharField(max_length=64)
+    issuer_fingerprint = models.CharField(max_length=64)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField(db_index=True)
+    used_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)

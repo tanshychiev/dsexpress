@@ -1,10 +1,12 @@
 from django.urls import path
 
-from . import views, history_views
+from . import views, history_views, ledger_v10
 
 app_name = "inventory"
 
 urlpatterns = [
+    path("ledger/", ledger_v10.stock_ledger, name="stock_ledger"),
+    path("ledger/repair/<int:order_id>/", ledger_v10.repair_order, name="repair_stock_order"),
     # Inventory main pages
     path("", views.inventory_list, name="list"),
     path("daily-summary/", views.daily_shop_summary, name="daily_summary"),

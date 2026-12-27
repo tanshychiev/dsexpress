@@ -1080,7 +1080,20 @@ document.addEventListener("DOMContentLoaded", function () {
     }
   });
 
+  function clearManualGoods(){
+    selectedGoods = [];
+    hiddenItems.value = "";
+    selectedBox.innerHTML = '<div class="muted">Manual goods entry. Stock will be matched on save.</div>';
+  }
+  productInput.addEventListener("input", clearManualGoods);
+  qtyInput?.addEventListener("input", clearManualGoods);
+  document.getElementById("seller_id")?.addEventListener("change", clearManualGoods);
+  const originalDescription = productInput.value;
+  const originalQuantity = qtyInput?.value;
   renderSelectedGoods();
+  productInput.value = originalDescription;
+  if (qtyInput) qtyInput.value = originalQuantity;
+  hiddenItems.value = ""; // existing allocation is not an explicit new selection
 })();
 </script>
 {% endblock %}

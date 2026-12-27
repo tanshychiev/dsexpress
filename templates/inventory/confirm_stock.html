@@ -267,7 +267,7 @@
             <div>
               <strong>{% ds_text "Confirm product stock" %}</strong>
               <div class="muted" style="margin-top:4px;">
-                {% ds_text "Real Qty already filled by system available qty. Change only the wrong one." %}
+                {% ds_text "Count goods and choose the correct basis. A physical total includes reserved goods; available excludes them. Blank rows are skipped." %}
               </div>
             </div>
 
@@ -276,6 +276,7 @@
             </button>
           </div>
 
+          <div class="form-row" style="margin-bottom:12px;max-width:400px"><label for="countBasis">Count basis</label><select class="ds-input" id="countBasis" name="count_basis"><option value="available">Available only (exclude reserved)</option><option value="physical">Physical total (include reserved)</option></select></div>
           <div class="confirm-table-wrap">
             <table class="confirm-table">
               <thead>
@@ -341,7 +342,7 @@
                         type="number"
                         min="0"
                         name="real_qty_{{ row.product.id }}"
-                        value="{{ row.available_qty }}"
+                        placeholder="Count qty"
                       >
                     </td>
 

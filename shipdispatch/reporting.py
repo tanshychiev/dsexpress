@@ -22,20 +22,33 @@ def unassigned_order(code, *, lock=False):
     return order
 
 @transaction.atomic
-def submit_unassigned_report(shipper, user, code, note, upload=None):
+def submit_unassigned_report(shipper, user, code, note, upload=None, *, existing_case_id=None):
     from .views import shipper_of
     actor=shipper_of(user)
     if not actor or actor.pk!=shipper.pk:
         raise DispatchError('Shipper access required.')
     unlocked()
     order=unassigned_order(code, lock=True)
-    pending=DeliveryUpdate.objects.filter(item__isnull=True, report_order=order, report_shipper=shipper,
+    pending=DeliveryUpdate.objects.select_for_update().filter(item__isnull=True, report_order=order, report_shipper=shipper,
         kind=DeliveryUpdate.REMARK, review_status='PENDING').first()
+    if existing_case_id is not None and (not pending or pending.pk!=existing_case_id):
+        raise DispatchError("Case is already resolved.")
+    if pending and pending.has_photo and not pending.purged_at:
+        return pending
+    if not upload:
+        raise DispatchError('Take a parcel photo before submitting the report.')
+    jpeg=normalize_image(upload)
     if pending:
+        # Older open reports may predate the required-photo rule. Attach the
+        # missing photo to the same case without changing its original reason.
+        pending.jpeg=jpeg
+        pending.has_photo=True
+        pending.purged_at=None
+        pending.save(update_fields=['jpeg','has_photo','purged_at'])
+        SupportMessage.objects.create(case=pending,author=user,from_staff=False,system=True,text='បានបន្ថែមរូបថតឥវ៉ាន់ / Parcel photo added')
         return pending
     if not note.strip() or len(note)>500:
         raise DispatchError('Enter a reason or remark.')
-    jpeg=normalize_image(upload) if upload else None
     return DeliveryUpdate.objects.create(report_order=order,report_shipper=shipper,
         report_order_updated_at=order.updated_at or order.created_at, kind=DeliveryUpdate.REMARK,
         note=note,created_by=user,jpeg=jpeg,has_photo=bool(jpeg))

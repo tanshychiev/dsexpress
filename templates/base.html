@@ -4,6 +4,7 @@
 <html lang="{% ds_lang %}">
 <head>
 {% include "includes/ds_language_head.html" %}
+{% if request.user.is_authenticated and request.user.is_staff %}<link rel="stylesheet" href="{% static 'css/personal_nav_v91.css' %}?v=1">{% endif %}
 
   <meta charset="utf-8">
 
@@ -910,6 +911,7 @@
 
 <link rel="stylesheet" href="{% static 'css/mobile_refresh.css' %}?v=20261225v5">
 <script defer src="{% static 'js/mobile_refresh.js' %}?v=20261223"></script>
+{% include "includes/ds_ui_v10.html" %}
 </head>
 
 <body{% if request.system_lock and request.system_lock.active %} class="system-is-locked"{% endif %}>
@@ -932,6 +934,14 @@
 
       <nav class="menu" aria-label="{% ds_text "Main navigation" %}">
         {% customer_upload_pending_count as customer_upload_pending_count %}
+        {% if request.user.is_authenticated and request.user.is_staff %}
+        <div id="ds-personal-nav" class="ds-pin-section" data-url="{% url 'navigation_pins' %}" data-pin="{% ds_text 'Pin' %}" data-unpin="{% ds_text 'Unpin' %}">
+          <div class="ds-pin-heading" hidden>{% ds_text "Pinned shortcuts" %}</div>
+          <div class="ds-pin-list menu-group"></div>
+          <div class="ds-pin-error" hidden role="alert">{% ds_text "Could not save shortcut. Try again." %}</div>
+        </div>
+        <script defer src="{% static 'js/personal_nav_v91.js' %}?v=1"></script>
+        {% endif %}
 
         <div class="menu-title open" data-target="group-orders">{% ds_text "Orders" %}</div>
         <div class="menu-group" id="group-orders">
@@ -1105,8 +1115,8 @@
           <a class="menu-item" href="/shipper-app/control/">
             <span class="menu-icon-wrap">&#9745;</span><span class="menu-label">{% ds_text "Shipper Assignment" %}</span>
           </a>
-          <a class="menu-item" href="/shipper-app/control/remarks/"><span class="menu-icon-wrap">&#128172;</span><span class="menu-label">{% ds_text "Shipper Support" %} <b id="ds-support-count" style="color:#b45309"></b></span></a>
-          <script>(function(){let last=null;async function ping(){try{const r=await fetch('/shipper-app/support/counts/',{cache:'no-store'});if(!r.ok)return;const d=await r.json();const el=document.getElementById('ds-support-count');if(el)el.textContent=d.open?'('+d.open+')':'';if(last!==null&&d.open>last)document.title='('+d.open+') Shipper Support';last=d.open;}catch(e){}}ping();setInterval(ping,5000)})();</script>
+          <a class="menu-item" href="/shipper-app/control/remarks/"><span class="menu-icon-wrap">&#128172;</span><span class="menu-label">{% ds_text "Shipper Support" %} <b data-ds-support-count style="color:#ffd078"></b></span></a>
+          
           {% endif %}
 
           <a class="menu-item {% if request.resolver_match and request.resolver_match.url_name == 'clearpp_list' or request.resolver_match and request.resolver_match.url_name == 'clearpp_settings' or request.resolver_match and request.resolver_match.url_name == 'clearpp_detail' or request.resolver_match and request.resolver_match.url_name == 'clearpp_toggle_tick' or request.resolver_match and request.resolver_match.url_name == 'clearpp_set_tick_many' or request.resolver_match and request.resolver_match.url_name == 'clearpp_clear_delivery' or request.resolver_match and request.resolver_match.url_name == 'clearpp_undo_clear' or request.resolver_match and request.resolver_match.url_name == 'clearpp_cancel' %}active{% endif %}" href="{% url 'clearpp_list' %}" title="{% ds_text "Update delivery status and collect COD from Phnom Penh shippers" %}">
@@ -1214,6 +1224,10 @@
               </svg>
             </span>
             <span class="menu-label">{% ds_text "Stock History" %}</span>
+          </a>
+          <a class="menu-item {% if request.resolver_match.url_name == 'stock_ledger' %}active{% endif %}" href="{% url 'inventory:stock_ledger' %}">
+            <span class="menu-icon-wrap"><svg class="menu-icon" viewBox="0 0 24 24"><path d="M5 3h14v18H5zM9 3v18M12 8h4M12 12h4M12 16h4"/></svg></span>
+            <span class="menu-label">{% ds_text "Stock Ledger" %}</span>
           </a>
         </div>
 
@@ -1396,6 +1410,7 @@
             <div class="system-lock-pill" title="{{ request.system_lock.reason|default:'System editing is paused' }}">{% ds_text "SYSTEM LOCKED" %}</div>
           {% endif %}
 
+          {% if request.user.is_authenticated and request.user.is_staff %}<a class="ds-qr-self" href="{% url 'qr_login_generate' request.user.pk %}" title="{% ds_text 'One-time QR login' %}" aria-label="{% ds_text 'One-time QR login' %}"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 14h3v3M14 18v3h3M18 18h3v3"/></svg><span>{% ds_text "QR Login" %}</span></a>{% endif %}
           <div class="user-mini">
             <div class="user-badge">DS</div>
             <div class="user-meta">
@@ -1407,6 +1422,13 @@
       </header>
 
       <section class="content">
+        {% if request.user.is_authenticated and request.user.is_staff and request.user.is_superuser or request.user.is_authenticated and request.user.is_staff and perms.shipdispatch.change_assignment %}
+        <div id="ds-office-alert" class="ds-office-alert" hidden data-url="{% url 'shipdispatch:support_counts' %}" role="status">
+          <div><strong>{% ds_text "Shipper reports awaiting confirmation" %}</strong><p class="ds-office-note"></p></div>
+          <a class="ds-office-alert-link" href="{% url 'shipdispatch:remarks' %}"><span class="ds-office-alert-count">0</span>{% ds_text "Review and confirm" %}</a>
+        </div>
+        <script defer src="{% static 'js/staff_support_alert_v91.js' %}?v=1"></script>
+        {% endif %}
         {% if request.system_lock and request.system_lock.active %}
           <div class="system-lock-banner">
             <div>

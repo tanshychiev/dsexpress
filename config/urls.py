@@ -5,10 +5,12 @@ from django.urls import include, path
 from django.views.generic import RedirectView
 
 from accounts import views as account_views
+from accounts.personal_tools import qr_login
 from orders import views as order_views
 
 urlpatterns = [
 path("admin/", admin.site.urls),
+path("accounts/login/qr/", qr_login, name="qr_login"),
 
 path(
     "accounts/login/",

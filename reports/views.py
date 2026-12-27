@@ -461,16 +461,16 @@ def delivery_report_upload(request):
         return default
 
     def _to_decimal(value):
-        try:
-            return Decimal(str(value or 0))
-        except Exception:
-            return Decimal("0")
+        value = Decimal(str(value))
+        if not value.is_finite():
+            raise ValueError("Invalid amount.")
+        return value
 
     def _to_int(value):
-        try:
-            return int(value or 0)
-        except Exception:
-            return 0
+        v = Decimal(str(value))
+        if not v.is_finite() or v != v.to_integral_value() or v <= 0:
+            raise ValueError("Qty must be a positive whole number.")
+        return int(v)
 
     if request.method == "POST" and form.is_valid():
         f = form.cleaned_data["file"]
@@ -483,73 +483,54 @@ def delivery_report_upload(request):
         not_found_rows = 0
         error_rows = []
 
-        headers = []
-        for cell in ws[1]:
-            headers.append(_clean_header(cell.value))
-
+        headers = [_clean_header(cell.value) for cell in ws[1]]
+        if not any(x in headers for x in ("tracking no", "tracking_no")):
+            messages.error(request, "Use the Update Orders Excel template, not the display-only delivery report.")
+            return render(request, "reports/delivery_report_upload.html", {"form": form, "summary": None})
+        from django.db import transaction
+        valid_statuses = {k for k, _ in Order.STATUS_CHOICES} | {"DONE", "SENT", "PROCESSING", "INBOUND", "DELIVERY_ISSUE", "CANCELLED", "CANCELED", "DONE_RETURN", "DONE RETURN"}
+        text_fields = {"Seller Name":"seller_name", "Seller Order Code":"seller_order_code", "Receiver Name":"receiver_name",
+                       "Receiver Phone":"receiver_phone", "Receiver Address":"receiver_address", "Product Desc":"product_desc", "Reason":"reason"}
+        amounts = {"Price":"price", "Delivery Fee":"delivery_fee", "Additional Fee":"additional_fee", "COD":"cod"}
         for excel_row_no, row in enumerate(ws.iter_rows(min_row=2, values_only=True), start=2):
-            total_rows += 1
-
-            row_map = {}
-            for idx, header in enumerate(headers):
-                if header:
-                    row_map[header] = row[idx] if idx < len(row) else None
-
-            tracking_no = str(
-                _get(row_map, "Tracking No", "tracking_no", default="") or ""
-            ).strip()
-
-            if not tracking_no:
-                skipped_rows += 1
-                error_rows.append(f"Row {excel_row_no}: without tracking number")
+            if not any(v is not None and str(v).strip() for v in row):
                 continue
-
+            total_rows += 1
+            row_map={header:row[idx] if idx<len(row) else None for idx,header in enumerate(headers) if header}
+            tracking_no=str(_get(row_map,"Tracking No","tracking_no") or "").strip()
+            if not tracking_no:
+                skipped_rows+=1;error_rows.append(f"Row {excel_row_no}: without tracking number");continue
             try:
-                order = Order.objects.filter(tracking_no=tracking_no).first()
-
-                if not order:
-                    not_found_rows += 1
-                    error_rows.append(f"{tracking_no}: not found")
-                    continue
-
-                seller_name = str(
-                    _get(row_map, "Seller Name", default=getattr(order, "seller_name", "") or "") or ""
-                ).strip()
-
-                if hasattr(order, "seller_name"):
-                    order.seller_name = seller_name
-
-                order.seller_order_code = str(
-                    _get(
-                        row_map,
-                        "Seller Order Code",
-                        default=getattr(order, "seller_order_code", "") or "",
-                    ) or ""
-                )
-
-                order.receiver_name = str(_get(row_map, "Receiver Name", default="") or "")
-                order.receiver_phone = str(_get(row_map, "Receiver Phone", default="") or "")
-                order.receiver_address = str(_get(row_map, "Receiver Address", default="") or "")
-                order.product_desc = str(_get(row_map, "Product Desc", default="") or "")
-
-                order.quantity = _to_int(_get(row_map, "Qty", default=0))
-                order.price = _to_decimal(_get(row_map, "Price", default=0))
-                order.delivery_fee = _to_decimal(_get(row_map, "Delivery Fee", default=0))
-                order.additional_fee = _to_decimal(_get(row_map, "Additional Fee", default=0))
-                order.cod = _to_decimal(_get(row_map, "COD", default=0))
-
-                status_value = str(_get(row_map, "Status", default="") or "").strip().upper()
-                if status_value:
-                    order.status = status_value
-
-                order.reason = str(_get(row_map, "Reason", default="") or "")
-
-                order.save()
-                updated_rows += 1
-
+                with transaction.atomic():
+                    order=Order.objects.select_for_update().filter(tracking_no=tracking_no,is_deleted=False).first()
+                    if not order:
+                        not_found_rows+=1;error_rows.append(f"{tracking_no}: not found");continue
+                    for header,field in text_fields.items():
+                        if _clean_header(header) in row_map:
+                            value=_get(row_map,header,default="")
+                            if field=="product_desc" and not str(value).strip():
+                                raise ValueError("Product description cannot be blank.")
+                            setattr(order,field,str(value or "").strip())
+                    if row_map.get("qty") not in (None,""):
+                        order.quantity=_to_int(row_map["qty"])
+                    for header,field in amounts.items():
+                        value=row_map.get(_clean_header(header))
+                        if value not in (None,""):
+                            new_value=_to_decimal(value)
+                            if order.is_locked and getattr(order,field)!=new_value and not request.user.is_superuser:
+                                raise ValueError("Locked financial amounts require administrator review.")
+                            setattr(order,field,new_value)
+                    status=str(row_map.get("status") or "").strip().upper()
+                    if status:
+                        if status not in valid_statuses:
+                            raise ValueError("Unsupported order status; use the Update Orders template.")
+                        order.status=status
+                    order.updated_at=timezone.now()
+                    order.updated_by=request.user
+                    order.save()
+                updated_rows+=1
             except Exception as e:
-                skipped_rows += 1
-                error_rows.append(f"{tracking_no}: {str(e)}")
+                skipped_rows+=1;error_rows.append(f"{tracking_no}: {e}")
 
         summary = {
             "total_rows": total_rows,

@@ -8,6 +8,7 @@
     <div><h1>{% ds_text "Inventory History" %}</h1><p>{% ds_text "Find a stock item and trace every recorded movement." %}</p></div>
     <div class="ih-heading-actions">
       <a class="btn-soft" href="{% url 'inventory:list' %}">{% ds_text "Current stock" %}</a>
+      <a class="btn-soft" href="{% url 'inventory:stock_ledger' %}?seller_id={{ seller.pk|default:'' }}&amp;product_id={{ selected_product_id|default:'' }}{% if from_date and to_date %}&amp;from_date={{ from_date }}&amp;to_date={{ to_date }}{% endif %}">{% ds_text "Daily stock ledger" %}</a>
       {% if ready %}<a class="btn-green ih-export" href="{% url 'inventory:history_export' %}?{{ filter_query }}">↓ {% ds_text "Download Excel" %}</a>{% endif %}
     </div>
   </div>
@@ -18,6 +19,7 @@
         <div class="ih-field"><label for="ih-seller">{% ds_text "Shop / Seller" %}</label><select class="ds-input" id="ih-seller" name="seller_id"><option value="">{% ds_text "All sellers" %}</option>{% for s in sellers %}<option value="{{ s.pk }}" {% if seller.pk == s.pk %}selected{% endif %}>{{ s.name }}{% if s.code %} · {{ s.code }}{% endif %}{% if not s.is_active %} · {% ds_text "Inactive" %}{% endif %}</option>{% endfor %}</select></div>
         <div class="ih-field ih-product-wrap"><label for="ih-product">{% ds_text "Search inventory" %}</label>
           <input class="ds-input" id="ih-product" name="product_search" value="{{ product_display }}" placeholder="{% ds_text 'Type product, SKU, shop or location…' %}" autocomplete="off" aria-controls="ih-product-results" aria-expanded="false" data-url="{% url 'inventory:history_products' %}">
+          <button type="button" id="ih-product-picker" class="btn-soft" hidden>{% ds_text "Choose product" %}</button>
           <input type="hidden" id="ih-product-id" name="product_id" value="{{ selected_product_id }}">
           <div class="ih-suggestions" id="ih-product-results" hidden aria-label="{% ds_text 'Matching inventory' %}" data-empty="{% ds_text 'No matching stock products.' %}" data-error="{% ds_text 'Search unavailable. Try submitting the form.' %}" data-inactive="{% ds_text 'Inactive' %}"></div>
         </div>

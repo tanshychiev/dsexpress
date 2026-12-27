@@ -104,7 +104,7 @@ def _inventory_check_and_prepare_items(
     row_used = {}
 
     for item in parsed_items:
-        product = match_product(seller, item["text"])
+        product = match_product(seller, item["text"], allow_single_fallback=False)
         item_qty = int(item["qty"] or 1)
 
         if not product:
@@ -172,7 +172,7 @@ def _inventory_check_and_prepare_items(
 
 
 
-def create_import_batch(*, prepared_rows, filename, user, make_tracking_no, source="Excel", fail_on_stock_error=False):
+def create_import_batch(*, prepared_rows, filename, user, make_tracking_no, source="Excel", fail_on_stock_error=True):
     """Caller must wrap validation and persistence in a transaction."""
     success_count = 0
     batch = ImportBatch.objects.create(filename=filename)

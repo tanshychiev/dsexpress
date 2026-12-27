@@ -5,7 +5,7 @@ import ast
 from decimal import Decimal
 
 from django.conf import settings
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
 
 from masterdata.models import Seller, Shipper
@@ -226,15 +226,26 @@ class Order(models.Model):
         done_statuses = [
             self.STATUS_DELIVERED,
             self.STATUS_RETURNED,
+            "DONE", "SENT",
         ]
 
+        old_done_at = self.done_at
         if self.status in done_statuses and not self.done_at:
             self.done_at = timezone.localdate()
 
         if self.status not in done_statuses and self.done_at:
             self.done_at = None
 
-        super().save(*args, **kwargs)
+        update_fields = kwargs.get("update_fields")
+        if update_fields is not None and "status" in update_fields and old_done_at != self.done_at:
+            kwargs["update_fields"] = set(update_fields) | {"done_at"}
+        # Keep ordinary order saves and inventory signal writes in one transaction.
+        # Explicit inventory callers suppress the signal for just this save.
+        try:
+            with transaction.atomic(using=kwargs.get("using") or self._state.db):
+                super().save(*args, **kwargs)
+        finally:
+            self._skip_stock_signal = False
 
     def __str__(self) -> str:
         return self.tracking_no or f"Order {self.id}"

@@ -30,11 +30,12 @@
       </div>
 
       <div class="form-row">
-        <label>{% ds_text "Real Qty" %}</label>
+        <label>{% ds_text "Counted Qty" %}</label>
         <input class="ds-input" name="real_qty" type="number" placeholder="Example: 48">
-        <div class="form-help">{% ds_text "Use this if you counted real physical stock." %}</div>
+        <div class="form-help">{% ds_text "Select whether the count includes reserved goods." %}</div>
       </div>
 
+      <div class="form-row"><label>Count basis</label><select class="ds-input" name="count_basis"><option value="available">Available only (exclude reserved)</option><option value="physical">Physical total (include reserved)</option></select></div>
       <div class="form-row">
         <label>{% ds_text "Adjustment +/-" %}</label>
         <input class="ds-input" name="diff_qty" type="number" placeholder="Example: -2 or 10">
@@ -43,7 +44,7 @@
 
       <div class="form-row">
         <label>{% ds_text "Note" %}</label>
-        <textarea class="ds-input" name="note" rows="2"></textarea>
+        <textarea required class="ds-input" name="note" rows="2"></textarea>
       </div>
     </div>
 

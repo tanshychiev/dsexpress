@@ -1,7 +1,9 @@
 from django.urls import path
-from . import views
+from . import views, personal_tools
 
 urlpatterns = [
+    path("navigation-pins/", personal_tools.navigation_pins, name="navigation_pins"),
+    path("<int:user_id>/qr-login/", personal_tools.qr_login_generate, name="qr_login_generate"),
     path("", views.user_list, name="user_list"),
     path("create/", views.user_create, name="user_create"),
     path("<int:user_id>/edit/", views.user_edit, name="user_edit"),

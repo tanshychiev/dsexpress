@@ -1,0 +1,10 @@
+# DS Express V9.1 — Report photo, office alerts, pinned navigation and QR login
+
+Cumulative update for an already installed V8 or V9 source. Includes V9 continuous mobile scanning and live Verify Shipper.
+- Scan Report: assigned parcel uses the existing assignment photograph; no additional photo field. An unassigned parcel opens the photo step first and asks for a new photo, then reason and submit. A scan opens a live rear-camera preview where supported, with native Take photo fallback and preview. Both the browser and server require the unassigned photo. Old open reports with missing photos are repaired without duplicate cases. An existing report with a photo need not be photographed again.
+- Office: pending shipper reasons appear in the red alert across internal pages and the Shipper Support queue. Staff review and approve/correct/reject, with the existing pre-verification and status protections. The alert remains until open cases are resolved. No automatic COD or assignment changes.
+- Each staff user can pin/unpin sidebar options. Preferences are stored against each account and synced across devices; pins do not change access permissions.
+- QR Login: staff can generate their own code after entering their current password. A superuser can generate a code for another eligible non-superuser Staff, Seller or Shipper account from Staff/Seller/Shipper Accounts. Scan using the phone camera and open the link; the website automatically signs in to the appropriate portal. Code expires after two minutes, is invalidated on use or when replaced, and stores only a hash. Another signed-in account cannot be silently replaced. Password/role/archiving changes invalidate open codes. QR must be generated on the HTTPS site for phone use.
+- One additive accounts migration creates the pin and QR tables. Back up the database, then migrate and collect static assets. No existing data is removed.
+- All camera functions depend on real browser/device permissions and hardware. If live photo capture is unavailable, use the required native photo input.
+- Do not disclose QR images; the issuer password is required only to generate the QR, not to scan it.

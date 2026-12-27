@@ -561,8 +561,8 @@ def adjust_stock_view(request):
         diff_qty_raw = (request.POST.get("diff_qty") or "").strip()
         note = (request.POST.get("note") or "").strip()
 
-        if not product:
-            messages.error(request, "Please choose product.")
+        if not product or (selected_seller and product.seller_id != selected_seller.pk):
+            messages.error(request, "Please choose a product from the selected shop.")
             return redirect("inventory:adjust")
 
         real_qty = None
@@ -582,10 +582,20 @@ def adjust_stock_view(request):
             messages.error(request, "Adjustment qty must be a number.")
             return redirect("inventory:adjust")
 
-        if real_qty is None and diff_qty is None:
-            messages.error(request, "Enter real qty or adjustment qty.")
+        if (real_qty is None) == (diff_qty is None):
+            messages.error(request, "Enter either a counted quantity or an adjustment, not both.")
             return redirect("inventory:adjust")
 
+        if real_qty is not None:
+            if real_qty < 0:
+                messages.error(request, "Counted quantity cannot be negative.")
+                return redirect("inventory:adjust")
+            if request.POST.get("count_basis") == "physical":
+                real_qty -= reserved_qty(product)
+                note = f"Physical count less reserved stock. {note}"
+        if not note:
+            messages.error(request, "Enter a reason for the stock adjustment.")
+            return redirect("inventory:adjust")
         adjust_stock(
             product=product,
             real_qty=real_qty,
@@ -688,6 +698,11 @@ def confirm_stock_view(request):
                     continue
 
                 before_qty = current_available_qty(product)
+                count_basis = request.POST.get("count_basis", "available")
+                if count_basis == "physical":
+                    physical = real_qty
+                    real_qty -= reserved_qty(product)
+                    note = f"Physical count {physical}; less pending reserved = {real_qty} available. {note}"
 
                 confirm_stock(
                     product=product,
@@ -820,7 +835,12 @@ def stock_products_api(request):
 
     results = []
 
-    for product in qs[:80]:
+    try:
+        page = max(1, min(int(request.GET.get("page", "1")), 10000))
+    except ValueError:
+        page = 1
+    count = qs.count()
+    for product in qs[(page-1)*80:page*80]:
         results.append({
             "id": product.id,
             "seller_id": product.seller_id,
@@ -834,7 +854,7 @@ def stock_products_api(request):
             "available_qty": current_available_qty(product),
         })
 
-    return JsonResponse({"results": results})
+    return JsonResponse({"results": results, "count": count, "has_more": count > page*80})
 
 
 @login_required
@@ -917,17 +937,22 @@ def choose_order_stock(request, order_id: int):
         except Exception:
             qty = int(order.quantity or 1)
 
-        link = set_order_stock(
-            order=order,
-            product=product,
-            qty=qty,
-            raw_text=raw_text,
-            actor=request.user,
-            note="Staff chose stock product",
-        )
-
-        if product:
-            save_alias_from_order_link(link, actor=request.user)
+        if not product:
+            messages.error(request, "Choose a valid stock product.")
+            return redirect("inventory:choose_order_stock", order_id=order.id)
+        from .services import order_stock_is_closed, order_stock_is_done
+        if order_stock_is_closed(order) and not order_stock_is_done(order):
+            messages.error(request, "Returned or void orders require reconciliation; do not reallocate stock.")
+            return redirect("inventory:choose_order_stock", order_id=order.id)
+        with transaction.atomic():
+            order = Order.objects.select_for_update().get(pk=order.id)
+            order.product_desc = f"{product.name} x{qty}"
+            order.quantity = qty
+            order._skip_stock_signal = True
+            order.save(update_fields=["product_desc", "quantity"])
+            link = set_order_stock(order=order, product=product, qty=qty,
+                                   raw_text=order.product_desc, actor=request.user,
+                                   note="Staff chose stock product")
 
         messages.success(request, "Order stock updated.")
 

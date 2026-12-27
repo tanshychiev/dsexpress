@@ -1,0 +1,21 @@
+{% load static shipper_language %}
+<link rel="stylesheet" href="{% static 'css/report_photo_v91.css' %}?v=1">
+<section id="report-photo-step" class="report-photo-step" aria-labelledby="report-photo-title"
+ data-auto-camera="{% if request.method == 'GET' and request.GET.scan_flow == '1' %}1{% else %}0{% endif %}"
+ data-ready="{% shiptext 'Photo ready' %}"
+ data-unavailable="{% shiptext 'Camera unavailable. Use Take photo below.' %}"
+ data-opening="{% shiptext 'Opening camera…' %}"
+ data-capture-error="{% shiptext 'Could not capture photo. Use Take photo below.' %}">
+  <div class="rp-heading"><span class="rp-icon" aria-hidden="true">📷</span><div><strong id="report-photo-title">{% shiptext 'Take a parcel photo' %}</strong><small>{% shiptext 'Not assigned · photo required' %}</small></div></div>
+  <div id="rp-camera-view" class="rp-view" hidden>
+    <video id="rp-video" autoplay playsinline muted></video>
+    <button type="button" class="rp-shutter" id="rp-shutter" disabled>{% shiptext 'Capture photo' %}</button>
+    <button type="button" class="rp-cancel" id="rp-cancel">{% shiptext 'Close camera' %}</button>
+  </div>
+  <img id="rp-preview" class="rp-preview" alt="{% shiptext 'Parcel photo' %}" hidden>
+  <label for="rp-file" class="rp-file-label">{% shiptext 'Take photo' %}</label>
+  <input type="file" name="photo" id="rp-file" accept="image/*" capture="environment" required>
+  <button type="button" id="rp-open" class="rp-secondary" hidden>{% shiptext 'Open camera' %}</button>
+  <p id="rp-status" role="status" aria-live="polite">{% shiptext 'Take a parcel photo before submitting the report.' %}</p>
+</section>
+<script defer src="{% static 'js/report_photo_v91.js' %}?v=1"></script>

@@ -6,6 +6,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 from .models import DeliveryUpdate, SupportMessage
 from .delivery import review_remark
+from .reasons import build_reason
+from .reporting import unassigned_order, submit_unassigned_report, update_pending_reason
 from .services import DispatchError, unlocked, normalize_image
 from .views import shipper_of, control_allowed
 
@@ -14,7 +16,7 @@ def scope(request):
     qs=DeliveryUpdate.objects.filter(kind=DeliveryUpdate.REMARK)
     if control_allowed(request.user): return qs, True
     shipper=shipper_of(request.user)
-    return (qs.filter(item__assignment__shipper=shipper) if shipper else qs.none()), False
+    return (qs.filter(Q(item__assignment__shipper=shipper)|Q(report_shipper=shipper)) if shipper else qs.none()), False
 
 def context(request):
     qs,staff=scope(request)
@@ -28,7 +30,7 @@ def inbox(request):
     archived=request.GET.get('history')=='1'
     if staff: return staff_queue_inbox(request,qs,archived)
     rows=qs.exclude(review_status='PENDING') if archived else qs.filter(review_status='PENDING')
-    rows=rows.select_related('item__order__seller','item__assignment__shipper').defer('jpeg').annotate(last_reply=Max('support_messages__created_at')).order_by('-created_at')[:100]
+    rows=rows.select_related('item__order__seller','item__assignment__shipper','report_order__seller','report_shipper').defer('jpeg').annotate(last_reply=Max('support_messages__created_at')).order_by('-created_at')[:100]
     return render(request,'shipdispatch/staff_support_inbox.html' if staff else 'shipdispatch/support_inbox.html',{'cases':rows,'staff':staff,'archived':archived,'selectable_orders':eligible_items(shipper_of(request.user)).order_by('-assignment__opened_at','pk') if not staff and not archived else [],'support_base':'base.html' if staff else 'shipdispatch/base.html'})
 
 @never_cache
@@ -49,6 +51,10 @@ def counts(request):
         unread=SupportMessage.objects.filter(case__in=qs,from_staff=True,pk__gt=F('case__shipper_seen_message_id'))
         cases=list(unread.values('case_id','case__item_id').annotate(latest=Max('pk')).order_by('-latest'))
         payload.update(unread=len(cases),unread_cases=[{'case':c['case_id'],'item':c['case__item_id'],'url':reverse('shipdispatch:support_thread',args=[c['case_id']])} for c in cases])
+        from .models import PickupTask
+        tasks=PickupTask.objects.filter(shipper=shipper_of(request.user))
+        payload.update(pickup_open=tasks.filter(status__in=[PickupTask.ASSIGNED,PickupTask.ACCEPTED]).count(),
+                       pickup_new=tasks.filter(status=PickupTask.ASSIGNED).count())
     return JsonResponse(payload)
 
 
@@ -64,29 +70,41 @@ def audio_upload(f):
 def thread(request,pk):
     qs,staff,allowed=context(request)
     if not allowed: return HttpResponseForbidden()
-    u=get_object_or_404(qs.select_related('item__order__seller','item__assignment__shipper'),pk=pk)
+    u=get_object_or_404(qs.select_related('item__order__seller','item__assignment__shipper','report_order__seller','report_shipper'),pk=pk)
     # DS_LIVE_CHAT_V1
     live=request.headers.get('X-DS-Live')=='1'
     if request.method=='GET' and request.GET.get('live')=='1':
         from django.utils import timezone
         rows=list(u.support_messages.select_related('author').defer('audio','image').order_by('created_at','pk'))
-        if not staff:
-            seen=max((m.pk for m in rows if m.from_staff),default=0)
-            if seen: qs.filter(pk=u.pk,shipper_seen_message_id__lt=seen).update(shipper_seen_message_id=seen)
-        return JsonResponse({'open':u.review_status=='PENDING','messages':[{'id':m.pk,'author':m.author.username,'time':timezone.localtime(m.created_at).strftime('%d/%m %H:%M'),'text':m.text,'from_staff':m.from_staff,'audio_url':reverse('shipdispatch:support_voice',args=[m.pk]) if m.audio_type else '', 'image_url':reverse('shipdispatch:support_image',args=[m.pk]) if m.has_image else ''} for m in rows]})
+        latest_staff=max((m.pk for m in rows if m.from_staff),default=0)
+        return JsonResponse({'open':u.review_status=='PENDING','seen':u.shipper_seen_message_id,'latest_staff_id':latest_staff,'messages':[{'id':m.pk,'author':m.author.username,'time':timezone.localtime(m.created_at).strftime('%d/%m %H:%M'),'text':m.text,'from_staff':m.from_staff,'audio_url':reverse('shipdispatch:support_voice',args=[m.pk]) if m.audio_type else '', 'image_url':reverse('shipdispatch:support_image',args=[m.pk]) if m.has_image else ''} for m in rows]})
     error=''
     if request.method=='POST':
         try:
             with transaction.atomic():
                 u=qs.select_for_update().get(pk=pk)
-                if u.review_status!='PENDING': raise DispatchError('Case is already resolved.')
                 action=request.POST.get('action','reply'); text=request.POST.get('text','').strip()
+                # Opening or polling a thread is not acknowledgment. Confirm
+                # only up to the last staff message actually displayed.
+                if action=='ack' and not staff:
+                    try: through=int(request.POST.get('seen_through',''))
+                    except (ValueError,TypeError): raise DispatchError('Invalid message.')
+                    if not u.support_messages.filter(pk=through,from_staff=True).exists():
+                        raise DispatchError('Invalid message.')
+                    if through>u.shipper_seen_message_id:
+                        u.shipper_seen_message_id=through;u.save(update_fields=['shipper_seen_message_id'])
+                    if live:return JsonResponse({'ok':True})
+                    return redirect('shipdispatch:support_thread',pk=u.pk)
+                if u.review_status!='PENDING': raise DispatchError('Case is already resolved.')
                 if action=='reply':
                     voice,mime=audio_upload(request.FILES.get('voice'))
                     upload=request.FILES.get('picture')
                     image=normalize_image(upload) if upload else None
                     if len(text)>1000 or not (text or voice or image): raise DispatchError('Enter a message, photo or voice recording (max 1000 characters).')
                     SupportMessage.objects.create(case=u,author=request.user,from_staff=staff,text=text,audio=voice,audio_type=mime,image=image,has_image=bool(image))
+                elif action=='update_reason' and not staff:
+                    note=build_reason(request.POST,required=True)
+                    update_pending_reason(u,request.user,note)
                 elif action in ('approve','override','reject') and staff:
                     if action=='override' and (not text or len(text)>500): raise DispatchError('Enter the corrected reason (max 500 characters).')
                     review_remark(u.pk,request.user,action!='reject',text if action=='reject' else '',approved_note=text if action=='override' else None)
@@ -99,10 +117,8 @@ def thread(request,pk):
             error=str(e)
     u.refresh_from_db()
     msgs=list(u.support_messages.select_related('author').defer('audio','image').order_by('created_at','pk'))
-    if not staff and request.method=='GET':
-        seen=max((m.pk for m in msgs if m.from_staff),default=0)
-        if seen: qs.filter(pk=u.pk,shipper_seen_message_id__lt=seen).update(shipper_seen_message_id=seen)
-    return render(request,'shipdispatch/support_thread.html',{'case':u,'staff':staff,'messages_list':msgs,'error':error,'support_base':'base.html' if staff else 'shipdispatch/base.html'})
+    latest_staff=max((m.pk for m in msgs if m.from_staff),default=0)
+    return render(request,'shipdispatch/support_thread.html',{'case':u,'staff':staff,'messages_list':msgs,'latest_staff_id':latest_staff,'office_unread':latest_staff>u.shipper_seen_message_id,'error':error,'support_base':'base.html' if staff else 'shipdispatch/base.html'})
 
 @never_cache
 @require_GET
@@ -163,7 +179,7 @@ def order_case(request,pk):
         if not available: return HttpResponseForbidden('Parcel is no longer available for delivery updates.')
         try:
             with transaction.atomic():
-                note=request.POST.get('note','').strip()
+                note=build_reason(request.POST)
                 voice_data,mime=audio_upload(request.FILES.get('voice'))
                 if note==VOICE_REASON_INTERNAL: raise DispatchError('Enter a written reason or record voice.')
                 if voice_data and not note:
@@ -179,7 +195,7 @@ def order_case(request,pk):
                         SupportMessage.objects.create(case=u,author=request.user,from_staff=False,audio=voice_data,audio_type=mime)
             return redirect('shipdispatch:support_thread',pk=u.pk)
         except DispatchError as e: error=str(e)
-    return render(request,'shipdispatch/support_order.html',{'item':item,'available':available,'error':error,'staff':False})
+    return render(request,'shipdispatch/support_order.html',{'item':item,'order':item.order,'available':available,'error':error,'staff':False})
 
 
 @never_cache
@@ -194,14 +210,50 @@ def report_picker(request):
         item=items.filter(order__tracking_no__iexact=code).first() if len(code)<=100 else None
         if item:
             if request.GET.get('ajax')=='1':
-                from django.urls import reverse
                 return JsonResponse({'ok':True,'url':reverse('shipdispatch:support_order',args=[item.pk])})
             return redirect('shipdispatch:support_order',pk=item.pk)
-        error='Parcel is not in your active collection or delivery list.'
+        try:
+            order=unassigned_order(code)
+            url=reverse('shipdispatch:support_unassigned',args=[order.tracking_no])
+            if request.GET.get('ajax')=='1':
+                return JsonResponse({'ok':True,'url':url})
+            return redirect(url)
+        except DispatchError as exc:
+            error=str(exc)
         if request.GET.get('ajax')=='1':
             from accounts.ds_localization import translate_ui
             return JsonResponse({'ok':False,'error':translate_ui(request,error)},status=400)
     return render(request,'shipdispatch/report_picker.html',{'selectable_orders':items,'error':error,'code':code,'staff':False})
+
+@never_cache
+def unassigned_case(request,code):
+    shipper=shipper_of(request.user)
+    if not shipper: return HttpResponseForbidden()
+    try:
+        order=unassigned_order(code)
+    except DispatchError:
+        return HttpResponseForbidden('Tracking number not found or unavailable for reporting.')
+    pending=DeliveryUpdate.objects.filter(item__isnull=True,report_order=order,report_shipper=shipper,
+        kind=DeliveryUpdate.REMARK,review_status='PENDING').first()
+    if pending: return redirect('shipdispatch:support_thread',pk=pending.pk)
+    error=''
+    if request.method=='POST':
+        try:
+            with transaction.atomic():
+                note=build_reason(request.POST)
+                voice,mime=audio_upload(request.FILES.get('voice'))
+                if note==VOICE_REASON_INTERNAL: raise DispatchError('Enter a written reason or record voice.')
+                if voice and not note:
+                    note=VOICE_REASON_INTERNAL
+                case=submit_unassigned_report(shipper,request.user,code,note,request.FILES.get('photo'))
+                if voice:
+                    if case.note==VOICE_REASON_INTERNAL and not case.support_voice_reason:
+                        case.support_voice_reason=True;case.save(update_fields=['support_voice_reason'])
+                    SupportMessage.objects.create(case=case,author=request.user,from_staff=False,audio=voice,audio_type=mime)
+            return redirect('shipdispatch:support_thread',pk=case.pk)
+        except (DispatchError,OperationalError,IntegrityError) as exc:
+            error=str(exc) if isinstance(exc,DispatchError) else 'Collection changed. Refresh and try again.'
+    return render(request,'shipdispatch/support_order.html',{'item':None,'order':order,'preassignment':True,'available':True,'error':error,'staff':False})
 
 # DS_CHAT_IMAGE_V1
 @never_cache
@@ -256,7 +308,7 @@ def quick_resolve(request, pk):
 
 # DS_SUPPORT_TWO_QUEUES_V1
 from django.db.models import Subquery, OuterRef
-from django.db import OperationalError
+from django.db import OperationalError, IntegrityError
 import json
 
 VOICE_REASON_INTERNAL = '[Voice reason - written reason required]'
@@ -284,7 +336,7 @@ def staff_queue_inbox(request,qs,archived):
             return HttpResponse('Inbox is busy. Please refresh.',status=503)
     first_voice=SupportMessage.objects.filter(case_id=OuterRef('pk'),from_staff=False,system=False).exclude(audio_type='').order_by('created_at','pk').values('pk')[:1]
     rows=qs.exclude(review_status='PENDING') if archived else qs.filter(review_status='PENDING')
-    rows=rows.select_related('item__order__seller','item__assignment__shipper').defer('jpeg')
+    rows=rows.select_related('item__order__seller','item__assignment__shipper','report_order__seller','report_shipper').defer('jpeg')
     rows=rows.annotate(first_voice_id=Subquery(first_voice))
     rows=list(rows.order_by('-created_at','-pk')[:100]) if archived else list(rows.order_by('created_at','pk'))
     queues=[{'number':i,'side':side,'cases':[r for r in rows if r.support_queue==i]} for i,side in ((1,'Left'),(2,'Right'))]

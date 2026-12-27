@@ -2,7 +2,7 @@
 {% load ds_language %}
 {% block title %}{% ds_text "Delivery PP - Verification" %}{% endblock %}
 {% block page_title %}{% ds_text "Delivery PP" %}{% endblock %}{% block page_subtitle %}{% ds_text "Assignment Verification" %}{% endblock %}
-{% block content %}<div class="pp-page">
+{% block content %}<div class="pp-page"><div class="pp-card"><a href="{% url 'shipdispatch:pickup_control' %}">{% ds_text "Assign rider pickup" %} →</a></div>
 <div class="pp-hero"><div class="pp-hero-left"><div class="pp-kicker">{% ds_text "PP DELIVERY VERIFICATION" %}</div><h2>{% ds_text "Scan, Review & Verify Shipper" %}</h2><p>{% ds_text "Select the assignment batch, bulk scan its parcels and compare the result before saving." %}</p></div></div>
 <div class="pp-card"><div class="pp-section-head"><div><h3>{% ds_text "Assignment batches" %}</h3><p>{% ds_text "Choose the exact shipper, date and morning / afternoon / evening batch." %}</p></div><a href="{% url 'shipdispatch:remarks' %}">Delivery updates &amp; pending remarks ({{ pending_remarks }})</a></div>
 <form id="pp-session" class="pp-save-form"><div class="pp-field pp-field-grow"><label class="pp-label">{% ds_text "Select assignment batch" %}</label><select id="pp-batch" class="pp-input" required><option value="">{% ds_text "-- Select batch --" %}</option>{% for b in batches %}<option value="{% url 'shipdispatch:detail' b.pk %}">{{ b.shipper.name }} · {{ b.date }} · {{ b.get_period_display }} · #{{ b.pk }}{% if b.verified_at %} {% ds_text "· Verified" %}{% elif b.closed_at %} {% ds_text "· Checking" %}{% else %} {% ds_text "· Collecting" %}{% endif %}</option>{% endfor %}</select></div><button type="submit" class="pp-btn pp-btn-save">{% ds_text "Open Scan PP Verification" %}</button></form></div>

@@ -9,6 +9,7 @@ from orders.models import Order
 from .models import Assignment, AssignmentItem, DeliveryUpdate, ReturnRecord, ParcelPhoto
 from .services import DispatchError, unlocked, normalize_image
 from .delivery import submit_update
+from .reporting import existing_return_reason, save_item_reason, VOICE_REASON
 
 CASH_FIELDS = ('cash_usd', 'cash_khr', 'aba_usd', 'aba_khr')
 
@@ -141,6 +142,10 @@ def record_outcome(shipper,user,code,kind,note,upload,values,assignment_id=None,
         if old:
             old.voided_at=now; old.voided_by=user; old.void_reason=staff_reason
             old.save(update_fields=['voided_at','voided_by','void_reason'])
+    if assignment.return_verified_at and (kind=='inbound' or r):
+        assignment.return_verified_at=None;assignment.return_verified_by=None
+        assignment.return_verified_count=None;assignment.return_verified_total=None
+        assignment.save(update_fields=['return_verified_at','return_verified_by','return_verified_count','return_verified_total'])
     if assignment.work_finished_at:
         assignment.work_finished_at=None; assignment.work_finished_by=None
         assignment.save(update_fields=['work_finished_at','work_finished_by'])
@@ -150,8 +155,15 @@ def record_outcome(shipper,user,code,kind,note,upload,values,assignment_id=None,
         update.staff_reason=staff_reason if staff else ''
         update.save(update_fields=[*payment.keys(),'staff_reason'])
         return update
+    # The rider need not repeat a reason already recorded for this parcel.
+    existing=existing_return_reason(item,r)
+    reason=note or existing
+    if reason==VOICE_REASON: reason=''
     photo=ParcelPhoto.objects.create(order=order,captured_by=user,captured_at=now,jpeg=normalize_image(upload))
-    return ReturnRecord.objects.create(item=item,photo=photo,note=note,created_by=user,created_at=now,staff_reason=staff_reason if staff else '')
+    record=ReturnRecord.objects.create(item=item,photo=photo,note=reason[:500],created_by=user,created_at=now,staff_reason=staff_reason if staff else '')
+    if note and note!=existing:
+        save_item_reason(item,user,note,staff=staff)
+    return record
 
 def payment_total(fields,rate):
     if not rate: return Decimal('0')
@@ -178,7 +190,9 @@ def batch_summary(assignment):
     for item in items:
         d=ds.get(item.pk); r=rs.get(item.pk)
         status='done' if d or item.order_id in settled else ('inbound' if r else ('closed' if assignment.pp_batch_id and assignment.pp_batch.status!=PPDeliveryBatch.STATUS_PENDING else 'pending'))
-        rows.append({'item':item,'draft':d,'returned':r,'status':status,'past_deliveries':past_deliveries.get(item.pk,[]),'past_returns':past_returns.get(item.pk,[])})
+        reason=existing_return_reason(item,r) if r else ''
+        rows.append({'item':item,'draft':d,'returned':r,'status':status,'return_reason':reason,
+                     'past_deliveries':past_deliveries.get(item.pk,[]),'past_returns':past_returns.get(item.pk,[])})
         if status=='done':
             due+=(d.expected_cod if d and d.expected_cod is not None and assignment.pp_batch_id and assignment.pp_batch.status!=PPDeliveryBatch.STATUS_PENDING else expected_cod(item.order))
             if d and d.payment_rate is not None:
@@ -188,10 +202,69 @@ def batch_summary(assignment):
                 missing+=1
     rate=current_rate()
     received=payment_total(totals,rate)
+    return_count=sum(x['status']=='inbound' for x in rows)
+    missing_reasons=[x for x in rows if x['status']=='inbound' and not x['return_reason']]
     return {'rows':rows,'total':len(rows),'done':sum(x['status']=='done' for x in rows),
+        'not_returned':len(rows)-return_count,'missing_return_reasons':missing_reasons,
+        'return_verified':bool(assignment.return_verified_at and assignment.return_verified_total==len(rows)
+                              and assignment.return_verified_count==return_count and not missing_reasons),
         'returned':sum(x['status']=='inbound' for x in rows),'closed':sum(x['status']=='closed' for x in rows),'pending':sum(x['status']=='pending' for x in rows),
         'expected':due,'received':received.quantize(Decimal('0.01')),'difference':(received-due).quantize(Decimal('0.01')),
         'missing_payment':missing,'rate':rate,'rate_changed':bool(rates and rates!={rate}),**totals}
+
+def _lock_active_run(assignment_id,shipper,user,staff=False,staff_reason=''):
+    _check_actor(shipper,user,staff)
+    unlocked()
+    if staff and (not staff_reason.strip() or len(staff_reason.strip())>250):
+        raise DispatchError('Enter a staff correction or assistance reason (max 250 characters).')
+    a=Assignment.objects.filter(pk=assignment_id,shipper=shipper,verified_at__isnull=False,pp_batch__isnull=False).first()
+    if not a:
+        raise DispatchError('Invalid collection.')
+    batch=PPDeliveryBatch.objects.select_for_update().get(pk=a.pp_batch_id)
+    a=Assignment.objects.select_for_update().get(pk=a.pk)
+    if (batch.status!=PPDeliveryBatch.STATUS_PENDING or
+        PPDeliveryItem.objects.filter(batch=batch,delivery_cleared_at__isnull=False).exists() or
+        ClearPPCOD.objects.filter(batch=batch,finalized_at__isnull=False).exists() or
+        (a.work_finished_at and not staff)):
+        raise DispatchError('Parcel is no longer available for delivery updates.')
+    return a,batch
+
+@transaction.atomic
+def record_return_reason(assignment_id,shipper,user,code,note,staff=False,staff_reason=''):
+    a,batch=_lock_active_run(assignment_id,shipper,user,staff,staff_reason)
+    item=find_item(shipper,code,a.pk)
+    order=Order.objects.select_for_update().get(pk=item.order_id)
+    _check_pending(batch,order,shipper)
+    returned=active_returns().select_for_update().filter(item=item).first()
+    if not returned:
+        raise DispatchError('Scan the returned parcel first.')
+    if not note or note==VOICE_REASON or len(note)>500:
+        raise DispatchError('Enter a reason or remark.')
+    previous=existing_return_reason(item,returned)
+    if previous and not staff:
+        raise DispatchError('Reason already recorded. Open the report to update it.')
+    returned.note=note;returned.save(update_fields=['note'])
+    save_item_reason(item,user,note,staff=staff)
+    return returned
+
+@transaction.atomic
+def verify_returns(assignment_id,shipper,user,total,returned,staff=False,staff_reason=''):
+    a,_=_lock_active_run(assignment_id,shipper,user,staff,staff_reason)
+    summary=batch_summary(a)
+    if summary['total']!=total or summary['returned']!=returned:
+        raise DispatchError('Return count changed. Refresh and verify again.')
+    if summary['missing_return_reasons']:
+        raise DispatchError('Add reasons for returned parcels before verifying.')
+    if summary['return_verified']:
+        return a
+    a.return_verified_at=timezone.now();a.return_verified_by=user
+    a.return_verified_total=total;a.return_verified_count=returned
+    a.save(update_fields=['return_verified_at','return_verified_by','return_verified_total','return_verified_count'])
+    from orders.audit import add_audit_log
+    from orders.models import AuditLog
+    add_audit_log(module=AuditLog.MODULE_CLEAR_PP,obj=a,action=AuditLog.ACTION_UPDATE,user=user,
+        field_name='shipper_return_verification',new_value=f'{returned}/{total}',note=staff_reason if staff else 'Physical returns verified; delivery confirmation and COD unchanged.')
+    return a
 
 @transaction.atomic
 def finish_run(assignment_id,shipper,user,staff=False,staff_reason=''):
@@ -210,6 +283,8 @@ def finish_run(assignment_id,shipper,user,staff=False,staff_reason=''):
     if a.work_finished_at:
         return a
     summary=batch_summary(a)
+    if summary['missing_return_reasons']:
+        raise DispatchError('Add reasons for returned parcels before verifying.')
     if summary['pending'] or summary['missing_payment']:
         raise DispatchError('Record all parcels and COD payments before finishing the delivery run.')
     a.work_finished_at=timezone.now(); a.work_finished_by=user

@@ -15,6 +15,7 @@
     if(details)details.hidden=true;
     if(btn)btn.disabled=true;
     if(msg)msg.hidden=true;
+    const q=$('rider-reason-fields')?.querySelector('[data-quick-reasons]');if(q)q.dispatchEvent(new Event('ds-reset-reason'));
     if($('proof')){$('proof').value='';$('proof').required=false;}
     if($('rider-preview')){$('rider-preview').hidden=true;if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}}
   }
@@ -49,7 +50,14 @@
       $('rider-address').textContent=x.address;$('rider-cod').textContent='$'+Number(x.cod).toFixed(2);
       const call=$('rider-call');call.hidden=!x.phone;call.textContent=x.phone?tr('Call')+' '+x.phone:'';
       if(x.phone)call.href='tel:'+x.phone.replace(/[^+\d]/g,'');
-      $('rider-note').value=staff?x.existing_note||'':'';
+      $('rider-note').value=mode==='done'&&staff?x.existing_note||'':'';
+      if(mode==='inbound'){
+        const prior=$('rider-existing-reason'),fields=$('rider-reason-fields');
+        const existing=x.return_reason||'';
+        prior.hidden=!existing;fields.hidden=!!existing;
+        $('rider-existing-reason-text').textContent=existing;
+        fields.querySelectorAll('input,textarea').forEach(el=>el.disabled=!!existing);
+      }
       const oldPhoto=$('rider-original-photo'),oldNote=$('rider-original-note');
       const reuse=staff&&x.existing===mode&&x.can_reuse_existing&&x.existing_photo;
       oldPhoto.hidden=!reuse;oldNote.hidden=!reuse;if(reuse)oldPhoto.src=x.existing_photo;
@@ -66,6 +74,11 @@
   if(form){
     code.addEventListener('input',e=>{reset();if(!staff)$('rider-batch').value=root.dataset.fixedBatch||'';if(!e.isTrusted&&code.value.trim())lookup();});
     code.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lookup();}});
+    $('rider-change-reason')?.addEventListener('click',()=>{
+      const fields=$('rider-reason-fields');fields.hidden=false;
+      fields.querySelectorAll('input,textarea').forEach(el=>el.disabled=false);
+      fields.scrollIntoView({behavior:'smooth',block:'nearest'});
+    });
     $('rider-find').addEventListener('click',()=>{window.DSScanFeedback?.unlock();lookup();});
     money.forEach(k=>$(k)?.addEventListener('input',payment));
     $('proof').addEventListener('change',()=>{
@@ -95,6 +108,12 @@
   const search=$('rider-search'),filter=$('rider-filter'),cards=[...root.querySelectorAll('[data-order-status]')];
   const apply=()=>{const q=(search?.value||'').toLowerCase().trim(),s=filter?.value||'all';let n=0;for(const card of cards){card.hidden=!!((s!=='all'&&card.dataset.orderStatus!==s)||(q&&!card.textContent.toLowerCase().includes(q)));if(!card.hidden)n++;}const empty=$('rider-no-match');if(empty)empty.hidden=n>0;};
   search?.addEventListener('input',apply);filter?.addEventListener('change',apply);
+  root.querySelectorAll('.rider-verify-form,.rider-return-reason-form').forEach(f=>f.addEventListener('submit',async e=>{
+    e.preventDefault();if(!f.reportValidity())return;
+    if(f.classList.contains('rider-verify-form')&&!confirm(tr('Confirm this physical return count?')))return;
+    const b=f.querySelector('button[type=submit]');b.disabled=true;
+    try{await post(root.dataset.submit,new FormData(f));beep('success');location.reload();}catch(error){beep('error');alert(error.message);b.disabled=false;}
+  }));
   root.querySelectorAll('.rider-finish-form').forEach(f=>f.addEventListener('submit',async e=>{
     e.preventDefault();if(!f.reportValidity()||!confirm(tr('Finish this delivery run? Staff can correct records if needed.')))return;
     const b=f.querySelector('button');b.disabled=true;

@@ -8,7 +8,7 @@ urlpatterns += [path('support/',support.inbox,name='support'),path('support/coun
 
 urlpatterns += [path('support/order/<int:pk>/',support.order_case,name='support_order')]
 
-urlpatterns += [path('report/',support.report_picker,name='report_picker')]
+urlpatterns += [path('report/',support.report_picker,name='report_picker'), path('report/unassigned/<str:code>/',support.unassigned_case,name='support_unassigned')]
 
 urlpatterns += [path('support/image/<int:pk>/',support.chat_image,name='support_image')]
 urlpatterns += [path('support/case/<int:pk>/resolve/',support.quick_resolve,name='support_quick_resolve')]
@@ -26,3 +26,10 @@ from . import collection_views
 urlpatterns += [path("collection/reorder/", collection_views.reorder, name="collection_reorder")]
 # Replace the previous delivery page without changing its public URL or route name.
 urlpatterns = [path('delivery/',rider_views.delivery_page,name='delivery') if p.name=='delivery' else p for p in urlpatterns]
+
+from . import pickups
+urlpatterns += [
+    path('pickups/',pickups.rider_tasks,name='pickup_tasks'),
+    path('pickups/photo/<int:pk>/',pickups.photo,name='pickup_photo'),
+    path('control/pickups/',pickups.control,name='pickup_control'),
+]

@@ -1,0 +1,18 @@
+{% load shipper_language %}
+<div class="ds-quick-reasons" data-quick-reasons data-tomorrow="{% tomorrow_reason %}">
+  <fieldset><legend>{% shiptext 'Choose quick reason' %}</legend>
+    <div class="ds-reason-grid">
+      <label><input type="radio" name="reason_choice" value="tomorrow"><span>{% shiptext 'Tomorrow' %}<b>{% tomorrow_reason %}</b></span></label>
+      <label><input type="radio" name="reason_choice" value="date"><span>{% shiptext 'Choose another date' %}</span></label>
+      <label><input type="radio" name="reason_choice" value="unreachable"><span>{% shiptext 'Customer phone unreachable' %}</span></label>
+      <label><input type="radio" name="reason_choice" value="no_answer"><span>{% shiptext 'Customer did not answer' %}</span></label>
+      <label><input type="radio" name="reason_choice" value="wrong_number"><span>{% shiptext 'Incorrect phone number' %}</span></label>
+      <label><input type="radio" name="reason_choice" value="refused"><span>{% shiptext 'Customer no longer wants parcel' %}</span></label>
+      <label><input type="radio" name="reason_choice" value="location"><span>{% shiptext 'Customer changed location' %}</span></label>
+      <label><input type="radio" name="reason_choice" value="" checked><span>{% shiptext 'Other / write reason' %}</span></label>
+    </div>
+  </fieldset>
+  <label data-reason-date>{% shiptext 'Delivery date' %}<input type="date" name="reason_date" min="{% reason_today %}"></label>
+  <label>{% shiptext 'Additional details (optional)' %}<textarea name="note"{% if note_id %} id="{{ note_id }}"{% endif %} rows="2" maxlength="500" placeholder="{% shiptext 'Write a reason' %}"></textarea></label>
+  <p class="ds-reason-preview" data-reason-preview hidden role="status" aria-live="polite"></p>
+</div>

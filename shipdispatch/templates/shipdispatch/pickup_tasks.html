@@ -1,0 +1,34 @@
+{% extends "shipdispatch/base.html" %}
+{% load shipper_language %}
+{% block header %}<a class="ds-top-back" href="{% url 'shipdispatch:home' %}" aria-label="{% shiptext 'Back' %}">←</a>{% endblock %}
+{% block content %}
+<h1 class="ds-subpage-title">{% shiptext 'Pickup assignments' %}</h1>
+<div class="ds-pickup-tabs"><a href="{% url 'shipdispatch:pickup_tasks' %}" {% if not history %}aria-current="page"{% endif %}>{% shiptext 'Active pickups' %}</a><a href="?history=1" {% if history %}aria-current="page"{% endif %}>{% shiptext 'Pickup history' %}</a></div>
+{% if error %}<section role="alert" class="ds-return-missing">{% shiptext error %}</section>{% endif %}
+{% for task in tasks %}
+<article class="ds-pickup-card">
+<div class="ds-pickup-heading"><h2>{{ task.shop_name }}</h2><span class="ds-pickup-status {% if task.status == 'ASSIGNED' %}new{% endif %}">{% shiptext task.get_status_display %}</span></div>
+<p>{{ task.pickup_address }}</p>{% if task.contact_phone %}<p><a class="ds-pickup-phone" href="tel:{{ task.contact_phone }}">☎ {{ task.contact_phone }}</a></p>{% endif %}
+{% if task.reference %}<p>{% shiptext 'Reference' %}: {{ task.reference }}</p>{% endif %}
+{% if task.expected_count %}<p>{% shiptext 'Expected parcels' %}: <b>{{ task.expected_count }}</b></p>{% endif %}
+{% if task.instructions %}<p>{{ task.instructions|linebreaksbr }}</p>{% endif %}
+<small>{% shiptext 'Assigned at' %}: {{ task.assigned_at|date:"d/m/Y H:i" }}</small>
+{% if task.status == 'ASSIGNED' %}
+<form method="post">{% csrf_token %}<input type="hidden" name="task_id" value="{{ task.pk }}"><button name="action" value="accept" class="ds-pickup-submit">{% shiptext 'Confirm pickup assignment' %}</button></form>
+{% elif task.status == 'ACCEPTED' %}
+<form method="post" enctype="multipart/form-data" class="ds-pickup-proof">{% csrf_token %}<input type="hidden" name="task_id" value="{{ task.pk }}">
+<label>{% shiptext 'Pickup photo (required)' %}<input type="file" name="photo" accept="image/*" capture="environment" required></label>
+<img class="ds-pickup-thumb" hidden alt="{% shiptext 'Pickup photo' %}">
+<label>{% shiptext 'Actual parcels (optional)' %}<input type="number" min="1" max="100000" inputmode="numeric" name="actual_count"></label>
+<label>{% shiptext 'Additional details (optional)' %}<textarea name="pickup_note" rows="2" maxlength="500"></textarea></label>
+<button name="action" value="pickup" class="ds-pickup-submit">{% shiptext 'Submit pickup photo' %}</button></form>
+{% elif task.status == 'PICKED_UP' %}
+<p>{% shiptext 'Picked up at' %}: {{ task.picked_up_at|date:"d/m/Y H:i" }}{% if task.actual_count %} · {{ task.actual_count }} PC{% endif %}</p>
+<a href="{% url 'shipdispatch:pickup_photo' task.pk %}"><img class="ds-pickup-thumb" loading="lazy" src="{% url 'shipdispatch:pickup_photo' task.pk %}" alt="{% shiptext 'Pickup photo' %}"></a>
+{% if task.pickup_note %}<p>{{ task.pickup_note }}</p>{% endif %}
+{% elif task.status == 'CANCELLED' %}<p>{{ task.cancel_reason }}</p>{% endif %}
+</article>
+{% empty %}<section><p>{% shiptext 'No pickup assignments.' %}</p></section>{% endfor %}
+<script>document.querySelectorAll('.ds-pickup-proof input[type=file]').forEach(input=>{let url;input.addEventListener('change',()=>{const img=input.form.querySelector('img');if(url)URL.revokeObjectURL(url);url=input.files[0]?URL.createObjectURL(input.files[0]):null;img.hidden=!url;if(url)img.src=url;});});</script>
+{% include "shipdispatch/rider_nav.html" %}
+{% endblock %}

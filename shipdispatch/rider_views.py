@@ -14,7 +14,9 @@ from orders.models import Order
 from masterdata.models import Shipper
 from .models import Assignment
 from .services import DispatchError, check_order, latest_return_photo, unlocked
-from .rider_services import batch_summary, lookup_outcome, record_outcome, finish_run, current_rate, expected_cod
+from .rider_services import batch_summary, lookup_outcome, record_outcome, finish_run, current_rate, expected_cod, record_return_reason, verify_returns
+from .reporting import existing_return_reason
+from .reasons import build_reason
 from .views import shipper_of, control_allowed
 from .collection_history import history_start
 
@@ -93,6 +95,7 @@ def lookup(request):
                     photo_url=reverse('shipdispatch:photo',args=[item.photo_id]),
                     existing='done' if draft else 'inbound' if returned else '',
                     existing_note=draft.note if draft else returned.note if returned else '',
+                    return_reason=existing_return_reason(item,returned),
                     existing_photo=reverse('shipdispatch:proof',args=[draft.pk]) if draft and draft.has_photo and not draft.purged_at else reverse('shipdispatch:photo',args=[returned.photo_id]) if returned else '',
                     can_reuse_existing=bool((draft and draft.has_photo and not draft.purged_at) or returned))
         if draft:
@@ -100,6 +103,34 @@ def lookup(request):
                 data[key]=str(getattr(draft,key) or 0)
         return JsonResponse({'ok':True,**data})
     except DispatchError as exc: return _error(request,exc)
+
+def _count(value):
+    try:
+        n=int(value)
+        if n<0: raise ValueError
+        return n
+    except (TypeError,ValueError):
+        raise DispatchError('Invalid return count.')
+
+def _submit_workflow(request,rider,staff,batch_id,mode):
+    staff_reason=request.POST.get('staff_reason','')
+    if mode=='finish':
+        if not batch_id: raise DispatchError('Invalid collection.')
+        a=finish_run(batch_id,rider,request.user,staff,staff_reason)
+        return a.pk,'Delivery run finished.'
+    if mode=='verify_returns':
+        if not batch_id: raise DispatchError('Invalid collection.')
+        a=verify_returns(batch_id,rider,request.user,_count(request.POST.get('expected_total')),
+            _count(request.POST.get('expected_returned')),staff,staff_reason)
+        return a.pk,'Return count verified.'
+    if mode=='return_reason':
+        if not batch_id: raise DispatchError('Invalid collection.')
+        obj=record_return_reason(batch_id,rider,request.user,_code(request),build_reason(request.POST,required=True),staff,staff_reason)
+        return obj.item.assignment_id,'Return reason saved.'
+    note=build_reason(request.POST) if mode=='inbound' else request.POST.get('note','')
+    obj=record_outcome(rider,request.user,_code(request),mode,note,request.FILES.get('photo'),request.POST,
+                       batch_id,staff,staff_reason)
+    return obj.item.assignment_id,'Delivery draft saved.' if mode=='done' else 'Return record saved.'
 
 @never_cache
 @require_POST
@@ -110,14 +141,8 @@ def submit(request):
         batch_id=_id(request.POST.get('batch_id'))
         rider,staff=_actor(request,batch_id)
         mode=request.POST.get('mode','')
-        if mode=='finish':
-            if not batch_id: raise DispatchError('Invalid collection.')
-            a=finish_run(batch_id,rider,request.user,staff,request.POST.get('staff_reason',''))
-            return JsonResponse({'ok':True,'batch_id':a.pk,'message':translate_ui(request,'Delivery run finished.')})
-        obj=record_outcome(rider,request.user,_code(request),mode,request.POST.get('note',''),request.FILES.get('photo'),request.POST,
-                           batch_id,staff,request.POST.get('staff_reason',''))
-        return JsonResponse({'ok':True,'batch_id':obj.item.assignment_id,
-                             'message':translate_ui(request,'Delivery draft saved.' if mode=='done' else 'Return record saved.')})
+        bid,message=_submit_workflow(request,rider,staff,batch_id,mode)
+        return JsonResponse({'ok':True,'batch_id':bid,'message':translate_ui(request,message)})
     except DispatchError as exc: return _error(request,exc)
     except (IntegrityError,OperationalError): return _error(request,'Collection changed. Refresh and try again.',409)
 
@@ -142,10 +167,10 @@ def _page(request,mode,pk=None):
         try:
             batch_id=_id(request.POST.get('batch_id')) or (selected.pk if selected else None)
             if staff and batch_id!=selected.pk: raise DispatchError('Invalid collection.')
-            if request.POST.get('mode')=='finish':
-                finish_run(batch_id,shipper,request.user,staff,request.POST.get('staff_reason',''))
-            else:
-                record_outcome(shipper,request.user,_code(request),mode,request.POST.get('note',''),request.FILES.get('photo'),request.POST,batch_id,staff,request.POST.get('staff_reason',''))
+            action=request.POST.get('mode',mode)
+            if action not in (mode,'finish','verify_returns','return_reason'):
+                raise DispatchError('Invalid update type.')
+            _submit_workflow(request,shipper,staff,batch_id,action)
             return redirect(request.path+('?batch='+str(selected.pk) if selected and not staff else ''))
         except DispatchError as exc: error=str(exc)
         except (IntegrityError,OperationalError): error='Collection changed. Refresh and try again.'

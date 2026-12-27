@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load ds_language static %}
+{% block title %}{% ds_text 'Pickup assignments' %}{% endblock %}
+{% block page_title %}{% ds_text 'Pickup assignments' %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/shipper_v8.css' %}?v=1">{% endblock %}
+{% block content %}<div class="ds-pickup-office">
+<div class="ds-pickup-card"><h2>{% ds_text 'Assign rider pickup' %}</h2>
+{% if error %}<p role="alert" class="ds-return-missing">{% ds_text error %}</p>{% endif %}
+<form method="post" class="ds-pickup-office-form">{% csrf_token %}
+{{ form.non_field_errors }}
+<label>{% ds_text 'Shipper' %}{{ form.shipper }}{{ form.shipper.errors }}</label>
+<label>{% ds_text 'Shop name' %}{{ form.shop_name }}{{ form.shop_name.errors }}</label>
+<label>{% ds_text 'Pickup address' %}{{ form.pickup_address }}{{ form.pickup_address.errors }}</label>
+<label>{% ds_text 'Phone' %}{{ form.contact_phone }}{{ form.contact_phone.errors }}</label>
+<label>{% ds_text 'Reference' %}{{ form.reference }}{{ form.reference.errors }}</label>
+<label>{% ds_text 'Expected parcels' %}{{ form.expected_count }}{{ form.expected_count.errors }}</label>
+<label class="ds-pickup-wide">{% ds_text 'Instructions' %}{{ form.instructions }}{{ form.instructions.errors }}</label>
+<button type="submit" name="action" value="assign" class="ds-pickup-submit ds-pickup-wide">{% ds_text 'Assign rider pickup' %}</button>
+</form></div>
+<div class="ds-pickup-tabs"><a href="{% url 'shipdispatch:pickup_control' %}" {% if not history %}aria-current="page"{% endif %}>{% ds_text 'Active pickups' %}</a><a href="?history=1" {% if history %}aria-current="page"{% endif %}>{% ds_text 'Pickup history' %}</a></div>
+{% for task in tasks %}<article class="ds-pickup-card">
+<div class="ds-pickup-heading"><h2>{{ task.shop_name }} · {{ task.shipper.name }}</h2><span class="ds-pickup-status {% if task.status == 'ASSIGNED' %}new{% endif %}">{% ds_text task.get_status_display %}</span></div>
+<p>{{ task.pickup_address }}{% if task.contact_phone %} · {{ task.contact_phone }}{% endif %}{% if task.reference %} · {{ task.reference }}{% endif %}</p>
+{% if task.expected_count %}<p>{% ds_text 'Expected parcels' %}: {{ task.expected_count }}</p>{% endif %}
+{% if task.instructions %}<p>{{ task.instructions }}</p>{% endif %}
+<small>{% ds_text 'Assigned at' %}: {{ task.assigned_at|date:"d/m/Y H:i" }} · {{ task.assigned_by.username }}</small>
+{% if task.accepted_at %}<p>{% ds_text 'Pickup accepted' %}: {{ task.accepted_at|date:"d/m/Y H:i" }}</p>{% endif %}
+{% if task.status == 'PICKED_UP' %}<p>{% ds_text 'Picked up at' %}: {{ task.picked_up_at|date:"d/m/Y H:i" }}{% if task.actual_count %} · {{ task.actual_count }} PC{% endif %}</p>
+<a href="{% url 'shipdispatch:pickup_photo' task.pk %}"><img loading="lazy" class="ds-pickup-thumb" src="{% url 'shipdispatch:pickup_photo' task.pk %}" alt="{% ds_text 'Pickup photo' %}"></a>{% if task.pickup_note %}<p>{{ task.pickup_note }}</p>{% endif %}
+{% elif task.status == 'CANCELLED' %}<p>{{ task.cancel_reason }}</p>
+{% else %}<details><summary>{% ds_text 'Cancel pickup' %}</summary><form method="post">{% csrf_token %}<input type="hidden" name="task_id" value="{{ task.pk }}"><label>{% ds_text 'Cancellation reason' %}<input name="cancel_reason" required maxlength="250"></label><button name="action" value="cancel" class="ds-pickup-cancel">{% ds_text 'Cancel pickup' %}</button></form></details>{% endif %}
+</article>{% empty %}<div class="ds-pickup-card">{% ds_text 'No pickup assignments.' %}</div>{% endfor %}</div>{% endblock %}

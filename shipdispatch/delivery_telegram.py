@@ -19,17 +19,17 @@ def send_update(u):
     if timezone.is_naive(captured_at):
         captured_at = timezone.make_aware(captured_at, timezone.get_default_timezone())
     recorded_time = timezone.localtime(captured_at, cambodia_tz).strftime('%d/%m/%Y %I:%M %p')
-    text = (f'Tracking: {u.item.order.tracking_no}\n'
+    text = (f'Tracking: {u.case_order.tracking_no}\n'
             f'Time: {recorded_time}\n'
-            f'Shipper: {u.item.assignment.shipper.name}\n'
+            f'Shipper: {u.case_shipper.name}\n'
             f'Note: {u.note or "-"}')
     if u.voided_at:
         text = 'SUPERSEDED DELIVERY RECORD (NOT CURRENT)\n' + text
     elif u.kind != 'DELIVERED':
-        text = 'REMARK – PENDING CALL CENTER REVIEW\n' + text
+        text = ('PRE-ASSIGNMENT REPORT – CALL CENTER REVIEW\n' if u.preassignment else 'REMARK – PENDING CALL CENTER REVIEW\n') + text
     method='sendDocument' if u.has_photo else 'sendMessage'
     if u.has_photo and not u.jpeg: raise TelegramError('Local proof missing; cannot send.')
-    files={'document':(parcel_filename(u.item.order.tracking_no, 'proof'),BytesIO(bytes(u.jpeg)),'image/jpeg')} if u.has_photo else None
+    files={'document':(parcel_filename(u.case_order.tracking_no, 'proof'),BytesIO(bytes(u.jpeg)),'image/jpeg')} if u.has_photo else None
     try:
         r=requests.post(f'https://api.telegram.org/bot{token}/{method}',data={'chat_id':chat,('caption' if files else 'text'):text},files=files,timeout=(5,40)); d=r.json()
     except (requests.RequestException,ValueError): raise TelegramError('Telegram connection failed; delivery result uncertain. Inspect group before retry.')

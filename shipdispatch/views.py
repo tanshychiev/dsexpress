@@ -205,13 +205,13 @@ def remark_queue(request):
             return redirect('shipdispatch:remarks')
         except (ValueError,DeliveryUpdate.DoesNotExist): error='Update not found.'
         except DispatchError as e: error=str(e)
-    updates=DeliveryUpdate.objects.select_related('item__order','item__assignment__shipper','created_by','reviewed_by').defer('jpeg')
+    updates=DeliveryUpdate.objects.select_related('item__order','item__assignment__shipper','report_order','report_shipper','created_by','reviewed_by').defer('jpeg')
     return render(request,'shipdispatch/remarks.html',{'pending':updates.filter(kind='REMARK',review_status='PENDING').order_by('created_at'),'recent':updates.exclude(kind='REMARK',review_status='PENDING').order_by('-created_at')[:100],'error':error})
 
 @never_cache
 def delivery_photo(request,pk):
-    u=get_object_or_404(DeliveryUpdate.objects.select_related('item__assignment'),pk=pk)
+    u=get_object_or_404(DeliveryUpdate.objects.select_related('item__assignment','report_shipper'),pk=pk)
     shipper=shipper_of(request.user)
-    if not control_allowed(request.user) and not (shipper and shipper.pk==u.item.assignment.shipper_id): return HttpResponseForbidden()
+    if not control_allowed(request.user) and not (shipper and shipper.pk==u.case_shipper.pk): return HttpResponseForbidden()
     if not u.jpeg: return HttpResponse('Local photo expired or unavailable. Authorized staff can find archived proof in the Telegram group.',status=410)
     return HttpResponse(bytes(u.jpeg),content_type='image/jpeg',headers={'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'})

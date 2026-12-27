@@ -38,25 +38,39 @@ def submit_update(shipper, user, code, kind, note, upload=None, assignment_id=No
 @transaction.atomic
 def review_remark(pk,user,approve,reason='',approved_note=None):
     unlocked()
-    u=DeliveryUpdate.objects.select_for_update().select_related('item__assignment').get(pk=pk,kind=DeliveryUpdate.REMARK)
+    u=DeliveryUpdate.objects.select_for_update().get(pk=pk,kind=DeliveryUpdate.REMARK)
     if u.review_status!='PENDING': raise DispatchError('Already reviewed.')
-    order=Order.objects.select_for_update().get(pk=u.item.order_id)
+    order=Order.objects.select_for_update().get(pk=u.item.order_id if u.item_id else u.report_order_id)
+    batch=None
     if approve:
         # DS_VOICE_REASON_APPROVAL_GUARD
         if u.support_voice_reason and approved_note is None:
             raise DispatchError('Listen to the voice message and enter a written reason before approving.')
         # Do not publish a delayed remark over a new delivery attempt or completed order.
         # DS_SUPPORT_PREVERIFY_GUARD
-        if not u.item.assignment.verified_at or u.item.removed_at:
-            raise DispatchError('Verify the collection before publishing a reason. Removed parcels cannot be published.')
-        batch=u.item.assignment.pp_batch
-        if not batch or batch.status!=PPDeliveryBatch.STATUS_PENDING or order.is_deleted or order.is_locked or order.status!=Order.STATUS_OUT_FOR_DELIVERY or order.delivery_shipper_id!=u.item.assignment.shipper_id or not PPDeliveryItem.objects.filter(batch=batch,order=order).exists(): raise DispatchError('Order is no longer on this active delivery. Reject the stale remark instead.')
+        if u.item_id:
+            if not u.item.assignment.verified_at or u.item.removed_at:
+                raise DispatchError('Verify the collection before publishing a reason. Removed parcels cannot be published.')
+            batch=u.item.assignment.pp_batch
+            if not batch or batch.status!=PPDeliveryBatch.STATUS_PENDING or order.is_deleted or order.is_locked or order.status!=Order.STATUS_OUT_FOR_DELIVERY or order.delivery_shipper_id!=u.item.assignment.shipper_id or not PPDeliveryItem.objects.filter(batch=batch,order=order).exists():
+                raise DispatchError('Order is no longer on this active delivery. Reject the stale remark instead.')
+        else:
+            # Staff may publish a pre-assignment contact reason only while the
+            # original unassigned order is still unchanged and available.
+            from .services import check_order
+            try:
+                check_order(order)
+            except DispatchError:
+                raise DispatchError('Order assignment changed. Close the old report and use the current delivery report.')
+            if (order.updated_at or order.created_at)!=u.report_order_updated_at:
+                raise DispatchError('Order assignment changed. Close the old report and use the current delivery report.')
         final_note=u.note if approved_note is None else approved_note.strip()
         if not final_note or len(final_note)>500: raise DispatchError('Invalid approved reason.')
         old=order.reason or ''
         order.reason=final_note; order.updated_at=timezone.now(); order.updated_by=user; order.save(update_fields=['reason','updated_at','updated_by'])
-        PPDeliveryItem.objects.filter(batch=batch,order=order).update(reason=final_note[:255])
-        add_order_activity(order=order,action=OrderActivity.ACTION_EDIT,user=user,shipper=order.delivery_shipper,old_status=order.status,new_status=order.status,note=f'Approved shipper remark: {final_note}')
+        if batch:
+            PPDeliveryItem.objects.filter(batch=batch,order=order).update(reason=final_note[:255])
+        add_order_activity(order=order,action=OrderActivity.ACTION_EDIT,user=user,shipper=u.case_shipper,old_status=order.status,new_status=order.status,note=f'Approved shipper remark: {final_note}')
         add_audit_log(module=AuditLog.MODULE_ORDER,obj=order,action=AuditLog.ACTION_UPDATE,user=user,field_name='reason',old_value=old,new_value=final_note,note=f'Approved shipper remark #{u.pk}')
     elif not reason.strip() or len(reason)>250: raise DispatchError('Enter a rejection reason (maximum 250 characters).')
     u.review_status='APPROVED' if approve else 'REJECTED'; u.reviewed_by=user; u.reviewed_at=timezone.now(); u.review_reason=reason.strip()[:250]; u.save(update_fields=['review_status','reviewed_by','reviewed_at','review_reason'])

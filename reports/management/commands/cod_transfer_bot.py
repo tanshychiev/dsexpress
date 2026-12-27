@@ -139,8 +139,8 @@ class Command(BaseCommand):
                 # Initial rollout defaults to suggestions only. Enable automatic
                 # unique exact amount matching after reviewing test imports.
                 if os.environ.get("DS_COD_AUTO_MATCH","0")=="1":
-                    count=auto_match()
-                    if count:self.stdout.write(f"Automatically matched: {count}")
+                    count=auto_match(include_history=os.environ.get("DS_COD_AUTO_MATCH_HISTORY","0")=="1")
+                    if count:self.stdout.write(f"Automatically matched report rows: {count}")
                 self.notices(destination)
             except KeyboardInterrupt:return
             except Exception as exc:

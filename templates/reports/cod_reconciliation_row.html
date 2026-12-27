@@ -1,0 +1,32 @@
+{% load ds_language %}
+<details class="cr-row{% if detail_mode %} cr-row-detail{% endif %}{% if row.overdue %} cr-overdue{% endif %}{% if row.excess %} cr-excess{% endif %}">
+      <summary>
+        <div><small>{{ row.claim.day|date:"d M Y" }} · {% ds_text row.claim.shift %}</small><strong>{{ row.claim.shipper_name }}</strong></div>
+        {% if detail_mode %}<div><small>{% ds_text "Expected transfer" %}</small><strong>{{ row.claim.currency }} {{ row.claim.amount|floatformat:2 }}</strong></div>
+        <div><small>{% ds_text "Matched" %}</small><strong class="cr-green">{{ row.matched|floatformat:2 }}</strong></div>{% else %}<div><small>{% ds_text "Deadline" %}</small><strong>{{ row.claim.deadline|date:"d M H:i" }}</strong></div>{% endif %}
+        <div><small>{% if row.excess %}{% ds_text "Overpaid amount" %}{% else %}{% ds_text "Unmatched amount" %}{% endif %}</small><strong class="cr-orange">{{ row.claim.currency }} {% if row.excess %}{{ row.excess|floatformat:2 }}{% else %}{{ row.remaining|floatformat:2 }}{% endif %}</strong></div>
+        <div><span class="cr-status cr-{{ row.status|lower }}">{% ds_text row.status %}</span>{% if row.late %}<small>{% ds_text "Paid late" %}</small>{% endif %}{% if row.overdue and row.status == "Review" %}<small>{% ds_text "Overdue" %}</small>{% endif %}{% if row.candidate_count %}<small>{{ row.candidate_count }} {% ds_text "candidates" %}</small>{% endif %}</div>
+      </summary>
+      <div class="cr-detail">
+        {% if not detail_mode %}<div class="cr-numbers cr-row-numbers"><div><small>{% ds_text "Expected transfer" %}</small><strong>{{ row.claim.currency }} {{ row.claim.amount|floatformat:2 }}</strong></div><div><small>{% ds_text "Received amount" %}</small><strong class="cr-green">{{ row.matched|floatformat:2 }}</strong></div><div><small>{% if row.excess %}{% ds_text "Overpaid amount" %}{% else %}{% ds_text "Unmatched amount" %}{% endif %}</small><strong class="cr-orange">{% if row.excess %}{{ row.excess|floatformat:2 }}{% else %}{{ row.remaining|floatformat:2 }}{% endif %}</strong></div></div>{% endif %}
+        {% if row.excess %}<div class="cr-warning">{% ds_text "Received more than reported. Keep the excess for review; original Clear COD remains unchanged." %}</div>{% endif %}
+        {% if row.released %}<p class="cr-warning">{% ds_text "A previous match was released by staff. Review this payment before matching again." %}</p>{% endif %}
+        <p class="cr-note">{% ds_text "Batches" %}: {{ row.claim.batch_codes|join:", " }} · {% ds_text "Finalized" %} {{ row.claim.finalized_at|date:"d M H:i" }} · {% ds_text "Deadline" %} {{ row.claim.deadline|date:"d M H:i" }}</p>
+        {% if not row.coverage %}<p class="cr-note">{% ds_text "This period starts before live feed coverage. Received alerts may be matched, but missing alerts are not proof of non-payment." %}</p>{% endif %}
+        {% for a in row.matches %}{% include "reports/cod_matched_alert.html" %}{% endfor %}
+        {% if row.stale %}<div class="cr-warning">{% ds_text "Clear COD or bank evidence changed after matching. Release previous evidence and review again." %}</div>{% for a in row.stale %}{% include "reports/cod_matched_alert.html" %}{% endfor %}{% endif %}
+        {% if row.combined_options %}<div class="cr-warning"><strong>{% ds_text "Possible combined transfers" %}</strong>{% for pair in row.combined_options %}<div>{% for alert in pair %}{{ alert.currency }} {{ alert.amount|floatformat:2 }} ({{ alert.transaction_id }}){% if not forloop.last %} + {% endif %}{% endfor %} = {{ row.claim.currency }} {{ row.remaining|floatformat:2 }}</div>{% endfor %}</div>{% endif %}
+        {% if row.combined_overflow %}<p class="cr-warning">{% ds_text "Too many possible combined transfers; review manually." %}</p>{% endif %}
+        {% if can_review and row.remaining and not row.stale %}
+          <form method="post" class="cr-match-form">{% csrf_token %}<input type="hidden" name="action" value="approve">{% include "reports/cod_filter_fields.html" %}
+            <input type="hidden" name="shipper_id" value="{{ row.claim.shipper_id }}"><input type="hidden" name="report_date" value="{{ row.claim.day|date:'Y-m-d' }}"><input type="hidden" name="shift" value="{{ row.claim.shift }}"><input type="hidden" name="currency" value="{{ row.claim.currency }}">
+            {% for c in row.candidates %}<label class="cr-candidate"><input type="checkbox" name="alert_ids" value="{{ c.alert.pk }}"><div><strong>{{ c.alert.payer_name }} (*{{ c.alert.account_suffix }})</strong><small>{{ c.alert.paid_at|date:"d M H:i" }} · {{ c.alert.route }} · {{ c.alert.transaction_id }}</small><small>{% if c.known %}{% ds_text "Recognized payer" %}{% else %}{% ds_text "Amount only — verify sender" %}{% endif %}{% if c.combined %} · {% ds_text "Combined transfer" %}{% endif %}{% if c.over %} · {% ds_text "Possible overpayment" %}{% endif %} · {% if c.alert.source == "telegram" %}{% ds_text "Official feed" %}{% else %}{% ds_text "Manual paste" %}{% endif %}</small></div><strong>{{ c.alert.currency }} {{ c.alert.amount|floatformat:2 }}</strong></label>{% empty %}<p class="cr-note">{% ds_text "No exact or known-payer candidate yet." %}</p>{% endfor %}
+            <label>{% ds_text "Or enter transaction ID" %}<input name="transaction_id" maxlength="80"></label>
+            <label>{% ds_text "Review reason" %}<input name="reason" required maxlength="240" placeholder="{% ds_text 'Explain how you verified this transfer' %}"></label>
+            <label class="cr-remember"><input type="checkbox" name="remember" value="1">{% ds_text "Remember trusted payer for future matches (official feed only)" %}</label>
+            <label class="cr-remember"><input type="checkbox" name="allow_overpayment" value="1">{% ds_text "Confirm excess received if selected transfers exceed the report" %}</label>
+            <button class="cr-primary" type="submit">{% ds_text "Approve selected transfers" %}</button>
+          </form>
+        {% endif %}
+      </div>
+    </details>

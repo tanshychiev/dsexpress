@@ -3,13 +3,13 @@ from decimal import Decimal
 from urllib.parse import urlencode
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db import IntegrityError, OperationalError
+from django.db import IntegrityError, OperationalError, transaction
 from django.http import HttpResponseForbidden
 from django.shortcuts import render, redirect
 from django.urls import reverse
 from django.utils import timezone
 from .cod_reconciliation import (state,today,claims,allocation_map,snapshot,aliases,free_alerts,suggestions,
-                                 local_bounds,import_notifications,allocate,release,ZERO)
+                                 local_bounds,import_notifications,allocate,release,shipper_names,payer_owners,combined_pairs,lock,ZERO)
 from .models import CODBankAlert,CODAllocation,CODPayerAlias
 
 def can(user,permission):
@@ -27,8 +27,8 @@ def filters(data):
     start=min(start,end)
     start=max(start,end-timedelta(days=30))
     query=str(data.get("q","")).strip()[:100]
-    status=str(data.get("status","")).strip()
-    if status not in ("","Matched","Amount match","Review","Pending","Overdue","Partial","Changed"):status=""
+    status=str(data.get("status","Exceptions")).strip()
+    if status not in ("","Exceptions","Needs attention","Matched","Amount match","Review","Pending","Overdue","Partial","Changed","Overpaid"):status="Exceptions"
     return start,end,query,status
 
 def back(start,end,q="",status=""):
@@ -53,8 +53,10 @@ def cod_transfer_reconciliation(request):
                 if ref>today():raise ValueError("Reference date cannot be in the future.")
                 # Date is used only to resolve missing year in the notification.
                 observed=min(local_bounds(ref)[1]-timedelta(seconds=1),timezone.now())
-                new,duplicate,rejected=import_notifications(raw,observed,config.merchant,user=request.user)
-                messages.success(request,f"Imported {new}; duplicates {duplicate}; rejected or unsupported {rejected}. Manual imports require staff review.")
+                with transaction.atomic():
+                    lock()
+                    new,duplicate,rejected=import_notifications(raw,observed,config.merchant,user=request.user)
+                messages.success(request,f"Imported {new}; duplicates {duplicate}; rejected or unsupported {rejected}. Historical source retained for audit; eligible alerts can be matched automatically when enabled.")
             elif action=="approve":
                 if not can_review:return HttpResponseForbidden()
                 key=(int(request.POST["shipper_id"]),date.fromisoformat(request.POST["report_date"]),request.POST["shift"],request.POST["currency"])
@@ -65,7 +67,7 @@ def cod_transfer_reconciliation(request):
                     candidate=CODBankAlert.objects.filter(transaction_id=txn).first()
                     if not candidate:raise ValueError("Transaction ID was not found.")
                     if candidate.pk not in ids:ids.append(candidate.pk)
-                allocate(key,ids,user=request.user,reason=request.POST.get("reason",""),remember=request.POST.get("remember")=="1")
+                allocate(key,ids,user=request.user,reason=request.POST.get("reason",""),remember=request.POST.get("remember")=="1",allow_overpayment=request.POST.get("allow_overpayment")=="1")
                 messages.success(request,"Transfer matched. Original Clear COD record was not changed.")
             elif action=="release":
                 if not can_release:return HttpResponseForbidden()
@@ -82,35 +84,73 @@ def cod_transfer_reconciliation(request):
             messages.error(request,msg)
         return back(start,end,q,status)
     grouped=allocation_map(start,end)
-    rows=[]; config=state(); now=timezone.now(); index=aliases()
+    rows=[]; config=state(); now=timezone.now(); index=aliases(); names=shipper_names()
     report_claims=claims(start,end,config.grace_hours)
     visible_alerts=free_alerts(local_bounds(start)[0],min(now,local_bounds(end+timedelta(days=9))[1]))
-    totals={c:dict(currency=c,expected=ZERO,matched=ZERO,remaining=ZERO) for c in ("USD","KHR")}
+    owner_map={a.pk:payer_owners(a,index,names) for a in visible_alerts}
+    totals={c:dict(currency=c,expected=ZERO,matched=ZERO,remaining=ZERO,overpaid=ZERO) for c in ("USD","KHR")}
+    counts=dict(all=0,attention=0,overdue=0,missing=0,review=0,pending=0,matched=0,overpaid=0)
+    missing_rows=[];error_rows=[];detail_rows=[]
+    missing_totals={"USD":ZERO,"KHR":ZERO};overpayment_totals={"USD":ZERO,"KHR":ZERO}
+    # An intentional manual release is an exception even during the grace window.
+    paused=set(CODAllocation.objects.filter(active=False,released_at__isnull=False,report_date__range=(start,end))
+               .values_list("shipper_id","report_date","shift","currency"))
     for c in report_claims:
         if q and q.casefold() not in c.shipper_name.casefold():continue
         current,stale,matched,remaining=snapshot(c,grouped.get(c.key,[]))
-        candidates=suggestions(c,remaining,visible_alerts,index) if remaining and not stale else []
+        pairs,combined_ids,overflow=combined_pairs(c,remaining,visible_alerts,owner_map) if remaining and not stale else ([],set(),False)
+        candidates=suggestions(c,remaining,visible_alerts,index,names,combined_ids) if remaining and not stale else []
+        excess=max(ZERO,matched-c.amount)
         overdue=remaining>0 and now>c.deadline
         amount_only=any(a.method=="amount" for a in current)
-        status_text=("Changed" if stale else ("Amount match" if amount_only else "Matched") if remaining==0 else "Overdue" if overdue else
-                     "Review" if candidates else "Partial" if matched else "Pending")
-        if status and status!=status_text:continue
+        done=remaining==0 and not stale and not excess
+        attention=not done
+        released=bool(remaining and c.key in paused)
+        needs_review=bool(stale or candidates or released or excess or overflow)
+        missing=overdue and not needs_review
+        exception=missing or needs_review
+        waiting=attention and not overdue and not needs_review
+        status_text=("Changed" if stale else "Overpaid" if excess else ("Amount match" if amount_only else "Matched") if done else
+                     "Review" if needs_review else "Overdue" if overdue else "Partial" if matched else "Pending")
+        counts["all"]+=1;counts["attention"]+=attention;counts["overdue"]+=overdue;counts["missing"]+=missing
+        counts["review"]+=needs_review;counts["pending"]+=waiting;counts["matched"]+=done;counts["overpaid"]+=bool(excess)
+        overpayment_totals[c.currency]+=excess
+        t=totals[c.currency];t["expected"]+=c.amount;t["matched"]+=matched;t["remaining"]+=remaining;t["overpaid"]+=excess
         late=any(a.alert.paid_at>c.deadline for a in current)
-        t=totals[c.currency];t["expected"]+=c.amount;t["matched"]+=matched;t["remaining"]+=remaining
-        rows.append(dict(claim=c,matches=current,stale=stale,matched=matched,remaining=remaining,status=status_text,
-                         overdue=overdue,late=late,candidates=[dict(alert=a,known=known,exact=exact) for a,known,exact in candidates[:12]],
-                         candidate_count=len(candidates),coverage=bool(config.first_connected_at and c.assigned_at>=config.first_connected_at)))
+        row=dict(claim=c,matches=current,stale=stale,matched=matched,remaining=remaining,excess=excess,status=status_text,
+                 overdue=overdue,late=late,released=released,combined_options=pairs[:4],combined_overflow=overflow,
+                 candidates=[dict(alert=a,known=known,exact=exact,combined=a.pk in combined_ids,over=a.amount>remaining) for a,known,exact in candidates[:12]],
+                 candidate_count=len(candidates),coverage=bool(config.first_connected_at and c.assigned_at>=config.first_connected_at))
+        if missing:
+            missing_rows.append(row);missing_totals[c.currency]+=remaining
+        if needs_review:error_rows.append(row)
+        include=(status=="" or (status=="Exceptions" and exception) or (status=="Needs attention" and attention) or
+                 (status=="Overdue" and overdue) or (status=="Review" and needs_review) or
+                 (status=="Pending" and waiting) or (status=="Matched" and done) or
+                 (status in ("Amount match","Partial","Changed","Overpaid") and status==status_text))
+        if include:rows.append(row)
+        # The normal screen has no completed/pending rows outside the disclosure.
+        if (status=="Exceptions" and not exception) or (status!="Exceptions" and include):detail_rows.append(row)
+    missing_rows.sort(key=lambda row:row["claim"].deadline)
+    error_rows.sort(key=lambda row:(not row["overdue"],row["claim"].deadline))
+    tabs=[]
+    for value,label,key in (("Matched","Matched","matched"),("Pending","Waiting","pending"),("","All payments","all")):
+        tabs.append(dict(value=value,label=label,count=counts[key],active=status==value,
+                         url="?"+urlencode(dict(date_from=start,date_to=end,q=q,status=value))+"#payment-details"))
     # Active matches whose Clear COD was reopened/deleted or moved out of the
     # original day/shift remain locked; they require an explicit release.
     current_keys={c.key for c in report_claims}
-    orphaned=[a for k,items in grouped.items() if start<=k[1]<=end and k not in current_keys for a in items]
-    connected=bool(config.last_poll_at and now-config.last_poll_at<timedelta(minutes=5) and config.last_received_at and now-config.last_received_at<timedelta(hours=24) and not config.last_error)
+    orphaned=[a for k,items in grouped.items() if start<=k[1]<=end and k not in current_keys for a in items if not q or q.casefold() in a.shipper.name.casefold()]
+    flagged=CODBankAlert.objects.filter(needs_review=True,paid_at__gte=local_bounds(start)[0],paid_at__lte=local_bounds(end+timedelta(days=9))[1])
+    counts["error_items"]=counts["review"]+len(orphaned)+flagged.count()
+    polling=bool(config.last_poll_at and now-config.last_poll_at<timedelta(minutes=5) and not config.last_error)
+    connected=bool(polling and config.last_received_at and now-config.last_received_at<timedelta(hours=24))
     return render(request,"reports/cod_transfer_reconciliation.html",dict(
-        rows=rows,totals=totals.values(),date_from=start.isoformat(),date_to=end.isoformat(),q=q,status=status,
-        statuses=["Matched","Amount match","Review","Pending","Overdue","Partial","Changed"],config=config,connected=connected,
+        rows=rows,missing_rows=missing_rows,error_rows=error_rows,detail_rows=detail_rows,missing_totals=missing_totals,overpayment_totals=overpayment_totals,details_open=status!="Exceptions",totals=totals.values(),date_from=start.isoformat(),date_to=end.isoformat(),q=q,status=status,
+        statuses=["Needs attention","Matched","Amount match","Review","Pending","Overdue","Partial","Changed"],config=config,connected=connected,polling=polling,tabs=tabs,counts=counts,
         can_review=can_review,can_release=can_release,can_import=can_import,
         can_alias=can(request.user,"change_codpayeralias"),orphaned=orphaned,
         unallocated=visible_alerts[:100],unallocated_count=len(visible_alerts),
-        flagged_alerts=CODBankAlert.objects.filter(needs_review=True,paid_at__gte=local_bounds(start)[0],paid_at__lte=local_bounds(end+timedelta(days=9))[1])[:100],
+        flagged_alerts=flagged[:100],
         active_aliases=CODPayerAlias.objects.filter(active=True).select_related("shipper").order_by("shipper__name")[:100],
         reference_date=today().isoformat()))

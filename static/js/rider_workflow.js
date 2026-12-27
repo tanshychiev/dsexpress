@@ -9,7 +9,7 @@
   let data=null,busy=false,previewUrl=null,requestSeq=0;
   const btn=$('rider-submit');
   function beep(kind){window.DSScanFeedback?.play(kind);}
-  function status(text,state){if(!msg)return;msg.hidden=false;msg.dataset.state=state;msg.textContent=text;if(state==='error'||state==='success')beep(state);}
+  function status(text,state){if(!msg)return;msg.hidden=false;msg.dataset.state=state;msg.textContent=text;if((state==='error'||state==='success')&&!window.DSScanner?.awaiting())beep(state);}
   function reset(){
     data=null;requestSeq++;
     if(details)details.hidden=true;
@@ -42,7 +42,7 @@
     if(batch!==undefined)$('rider-batch').value=batch;
     const fd=new FormData();fd.set('csrfmiddlewaretoken',form.elements.csrfmiddlewaretoken.value);
     fd.set('code',scanned);fd.set('batch_id',$('rider-batch').value);
-    busy=true;status(tr('Checking parcel…'),'busy');
+    busy=true;if($('scan'))$('scan').disabled=true;status(tr('Checking parcel…'),'busy');
     try {
       const x=await post(root.dataset.lookup,fd);if(seq!==requestSeq||code.value.trim()!==scanned)return;
       data=x;$('rider-batch').value=x.batch_id;
@@ -68,8 +68,9 @@
         $('rider-rate').textContent=x.rate;payment();
       }
       details.hidden=false;btn.disabled=false;status(tr('Parcel found'),'success');
-    } catch(e){if(seq===requestSeq){status(e.message,'error');code.focus();}}
-    finally{busy=false;}
+      await window.DSScanner?.accept();
+    } catch(e){if(seq===requestSeq){status(e.message,'error');if(!window.DSScanner?.reject(e.message))code.focus();}}
+    finally{busy=false;if($('scan'))$('scan').disabled=false;}
   }
   if(form){
     code.addEventListener('input',e=>{reset();if(!staff)$('rider-batch').value=root.dataset.fixedBatch||'';if(!e.isTrusted&&code.value.trim())lookup();});
@@ -90,20 +91,21 @@
       if(!data||code.value.trim()!==data.code){lookup();return;}
       if(mode==='done'&&Number(data.cod)>0&&!money.some(k=>$(k).value.trim()!=='')){status(tr('Enter the actual payment collected.'),'error');$('cash_usd').focus();return;}
       if(!form.reportValidity())return;
-      busy=true;btn.disabled=true;status(tr('Saving…'),'busy');
+      busy=true;btn.disabled=true;if($('scan'))$('scan').disabled=true;status(tr('Saving…'),'busy');
       try{
         const result=await post(root.dataset.submit,new FormData(form));
         status(result.message,'success');
+        window.DSScanner?.recordSaved(data.code);
         try{sessionStorage.setItem('ds_rider_saved',result.message);}catch(_){}
-        setTimeout(()=>{if(root.dataset.fromCollection){location.assign(root.dataset.fromCollection);return;}const url=new URL(location.href);url.searchParams.delete("code");location.replace(url);},650);
-      }catch(e){status(e.message,'error');btn.disabled=false;busy=false;}
+        setTimeout(()=>{if(root.dataset.fromCollection&&!window.DSScanner?.continuing()){location.assign(root.dataset.fromCollection);return;}const url=new URL(location.href);url.searchParams.delete("code");url.searchParams.delete("from");location.replace(window.DSScanner?.resumeURL(url.href)||url.href);},650);
+      }catch(e){status(e.message,'error');btn.disabled=false;busy=false;if($('scan'))$('scan').disabled=false;}
     });
     document.querySelectorAll('.rider-pick').forEach(el=>el.addEventListener('click',()=>{
       code.value=el.dataset.code;lookup(el.dataset.batch);form.scrollIntoView({behavior:'smooth',block:'start'});
     }));
     try{const saved=sessionStorage.getItem('ds_rider_saved');if(saved){sessionStorage.removeItem('ds_rider_saved');msg.hidden=false;msg.dataset.state='success';msg.textContent=saved;}}catch(_){}
     if(code.value.trim())lookup(root.dataset.fixedBatch||undefined);
-    const report=$('ds-report-from-workflow');if(report)report.addEventListener('click',e=>{if(code.value.trim()){e.preventDefault();location.href=report.href+'?code='+encodeURIComponent(code.value.trim());}});
+    const report=$('ds-report-from-workflow');if(report)report.addEventListener('click',e=>{if(code.value.trim()){e.preventDefault();const url=new URL(report.href,location.href);url.searchParams.delete('scan');url.searchParams.set('code',code.value.trim());location.href=url.href;}});
   }
   const search=$('rider-search'),filter=$('rider-filter'),cards=[...root.querySelectorAll('[data-order-status]')];
   const apply=()=>{const q=(search?.value||'').toLowerCase().trim(),s=filter?.value||'all';let n=0;for(const card of cards){card.hidden=!!((s!=='all'&&card.dataset.orderStatus!==s)||(q&&!card.textContent.toLowerCase().includes(q)));if(!card.hidden)n++;}const empty=$('rider-no-match');if(empty)empty.hidden=n>0;};

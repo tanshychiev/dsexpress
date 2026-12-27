@@ -10,12 +10,12 @@
 <a class="ds-rider-btn {% if mode != 'done' %}ds-rider-outline{% endif %}" href="{% url 'shipdispatch:staff_rider' selected_batch.pk %}">{% shiptext 'Scan Done' %}</a>
 <a class="ds-rider-btn {% if mode != 'inbound' %}ds-rider-outline{% endif %}" href="{% url 'shipdispatch:staff_rider' selected_batch.pk %}?mode=inbound">{% shiptext 'Scan to Inbound' %}</a>
 {% else %}
-<a class="ds-rider-btn ds-rider-outline" href="{% if mode == 'inbound' %}{% url 'shipdispatch:delivery' %}{% else %}{% url 'shipdispatch:inbound' %}{% endif %}{% if selected_batch %}?batch={{ selected_batch.pk }}{% endif %}">{% if mode == 'inbound' %}{% shiptext 'Scan Done' %}{% else %}{% shiptext 'Scan to Inbound' %}{% endif %}</a>
-<a class="ds-rider-btn ds-rider-warn" href="{% url 'shipdispatch:report_picker' %}" id="ds-report-from-workflow">{% shiptext 'Scan & Report Problem' %}</a>
+<a class="ds-rider-btn ds-rider-outline" href="{% if mode == 'inbound' %}{% url 'shipdispatch:delivery' %}{% else %}{% url 'shipdispatch:inbound' %}{% endif %}?scan=1{% if selected_batch %}&amp;batch={{ selected_batch.pk }}{% endif %}">{% if mode == 'inbound' %}{% shiptext 'Scan Done' %}{% else %}{% shiptext 'Scan to Inbound' %}{% endif %}</a>
+<a class="ds-rider-btn ds-rider-warn" href="{% url 'shipdispatch:report_picker' %}?scan=1" id="ds-report-from-workflow">{% shiptext 'Scan & Report Problem' %}</a>
 {% endif %}
 </div>
 {% if error %}<div class="ds-rider-status" data-state="error" role="alert">{% shiptext error %}</div>{% endif %}
-{% if can_update %}
+{% if can_update or not staff_workflow %}
 <section>
 <h2>{% shiptext 'Scan or select order' %}</h2>
 <form id="rider-form" method="post" enctype="multipart/form-data">{% csrf_token %}
@@ -106,5 +106,5 @@
 {% endblock %}
 {% block scripts %}
 {% include 'shipdispatch/scanner.html' %}
-<script defer src="{% static 'js/rider_workflow.js' %}?v=20261227v8"></script>
+<script defer src="{% static 'js/rider_workflow.js' %}?v=9"></script>
 {% endblock %}

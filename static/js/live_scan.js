@@ -17,6 +17,20 @@
   let polling = false, refreshAgain = false, sending = false, failed = false;
   const queue = [];
 
+  // Independent shipper verification uses real batch records. Disable the
+  // scanner once any office device has verified that batch.
+  function syncClosed(closed) {
+    if (!panel.hasAttribute('data-closed')) return;
+    panel.dataset.closed=closed?'1':'0';
+    if (!closed) return;
+    const opener=document.getElementById('dsLiveOpen');
+    opener.disabled=true;opener.hidden=true;
+    if(inline)inline.disabled=true;
+    if(input)input.disabled=true;
+    scanForm?.querySelectorAll('button[type=submit]').forEach(el=>el.disabled=true);
+    document.querySelectorAll('[data-live-part="clear"] button').forEach(el=>el.disabled=true);
+    if(dialog.open&&!queue.length)dialog.close();
+  }
   function connection(message, online) {
     status.textContent = t(message);
     panel.classList.toggle('ds-live-offline', !online);
@@ -95,6 +109,7 @@
     });
     revision = newRevision;
     panel.dataset.revision = revision;
+    if(freshPanel.hasAttribute('data-closed'))syncClosed(freshPanel.dataset.closed==='1');
     document.querySelectorAll('input[name="live_scan_revision"]').forEach(el => el.value = revision);
     applyReviewModes();
   }
@@ -118,7 +133,8 @@
           if (!document.querySelector('#confirmModal.show')) refreshParts(doc);
         }
       }
-      connection('Live · synced to account', true);
+      if(panel.hasAttribute('data-closed')&&result.closed)syncClosed(true);
+      connection(panel.dataset.closed==='1'?'Verification completed.':'Live · synced to account', true);
     } catch (e) {
       connection('Not synced · reconnecting', false);
     } finally {
@@ -148,6 +164,7 @@
   }
   async function pump() {
     if (sending || failed || !queue.length) return;
+    if(panel.dataset.closed==='1'){failed=true;showFeedback(t('Already verified.'),'error');updateQueue();return;}
     sending = true;
     try {
       while(queue.length) {
@@ -190,6 +207,7 @@
     const reset = () => { clearTimeout(timer); lastTime = 0; burst = 0; previous = field.value; };
     function enqueue() {
       reset();
+      if(panel.dataset.closed==='1')return;
       const codes = field.value.split(/\r?\n/).map(code => code.trim()).filter(Boolean);
       if (!codes.length) return;
       if (codes.some(code => code.length > 160)) {
@@ -252,6 +270,7 @@
     field.addEventListener('blur', reset);
   }
 
+  syncClosed(panel.dataset.closed==='1');
   bindScanner(inline, scanForm);
   bindScanner(input, document.getElementById('dsScannerForm'));
   document.getElementById('dsLiveOpen').addEventListener('click', () => {

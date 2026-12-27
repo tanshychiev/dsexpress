@@ -48,10 +48,12 @@ def home(request):
     mode=request.GET.get('mode','home')
     if mode not in ('home','deliver','collect'): mode='home'
     requested_batch=request.GET.get('batch','')
+    if mode=='collect' and active and active.assisted_reason and request.GET.get('scan')=='1':
+        return redirect(reverse('shipdispatch:home')+'?mode=deliver')
     if mode=='collect' and requested_batch and (not active or str(active.pk)!=requested_batch):
         return redirect(reverse('shipdispatch:home')+'?mode=deliver&closed=1')
     if mode=='collect' and active and request.GET.get('new')=='1' and not requested_batch and not active.assisted_reason:
-        return redirect(reverse('shipdispatch:home')+f'?mode=collect&batch={active.pk}')
+        return redirect(reverse('shipdispatch:home')+f'?mode=collect&batch={active.pk}'+('&scan=1' if request.GET.get('scan')=='1' else ''))
     is_history=mode!='home' and request.GET.get('list')=='1'
     if is_history:
         visible=list(Assignment.objects.filter(shipper=shipper,date__gte=history_start(),date__lte=today).select_related('pp_batch').order_by('-date','-opened_at','-pk'))

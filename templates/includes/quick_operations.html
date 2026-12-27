@@ -12,6 +12,7 @@
     <a class="ds-quick-link" href="{% url 'deliverpp_new' %}"><span class="ds-quick-letter">PP</span><span><b>{% ds_text "Assign PP" %}</b><small>{% ds_text "Phnom Penh delivery · live scan" %}</small></span><span class="ds-quick-chevron" aria-hidden="true">›</span></a>
     <a class="ds-quick-link" href="{% url 'province_new' %}"><span class="ds-quick-letter">PR</span><span><b>{% ds_text "Assign Province" %}</b><small>{% ds_text "Province delivery · live scan" %}</small></span><span class="ds-quick-chevron" aria-hidden="true">›</span></a>
     <a class="ds-quick-link" href="{% url 'provincecod:batch_create' %}"><span class="ds-quick-letter">COD</span><span><b>{% ds_text "Province COD" %}</b><small>{% ds_text "Assign carrier and complete sent" %}</small></span><span class="ds-quick-chevron" aria-hidden="true">›</span></a>
+    {% if request.user.is_superuser or perms.shipdispatch.change_assignment %}<a class="ds-quick-link" href="{% url 'shipdispatch:control' %}"><span class="ds-quick-letter">✓</span><span><b>{% ds_text "Verify Shipper" %}</b><small>{% ds_text "Compare shipper and office scans · live scan" %}</small></span><span class="ds-quick-chevron" aria-hidden="true">›</span></a>{% endif %}
   </div>
 </dialog>
 <script>

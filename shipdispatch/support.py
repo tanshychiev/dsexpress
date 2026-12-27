@@ -94,7 +94,7 @@ def thread(request,pk):
                     if through>u.shipper_seen_message_id:
                         u.shipper_seen_message_id=through;u.save(update_fields=['shipper_seen_message_id'])
                     if live:return JsonResponse({'ok':True})
-                    return redirect('shipdispatch:support_thread',pk=u.pk)
+                    return redirect(reverse('shipdispatch:support_thread',args=[u.pk])+('?scan_flow=1' if request.GET.get('scan_flow')=='1' else ''))
                 if u.review_status!='PENDING': raise DispatchError('Case is already resolved.')
                 if action=='reply':
                     voice,mime=audio_upload(request.FILES.get('voice'))
@@ -111,7 +111,9 @@ def thread(request,pk):
                     SupportMessage.objects.create(case=u,author=request.user,from_staff=True,text=('Approved: '+(text if action=='override' else u.note)) if action!='reject' else 'Rejected: '+text,system=True)
                 else: return HttpResponseForbidden()
             if live: return JsonResponse({'ok':True})
-            return redirect('shipdispatch:support_thread',pk=pk)
+            if not staff and request.GET.get('scan_flow')=='1' and action=='update_reason':
+                return redirect(reverse('shipdispatch:report_picker')+'?scan=1&saved=1')
+            return redirect(reverse('shipdispatch:support_thread',args=[pk])+('?scan_flow=1' if not staff and request.GET.get('scan_flow')=='1' else ''))
         except DispatchError as e:
             if live: return JsonResponse({'ok':False,'error':str(e)},status=400)
             error=str(e)
@@ -172,7 +174,7 @@ def order_case(request,pk):
     if not shipper: return HttpResponseForbidden()
     item=get_object_or_404(AssignmentItem.objects.select_related('order','order__seller','assignment'),pk=pk,assignment__shipper=shipper,removed_at__isnull=True)
     pending=item.delivery_updates.filter(kind=DeliveryUpdate.REMARK,review_status='PENDING').first()
-    if pending: return redirect('shipdispatch:support_thread',pk=pending.pk)
+    if pending: return redirect(reverse('shipdispatch:support_thread',args=[pending.pk])+('?scan_flow=1' if request.GET.get('scan_flow')=='1' else ''))
     available=eligible_items(shipper).filter(pk=pk).exists()
     error=''
     if request.method=='POST':
@@ -193,6 +195,7 @@ def order_case(request,pk):
                     u=submit_support_reason(shipper,request.user,item,note,request.FILES.get('photo'))
                     if voice_data:
                         SupportMessage.objects.create(case=u,author=request.user,from_staff=False,audio=voice_data,audio_type=mime)
+            if request.GET.get('scan_flow')=='1': return redirect(reverse('shipdispatch:report_picker')+'?scan=1&saved=1')
             return redirect('shipdispatch:support_thread',pk=u.pk)
         except DispatchError as e: error=str(e)
     return render(request,'shipdispatch/support_order.html',{'item':item,'order':item.order,'available':available,'error':error,'staff':False})
@@ -235,7 +238,7 @@ def unassigned_case(request,code):
         return HttpResponseForbidden('Tracking number not found or unavailable for reporting.')
     pending=DeliveryUpdate.objects.filter(item__isnull=True,report_order=order,report_shipper=shipper,
         kind=DeliveryUpdate.REMARK,review_status='PENDING').first()
-    if pending: return redirect('shipdispatch:support_thread',pk=pending.pk)
+    if pending: return redirect(reverse('shipdispatch:support_thread',args=[pending.pk])+('?scan_flow=1' if request.GET.get('scan_flow')=='1' else ''))
     error=''
     if request.method=='POST':
         try:
@@ -250,6 +253,7 @@ def unassigned_case(request,code):
                     if case.note==VOICE_REASON_INTERNAL and not case.support_voice_reason:
                         case.support_voice_reason=True;case.save(update_fields=['support_voice_reason'])
                     SupportMessage.objects.create(case=case,author=request.user,from_staff=False,audio=voice,audio_type=mime)
+            if request.GET.get('scan_flow')=='1': return redirect(reverse('shipdispatch:report_picker')+'?scan=1&saved=1')
             return redirect('shipdispatch:support_thread',pk=case.pk)
         except (DispatchError,OperationalError,IntegrityError) as exc:
             error=str(exc) if isinstance(exc,DispatchError) else 'Collection changed. Refresh and try again.'

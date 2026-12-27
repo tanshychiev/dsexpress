@@ -1,6 +1,8 @@
 from django.db import transaction, IntegrityError, OperationalError
 from django.shortcuts import render, redirect, get_object_or_404
-from django.http import HttpResponseForbidden
+from django.http import HttpResponseForbidden, JsonResponse
+from django.db.models import Max
+from accounts.ds_localization import translate_ui
 from django.contrib import messages
 from deliverpp import views as pp
 from orders.models import Order
@@ -31,6 +33,17 @@ def return_preview(code):
     return dict(code=code, rows=rows)
 
 
+def verification_revision(batch):
+    """Revision for the *real* shared office batch, including rider changes.
+    Microsecond timestamps fit within JavaScript's exact integer range.
+    Rows are retained on correction (voided/removed), so revisions advance.
+    """
+    scans=batch.control_scans.aggregate(scanned=Max('scanned_at'), voided=Max('voided_at'))
+    items=batch.items.aggregate(added=Max('added_at'), removed=Max('removed_at'))
+    stamps=[batch.opened_at,batch.closed_at,batch.verified_at,*scans.values(),*items.values()]
+    return max(int(t.timestamp()*1_000_000) for t in stamps if t is not None)
+
+
 def independent_detail(request, pk):
     from .views import control_allowed
     if not control_allowed(request.user):
@@ -38,44 +51,69 @@ def independent_detail(request, pk):
     close_due()
     batch = get_object_or_404(Assignment.objects.select_related('shipper'), pk=pk)
     if batch.assisted_reason:
-        return None  # Preserve existing assisted flow, including mandatory photo and reason.
+        if request.GET.get('live_scan_state')=='1' or request.headers.get('X-DS-Live-Scan')=='1':
+            return JsonResponse({'ok':False,'message':translate_ui(request,'Independent verification is not available for this batch.')},status=400)
+        return None
+    ajax=request.headers.get('X-DS-Live-Scan')=='1'
+    request.live_scan_revision=verification_revision(batch)
+    if request.method=='GET' and request.GET.get('live_scan_state')=='1':
+        return JsonResponse({'ok':True,'revision':request.live_scan_revision,'closed':bool(batch.verified_at)})
     error = ''
     scan_value = ''
     if request.method == 'POST':
         action = request.POST.get('action', '')
         try:
-            if action in ('scan_add', 'scan'):
-                scan_value = request.POST.get('scan_codes', request.POST.get('code', ''))
-                if len(scan_value) > 55000:
-                    raise DispatchError('Too many codes. Scan up to 500 at a time.')
-                codes = list(dict.fromkeys(pp._normalize_ret_code(c) or c for c in pp._parse_lines(scan_value)))
-                if not codes or len(codes) > 500 or any(len(c) > 50 for c in codes):
-                    raise DispatchError('Enter 1–500 valid codes (max 50 characters each).')
-                with transaction.atomic():
+            if ajax and action!='scan_add':
+                raise DispatchError('Only scan additions are accepted from the scanner.')
+            with transaction.atomic():
+                locked=Assignment.objects.select_for_update().get(pk=pk)
+                if locked.verified_at:
+                    raise DispatchError('Already verified.')
+                if action in ('scan_add', 'scan'):
+                    scan_value = request.POST.get('scan_codes', request.POST.get('code', ''))
+                    if len(scan_value) > 55000:
+                        raise DispatchError('Too many codes. Scan up to 500 at a time.')
+                    codes = list(dict.fromkeys(pp._normalize_ret_code(c) or c for c in pp._parse_lines(scan_value)))
+                    if not codes or len(codes) > 500 or any(len(c) > 50 for c in codes):
+                        raise DispatchError('Enter 1–500 valid codes (max 50 characters each).')
+                    before=locked.control_scans.filter(voided_at__isnull=True).count()
                     for code in codes:
                         control_scan(pk, request.user, code)
-                messages.success(request, f'{len(codes)} unique scan code(s) processed. Repeated scans are counted once.')
-            elif action in ('remove_scan', 'void', 'scan_clear'):
-                reason = request.POST.get('reason', '').strip()
-                if not reason or len(reason) > 250:
-                    raise DispatchError('A correction reason is required (max 250 characters).')
-                with transaction.atomic():
-                    locked = Assignment.objects.select_for_update().get(pk=pk)
-                    codes = list(locked.control_scans.filter(voided_at__isnull=True).values_list('code', flat=True)) if action == 'scan_clear' else [request.POST.get('code', '').strip()]
-                    for code in codes:
-                        control_scan(pk, request.user, code, reason)
-                messages.success(request, 'Control scan correction saved to audit history.')
-            elif action in ('verify', 'confirm_create'):
-                verify(pk, request.user)
-                messages.success(request, 'Verification completed.')
-            else:
-                raise DispatchError('Unknown verification action.')
+                    after=locked.control_scans.filter(voided_at__isnull=True).count()
+                    if ajax:
+                        return JsonResponse({'ok':True,'revision':verification_revision(locked),'added':max(0,after-before)})
+                    messages.success(request, f'{len(codes)} unique scan code(s) processed. Repeated scans are counted once.')
+                elif action in ('remove_scan', 'void', 'scan_clear','verify','confirm_create'):
+                    try:
+                        expected_revision=int(request.POST.get('live_scan_revision',''))
+                    except (TypeError,ValueError):
+                        raise DispatchError('Refresh the page and review scans before continuing.')
+                    if expected_revision!=verification_revision(locked):
+                        raise DispatchError('The scan list changed on another device. Review the latest list and try again.')
+                    if action in ('verify','confirm_create'):
+                        verify(pk, request.user)
+                        messages.success(request, 'Verification completed.')
+                    else:
+                        reason = request.POST.get('reason', '').strip()
+                        if not reason or len(reason) > 250:
+                            raise DispatchError('A correction reason is required (max 250 characters).')
+                        codes = list(locked.control_scans.filter(voided_at__isnull=True).values_list('code', flat=True)) if action == 'scan_clear' else [request.POST.get('code', '').strip()]
+                        for code in codes:
+                            control_scan(pk, request.user, code, reason)
+                        messages.success(request, 'Control scan correction saved to audit history.')
+                else:
+                    raise DispatchError('Unknown verification action.')
             return redirect('shipdispatch:detail', pk=pk)
         except DispatchError as exc:
             error = str(exc)
+            if ajax:return JsonResponse({'ok':False,'message':translate_ui(request,error)},status=400)
         except (IntegrityError, OperationalError):
             error = 'Scan conflict. Refresh and try again.'
+            if ajax:return JsonResponse({'ok':False,'message':translate_ui(request,error)},status=409)
     batch.refresh_from_db()
+    # Capture revision before building the preview: a concurrent later change
+    # forces the next poll to refresh and stale finalization is rejected.
+    request.live_scan_revision=verification_revision(batch)
     items, expected, scans = comparison(batch)
     missing = expected - scans
     extra = scans - expected

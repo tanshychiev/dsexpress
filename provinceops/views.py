@@ -323,6 +323,13 @@ def province_new(request):
                     added += 1
 
             request.live_scan_data[codes_key] = existing
+            if request.live_scan_phone and len(codes) == 1:
+                found, missing = _get_orders_by_tracking(codes)
+                if missing:
+                    request.live_scan_feedback = "Order not found"
+                elif found and not _can_assign_status(_order_status(found[0])):
+                    request.live_scan_feedback = f"Status {_order_status(found[0])} not allowed"
+
             
             if not request.live_scan_ajax:
                 messages.success(request, f"Added {added} code(s).")

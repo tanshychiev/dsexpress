@@ -1,0 +1,55 @@
+.ds-office-camera-button{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#087d47!important;color:white!important;border:1px solid #087d47!important;border-radius:10px;font:inherit;font-weight:700;padding:10px 15px;min-height:44px;cursor:pointer;margin:7px 0}
+.ds-office-camera-button[hidden],#ds-office-camera [hidden]{display:none!important}
+.ds-office-camera-open{overflow:hidden}
+#ds-office-camera{box-sizing:border-box;position:fixed;inset:0;margin:0;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);width:100%;height:100%;max-width:none;max-height:none;border:0;background:#071b15;color:#f4fff8;font:inherit;overflow:auto}
+#ds-office-camera[open]{display:flex;flex-direction:column;align-items:stretch}
+#ds-office-camera::backdrop{background:#071b15}
+#ds-office-camera header{position:static;background:transparent;display:grid;grid-template-columns:75px minmax(0,1fr) 54px;align-items:center;gap:8px;padding:10px 12px;color:inherit;box-shadow:none}
+#ds-office-camera h2{font-size:18px;text-align:center;color:inherit;margin:0;line-height:1.45}
+.ds-office-camera-count{font-weight:800;font-size:16px;color:#a5f9ce}
+#ds-office-camera button{box-sizing:border-box;min-height:44px;border:1px solid #519476;border-radius:13px;background:#143b2d;color:#fff;font:inherit;font-weight:700;cursor:pointer;padding:10px 16px;width:auto}
+#ds-office-camera button[data-close]{font-size:28px;padding:0;width:50px;height:50px}
+#ds-office-camera button:disabled{opacity:.45;cursor:default}
+.ds-office-camera-view{position:relative;flex:1 1 0;min-height:180px;overflow:hidden;display:grid;place-items:center;background:#040d09}
+#ds-office-reader{width:100%;height:100%;min-height:180px;display:grid;place-items:center;overflow:hidden}
+#ds-office-reader video{width:100%!important;height:100%!important;object-fit:cover}
+.ds-office-camera-frame{position:absolute;inset:24% 7%;border:3px solid #6bffae;border-radius:22px;pointer-events:none;box-shadow:0 0 0 200px #06181039}
+.ds-office-camera-frame:after{content:"";position:absolute;top:50%;left:5px;right:5px;height:2px;background:#69ffa8;box-shadow:0 0 12px #69ffa8}
+.ds-office-camera-tools{display:flex;justify-content:center;padding:9px}
+#ds-office-camera [data-torch][aria-pressed=true]{background:#c0f7d8;color:#07482a}
+.ds-office-camera-feedback{margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#071b15!important;color:inherit!important;text-align:center;display:grid;gap:8px;padding:12px 16px 18px!important}
+.ds-office-camera-feedback strong{font-size:18px;overflow-wrap:anywhere}
+.ds-office-camera-feedback small{color:#c4e8d4;overflow-wrap:anywhere}
+#ds-office-camera[data-state=error] .ds-office-camera-feedback strong,#ds-office-camera[data-state=unavailable] .ds-office-camera-feedback strong{color:#ffbdb7}
+#ds-office-camera[data-state=success] .ds-office-camera-feedback strong{color:#8ffcc0}
+#ds-office-camera[data-state=error] .ds-office-camera-frame{border-color:#ff7777}
+#ds-office-camera [data-next],#ds-office-camera [data-retry]{background:#087d47;justify-self:center;min-width:170px}
+.ds-live-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+@media(max-width:768px){
+ .ds-live-actions{width:100%}.ds-live-actions button{flex:1;min-height:46px}
+ [data-ds-phone-field]{font-size:16px!important}.ds-office-camera-button{width:100%;min-height:46px}
+ table.ds-office-card-table{display:block!important;width:100%!important;min-width:0!important;border:0!important;table-layout:auto!important}
+ .ds-office-card-table thead{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap}
+ .ds-office-card-table tbody,.ds-office-card-table tfoot{display:block!important;width:100%!important}
+ .ds-office-card-table tbody tr{display:block!important;margin:0 0 10px;border:1px solid #dbe7df;border-radius:13px;padding:9px;box-shadow:0 2px 5px #16352608}
+ .ds-office-card-table tbody tr[hidden]{display:none!important}
+ .ds-office-card-table tbody td,.ds-office-card-table tbody th{display:grid!important;grid-template-columns:minmax(84px,34%) minmax(0,1fr);gap:8px;align-items:center;min-width:0!important;width:auto!important;max-width:none!important;white-space:normal!important;overflow-wrap:anywhere;text-align:left!important;border:0!important;border-bottom:1px solid #edf1ee!important;padding:7px 2px!important}
+ .ds-office-card-table tbody td::before,.ds-office-card-table tbody th::before{content:attr(data-ds-label);font-size:12px;font-weight:700;color:#52685b;overflow-wrap:anywhere}
+ .ds-office-card-table tbody td.ds-office-span{display:block!important;text-align:center!important}
+ .ds-office-card-table tbody td.ds-office-span::before{display:none}
+ .ds-office-card-table tbody td:last-child{border-bottom:0!important}
+ .ds-office-card-table td>div,.ds-office-card-table td>form{min-width:0;max-width:100%;flex-wrap:wrap}
+ .ds-office-card-table td button,.ds-office-card-table td a.btn{min-height:40px;white-space:normal}
+ .ds-office-card-table input[type=checkbox]{width:20px;height:20px}
+ .ds-office-card-table tfoot tr{display:flex;flex-wrap:wrap;gap:8px}
+}
+
+@media(max-width:768px){
+ .ds-office-card-table.ds-office-header-controls thead{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip-path:none;white-space:normal!important;display:block!important}
+ .ds-office-header-controls thead tr{display:flex!important;flex-wrap:wrap;gap:10px}
+ .ds-office-header-controls thead th{display:none!important}
+ .ds-office-header-controls thead .ds-office-header-control{display:flex!important;align-items:center;gap:10px;width:auto!important;min-width:0!important;padding:8px!important}
+ .ds-office-header-controls .ds-office-header-control::before{content:attr(data-ds-label);font-size:13px}
+ .ds-office-card-table td input:not([type=checkbox]),.ds-office-card-table td select,.ds-office-card-table td textarea{min-width:0!important;max-width:100%!important;font-size:16px!important}
+ .ds-office-card-table td a.action-link{display:inline-flex;align-items:center;min-height:44px}
+}

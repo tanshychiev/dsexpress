@@ -147,3 +147,62 @@ class LiveScanTest(TestCase):
         self.assertEqual(self.scan(url,"TEST",Client()).status_code,302)
         self.assertEqual(self.scan(url,"x"*161).status_code,400)
         self.assertEqual(self.revision(url),0)
+
+    def phone_scan(self, url, code):
+        return self.phone.post(url, {"action": "scan_add", "scan_codes": code},
+                               HTTP_X_DS_LIVE_SCAN="1", HTTP_X_DS_PHONE_SCAN="1",
+                               HTTP_ACCEPT="application/json")
+
+    def test_phone_camera_draft_feedback_and_no_assignment_on_scan(self):
+        for name in ("deliverpp_new", "province_new", "provincecod:batch_create"):
+            url = reverse(name)
+            self.assertContains(self.phone.get(url), 'id="dsLivePhoneOpen"')
+            order = self.order("PHONE-" + name)
+            response = self.phone_scan(url, order.tracking_no)
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.json()["added"], 1)
+            self.assertEqual(response.json()["review_error"], "")
+            self.assertEqual(self.phone_scan(url, order.tracking_no).json()["added"], 0)
+            self.assertContains(self.pc.get(url), order.tracking_no)
+            missing = "UNKNOWN-" + name
+            response = self.phone_scan(url, missing)
+            self.assertEqual(response.json()["review_error"], "Order not found")
+            self.assertContains(self.pc.get(url), missing)
+            order.refresh_from_db()
+            self.assertEqual(order.status, "INBOUND")
+        self.assertFalse(PPDeliveryBatch.objects.exists())
+        self.assertFalse(ProvinceBatch.objects.exists())
+        self.assertFalse(ProvinceCODBatch.objects.exists())
+
+    def test_phone_pp_return_alias_and_cod_invalid(self):
+        url = reverse("deliverpp_new")
+        master = ReturnShopBatch.objects.create(created_by=self.staff)
+        bag = ReturnShopLabel.objects.create(batch=master, code="PHONE-LABEL")
+        order = self.order("PHONE-RETURN")
+        item = ReturnShopBatchItem.objects.create(batch=master, order=order)
+        ReturnShopLabelItem.objects.create(label=bag, batch_item=item)
+        self.assertEqual(self.phone_scan(url, f"RTS-{master.pk}-{bag.pk}").json()["review_error"], "")
+        self.assertEqual(self.phone_scan(url, f"RET-{master.pk}-{bag.pk}").json()["added"], 0)
+        order = self.order("PHONE-ZERO-COD")
+        Order.objects.filter(pk=order.pk).update(cod=0)
+        data = self.phone_scan(reverse("provincecod:batch_create"), order.tracking_no).json()
+        self.assertEqual(data["review_error"], "No COD")
+
+    def test_phone_inbound_preview_does_not_mutate_and_rejects_wrong_batch(self):
+        from deliverpp.models import PPDeliveryItem
+        one = self.order("PHONE-INBOUND-1")
+        two = self.order("PHONE-INBOUND-2")
+        batch = PPDeliveryBatch.objects.create(created_by=self.staff, shipper=self.pp)
+        other = PPDeliveryBatch.objects.create(created_by=self.staff, shipper=self.pp)
+        row = PPDeliveryItem.objects.create(batch=batch, order=one)
+        PPDeliveryItem.objects.create(batch=other, order=two)
+        page = self.phone.get(reverse("clearpp_detail", args=[batch.pk]))
+        self.assertContains(page, 'data-ds-phone-field="inbound"')
+        url = reverse("clearpp_scan_inbound_lookup", args=[batch.pk])
+        res = self.phone.post(url, {"tracking": one.tracking_no}, content_type="application/json")
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.json()["item"]["item_id"], row.pk)
+        self.assertEqual(self.phone.post(url, {"tracking": two.tracking_no}, content_type="application/json").status_code, 400)
+        row.refresh_from_db()
+        self.assertFalse(row.inbound_scanned)
+        self.assertFalse(row.ticked)

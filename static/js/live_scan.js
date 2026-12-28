@@ -16,6 +16,8 @@
   let revision = Number(panel.dataset.revision);
   let polling = false, refreshAgain = false, sending = false, failed = false;
   const queue = [];
+  const phoneOpen = document.getElementById('dsLivePhoneOpen');
+  let phoneSession = false;
 
   // Independent shipper verification uses real batch records. Disable the
   // scanner once any office device has verified that batch.
@@ -25,6 +27,8 @@
     if (!closed) return;
     const opener=document.getElementById('dsLiveOpen');
     opener.disabled=true;opener.hidden=true;
+    if(phoneOpen){phoneOpen.disabled=true;phoneOpen.hidden=true;}
+    if(phoneSession && window.DSOfficeScan?.isOpen())window.DSOfficeScan.close();
     if(inline)inline.disabled=true;
     if(input)input.disabled=true;
     scanForm?.querySelectorAll('button[type=submit]').forEach(el=>el.disabled=true);
@@ -158,17 +162,17 @@
     }
   }
   function updateQueue() {
-    const text = queue.length ? queue.length + ' ' + t('pending:') + ' ' + queue.slice(0, 4).join(', ') + (queue.length > 4 ? '…' : '') : '';
+    const text = queue.length ? queue.length + ' ' + t('pending:') + ' ' + queue.slice(0, 4).map(item=>item.code).join(', ') + (queue.length > 4 ? '…' : '') : '';
     pendings.forEach(node => node.textContent = text);
     retries.forEach(button => button.hidden = !failed);
   }
   async function pump() {
     if (sending || failed || !queue.length) return;
-    if(panel.dataset.closed==='1'){failed=true;showFeedback(t('Already verified.'),'error');updateQueue();return;}
+    if(panel.dataset.closed==='1'){failed=true;showFeedback(t('Already verified.'),'error');queue[0].resolve?.({accepted:false,message:t('Already verified.')});queue[0].resolve=null;updateQueue();return;}
     sending = true;
     try {
       while(queue.length) {
-        const code = queue[0];
+        const item = queue[0], code = item.code;
         const body = new URLSearchParams({csrfmiddlewaretoken:csrf, action:'scan_add', scan_codes:code});
         if (!csrf) throw Error('Sign in again before retrying.');
         const controller = new AbortController();
@@ -177,7 +181,7 @@
         try {
           const res = await fetch(url, {
             method:'POST', body, credentials:'same-origin', cache:'no-store', signal:controller.signal,
-            headers:{'X-DS-Live-Scan':'1','X-Requested-With':'XMLHttpRequest','Accept':'application/json'}
+            headers:{'X-DS-Live-Scan':'1','X-DS-Phone-Scan':item.phone?'1':'0','X-Requested-With':'XMLHttpRequest','Accept':'application/json'}
           });
           if (!res.headers.get('content-type')?.includes('application/json')) throw Error('Sign in again before retrying.');
           result = await res.json();
@@ -186,8 +190,13 @@
         queue.shift();
         if (result.added === 0) {
           showFeedback('↻ ' + t('Already in scan list:') + ' ' + code, 'duplicate');
+          item.resolve?.({accepted:false,message:t('Already in scan list:')});
+        } else if(result.review_error) {
+          showFeedback(result.review_error + ' · ' + code, 'error');
+          item.resolve?.({accepted:false,message:result.review_error+' · '+t('Saved in review list. Remove or correct before confirming.')});
         } else {
           showFeedback('✓ ' + t('Added to scan list:') + ' ' + code);
+          item.resolve?.({accepted:true,message:t('Added to scan list:')});
         }
         updateQueue();
         // Acknowledged by the shared account draft, not just by this browser.
@@ -195,6 +204,7 @@
       }
     } catch(e) {
       failed = true;
+      if(queue[0]?.resolve){queue[0].resolve({accepted:false,message:t('Not sent.')+' '+t(e.message)+' '+t('Pending codes are kept here.')});queue[0].resolve=null;}
       showFeedback(t('Not sent.') + ' ' + t(e.message) + ' ' + t('Pending codes are kept here.'), 'error');
       updateQueue();
     } finally { sending = false; }
@@ -218,7 +228,7 @@
         showFeedback(t('Pending queue full. Retry before scanning more.'), 'error');
         return;
       }
-      queue.push(...codes);
+      queue.push(...codes.map(code=>({code})));
       field.value = '';
       reset();
       if (!failed && !sending) showFeedback(t('Sending:') + ' ' + codes[0]);
@@ -270,6 +280,17 @@
     field.addEventListener('blur', reset);
   }
 
+  phoneOpen?.addEventListener('click', () => {
+    if(!window.DSOfficeScan || panel.dataset.closed==='1')return;
+    phoneSession=true;
+    window.DSOfficeScan.open({title:'Scan parcel',opener:phoneOpen,onCode:code=>{
+      if(panel.dataset.closed==='1')return {accepted:false,message:'Already verified.'};
+      if(failed||queue.length)return {accepted:false,message:'Pending scans must be retried before scanning more.'};
+      return new Promise(resolve=>{
+        queue.push({code,phone:true,resolve});updateQueue();pump();
+      });
+    }});
+  });
   syncClosed(panel.dataset.closed==='1');
   bindScanner(inline, scanForm);
   bindScanner(input, document.getElementById('dsScannerForm'));

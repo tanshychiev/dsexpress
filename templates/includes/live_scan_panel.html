@@ -4,11 +4,14 @@
   <div class="ds-live-copy">
     <div class="ds-live-status"><span class="ds-live-dot"></span><span id="dsLiveStatus" role="status">{% ds_text "Connecting…" %}</span></div>
     <strong>{% ds_text "Live scan ·" %} {{ request.user.username }}</strong>
-    <p>{% if verification_live %}{% ds_text "Open this same verification batch on your phone. Office scans update both devices automatically." %}{% else %}{% ds_text "Open this same assignment page on your phone. Scans from the PC appear here automatically." %}{% endif %}</p>
+    <p>{% if verification_live %}{% ds_text "Scan with your phone or PC scanner. Office scans update both devices automatically." %}{% else %}{% ds_text "Scan with your phone or PC scanner. The same account shares the scan list." %}{% endif %}</p>
   </div>
+  <div class="ds-live-actions">
+  <button type="button" class="ds-office-camera-button" id="dsLivePhoneOpen" {% if verification_live and batch.verified_at %}hidden disabled{% endif %}>▣ {% ds_text "Phone camera" %}</button>
   <button type="button" class="ds-live-open" id="dsLiveOpen" {% if verification_live and batch.verified_at %}hidden disabled{% endif %}>
     <span aria-hidden="true">▥</span> {% ds_text "PC Scanner" %}
   </button>
+  </div>
 </div>
 <dialog id="dsScanDialog" class="ds-dialog" aria-labelledby="dsScanTitle">
   <div class="ds-dialog-head">
@@ -28,4 +31,4 @@
   <button id="dsScanRetry" type="button" class="ds-dialog-primary" hidden>{% ds_text "Retry pending scans" %}</button>
   <div id="dsScanPending" class="ds-scan-pending"></div>
 </dialog>
-<script defer src="{% static 'js/live_scan.js' %}?v=20261227v9"></script>
+<script defer src="{% static 'js/live_scan.js' %}?v=105"></script>

@@ -3021,5 +3021,20 @@
   "This parcel is assigned to you, but not in the selected verified delivery list.": "ឥវ៉ាន់នេះចាត់តាំងឱ្យអ្នករួច ប៉ុន្តែមិនមានក្នុងបញ្ជីដឹកដែលបានផ្ទៀងផ្ទាត់ដែលអ្នកបានជ្រើសរើស។",
   "Use device camera": "ប្រើកាមេរ៉ាទូរស័ព្ទ",
   "Camera unavailable. Try again or use the device camera.": "មិនអាចបើកកាមេរ៉ាបាន។ សូមព្យាយាមម្តងទៀត ឬប្រើកាមេរ៉ាទូរស័ព្ទ។",
-  "Could not capture photo. Try again or use the device camera.": "មិនអាចថតរូបបាន។ សូមព្យាយាមម្តងទៀត ឬប្រើកាមេរ៉ាទូរស័ព្ទ។"
+  "Could not capture photo. Try again or use the device camera.": "មិនអាចថតរូបបាន។ សូមព្យាយាមម្តងទៀត ឬប្រើកាមេរ៉ាទូរស័ព្ទ។",
+  "Phone camera": "កាមេរ៉ាទូរស័ព្ទ",
+  "Scan with your phone or PC scanner. Office scans update both devices automatically.": "ស្កេនដោយកាមេរ៉ាទូរស័ព្ទ ឬម៉ាស៊ីនស្កេនកុំព្យូទ័រ។ បញ្ជីស្កេនធ្វើបច្ចុប្បន្នភាពលើឧបករណ៍ទាំងពីរដោយស្វ័យប្រវត្តិ។",
+  "Scan with your phone or PC scanner. The same account shares the scan list.": "ស្កេនដោយកាមេរ៉ាទូរស័ព្ទ ឬម៉ាស៊ីនស្កេនកុំព្យូទ័រ។ គណនីដូចគ្នាប្រើបញ្ជីស្កេនរួមគ្នា។",
+  "Codes accepted this session": "កូដដែលបានទទួលក្នុងវគ្គនេះ",
+  "Captured for review. Add codes to continue.": "បានស្កេនសម្រាប់ពិនិត្យ។ ចុចបន្ថែមកូដដើម្បីបន្ត។",
+  "Code captured": "បានស្កេនកូដ",
+  "Pending scans must be retried before scanning more.": "សូមផ្ញើកូដដែលកំពុងរង់ចាំម្តងទៀត មុននឹងស្កេនបន្ថែម។",
+  "Camera unavailable. Allow camera access, or close and use PC / manual scan.": "មិនអាចបើកកាមេរ៉ាបាន។ សូមអនុញ្ញាតឱ្យប្រើកាមេរ៉ា ឬបិទហើយប្រើម៉ាស៊ីនស្កេន ឬវាយកូដ។",
+  "Camera requires HTTPS": "កាមេរ៉ាត្រូវការតំណ HTTPS",
+  "Scan field is unavailable.": "ប្រអប់ស្កេនមិនអាចប្រើបាន។",
+  "Scan list is full. Review before scanning more.": "បញ្ជីស្កេនពេញហើយ។ សូមពិនិត្យមុនស្កេនបន្ថែម។",
+  "Inbound preview unavailable.": "មិនអាចបង្ហាញបញ្ជីទំនិញចូលបាន។",
+  "Please wait for the previous scan.": "សូមរង់ចាំការស្កេនមុន។",
+  "Order not found": "រកមិនឃើញឥវ៉ាន់",
+  "Saved in review list. Remove or correct before confirming.": "បានរក្សាទុកក្នុងបញ្ជីពិនិត្យ។ សូមលុប ឬកែតម្រូវមុនពេលបញ្ជាក់។"
 }

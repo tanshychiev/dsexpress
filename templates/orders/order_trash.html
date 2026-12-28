@@ -169,7 +169,7 @@
 
           <div class="field">
             <label>{% ds_text "Tracking" %}</label>
-            <input name="tracking" value="{{ request.GET.tracking|default:'' }}" placeholder="DS2026...">
+            <input name="tracking" data-ds-phone-field="single" value="{{ request.GET.tracking|default:'' }}" placeholder="DS2026...">
           </div>
 
           <div class="field">

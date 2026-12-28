@@ -86,7 +86,7 @@
   {% if return_groups %}
     <div class="section-title">{% ds_text "Return Batch" %}</div>
     <div class="table-wrap">
-      <table class="ds-table wide">
+      <table data-ds-mobile-cards class="ds-table wide">
         <thead>
           <tr>
             <th class="th-center" style="width:55px;">N</th>
@@ -141,7 +141,7 @@
 
   <!-- SAME TABLE ONLY. NO SHOP SEPARATE ROW. NO SHOP PC COUNT. -->
   <div class="table-wrap">
-    <table class="ds-table wide" id="clearPPTable">
+    <table data-ds-mobile-cards class="ds-table wide" id="clearPPTable">
       <thead>
         <tr>
           <th class="th-center" style="width:55px;">N</th>
@@ -373,7 +373,7 @@
 
         <textarea
           class="scan-assign-textarea"
-          id="scanInboundInput"
+          id="scanInboundInput" data-ds-phone-field="inbound"
           autocomplete="off"
           autocapitalize="off"
           spellcheck="false"
@@ -399,7 +399,7 @@
       </div>
 
       <div class="scan-preview-wrap">
-        <table class="scan-preview-table">
+        <table data-ds-mobile-cards class="scan-preview-table">
           <thead>
             <tr>
               <th>{% ds_text "Tracking" %}</th>
@@ -529,14 +529,14 @@
     tr.classList.toggle("row-pending", !on);
   }
 
-  async function postJSON(url, data){
+  async function postJSON(url, data, signal){
     const res = await fetch(url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "X-CSRFToken": getCookie("csrftoken"),
       },
-      body: JSON.stringify(data || {})
+      body: JSON.stringify(data || {}), signal
     });
 
     const j = await res.json().catch(()=>({}));
@@ -945,7 +945,36 @@
       tr.appendChild(removeTd);
       scanPreviewBody.appendChild(tr);
     });
+    window.DSOfficeScan?.labelCards(scanPreviewBody.closest("table"));
   }
+
+  // Phone scans use the same lookup and preview, never the confirmation endpoint.
+  window.DSInboundPhoneScan = async function(code){
+    if(scanBusy) return {accepted:false,message:"Please wait for the previous scan."};
+    scanBusy = true;
+    refreshPendingCount();
+    renderScanPreview();
+    const controller = new AbortController();
+    const timer = setTimeout(()=>controller.abort(), 12000);
+    try {
+      const j = await postJSON(scanLookupUrl, {tracking: code}, controller.signal);
+      const item = j.item;
+      const key = String(item.item_id);
+      if(scanRows.has(key)) return {accepted:false,message:"Already in scan list:"};
+      scanRows.set(key,item);
+      setScanMessage("Added to scan list: " + code, "ok");
+      return {accepted:true,message:"Added to scan list:"};
+    }catch(err){
+      const reason = err.name === "AbortError" ? "Lookup timed out. Scan again." : (err.message || String(err));
+      setScanMessage(code + ": " + reason, "bad");
+      return {accepted:false,message:reason};
+    }finally{
+      clearTimeout(timer);
+      scanBusy = false;
+      renderScanPreview();
+      refreshPendingCount();
+    }
+  };
 
   async function addPendingScans(){
     const codes = getTypedScanCodes();

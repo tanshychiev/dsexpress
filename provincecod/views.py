@@ -452,6 +452,13 @@ def batch_create(request):
                     added += 1
 
             request.live_scan_data[session_key] = existing
+            if request.live_scan_phone and len(posted_codes) == 1:
+                _, errors, missing = _get_scanned_orders(posted_codes)
+                if missing:
+                    request.live_scan_feedback = "Order not found"
+                elif errors:
+                    request.live_scan_feedback = errors[0][1]
+
             
 
             if not request.live_scan_ajax:

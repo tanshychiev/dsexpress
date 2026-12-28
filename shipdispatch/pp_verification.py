@@ -81,7 +81,11 @@ def independent_detail(request, pk):
                         control_scan(pk, request.user, code)
                     after=locked.control_scans.filter(voided_at__isnull=True).count()
                     if ajax:
-                        return JsonResponse({'ok':True,'revision':verification_revision(locked),'added':max(0,after-before)})
+                        feedback = ''
+                        if request.headers.get('X-DS-Phone-Scan') == '1' and len(codes) == 1:
+                            if not locked.items.filter(removed_at__isnull=True, order__tracking_no=codes[0]).exists():
+                                feedback = translate_ui(request, 'Extra scan')
+                        return JsonResponse({'ok':True,'revision':verification_revision(locked),'added':max(0,after-before),'review_error':feedback})
                     messages.success(request, f'{len(codes)} unique scan code(s) processed. Repeated scans are counted once.')
                 elif action in ('remove_scan', 'void', 'scan_clear','verify','confirm_create'):
                     try:

@@ -702,7 +702,10 @@ def pp_delivery_create(request):
             for c in codes:
                 r = _normalize_ret_code(c)
                 if r:
-                    if r not in ret_set:
+                    same_bag = request.live_scan_phone and any(
+                        _ret_parts(previous)[1:] == _ret_parts(r)[1:]
+                        for previous in ret_list if _ret_parts(previous))
+                    if r not in ret_set and not same_bag:
                         ret_list.append(r)
                         ret_set.add(r)
                 elif c.strip() not in normal_set:
@@ -713,6 +716,31 @@ def pp_delivery_create(request):
             request.live_scan_data[SK_RET] = ret_list
             request.live_scan_data[SK_LAST_TEXT] = ""
             
+            if request.live_scan_phone and len(codes) == 1:
+                c = codes[0]
+                r = _normalize_ret_code(c)
+                if r:
+                    if return_ok:
+                        _, _, _, code_status = _collect_return_orders_for_pp(
+                            ret_codes=[r], ReturnBatch=ReturnBatch, ReturnLabel=ReturnLabel,
+                            ReturnLabelItem=ReturnLabelItem, exclude_batch_id=None)
+                        errors = list(dict.fromkeys(v for v in code_status.values() if v != "OK"))
+                        if errors:
+                            request.live_scan_feedback = "; ".join(errors)
+                        elif not code_status:
+                            request.live_scan_feedback = "Return code not found"
+                    else:
+                        request.live_scan_feedback = "Return code not found"
+                else:
+                    o = Order.objects.filter(tracking_no=c).first()
+                    if o is None:
+                        request.live_scan_feedback = "Order not found"
+                    elif not _order_is_allowed_for_pp(o):
+                        request.live_scan_feedback = f"Status {o.status} not allowed"
+                    elif _order_is_in_any_return_batch(o):
+                        request.live_scan_feedback = "Already in Return batch"
+                    elif _order_is_in_any_pp(o):
+                        request.live_scan_feedback = "Already in PP batch"
             return redirect("deliverpp_new")
 
         if action == "remove_scan":

@@ -82,6 +82,8 @@ def live_scan(workflow):
                     request.live_scan_data = draft.data
                     request.live_scan_revision = draft.revision
                     request.live_scan_ajax = ajax
+                    request.live_scan_phone = ajax and request.headers.get("X-DS-Phone-Scan") == "1"
+                    request.live_scan_feedback = ""
                     response = view(request, *args, **kwargs)
                     if response.status_code >= 400:
                         transaction.set_rollback(True)
@@ -91,7 +93,8 @@ def live_scan(workflow):
                     draft.save(update_fields=["data", "updated_at"])
                     if ajax:
                         return response_json({"ok": True, "revision": draft.revision,
-                                              "added": max(0, sum(len(v) for v in draft.data.values() if isinstance(v, list)) - before_count)})
+                                              "added": max(0, sum(len(v) for v in draft.data.values() if isinstance(v, list)) - before_count),
+                                              "review_error": translate_ui(request, request.live_scan_feedback) if request.live_scan_feedback else ""})
                     add_never_cache_headers(response)
                     return response
             except ScanLimit:

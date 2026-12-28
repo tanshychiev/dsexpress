@@ -67,7 +67,7 @@
       <label class="return-label">{% ds_text "Scan tracking code" %}</label>
 
       <textarea
-        name="scan_codes"
+        name="scan_codes" data-ds-phone-field="batch"
         class="return-textarea"
         placeholder="{% ds_text "Example: DS00001234 DS00001235 DS00001236" %}"
       >{{ scan_value }}</textarea>
@@ -122,7 +122,7 @@
     </div>
 
     <div class="return-table-wrap">
-      <table class="return-table">
+      <table data-ds-mobile-cards class="return-table">
         <thead>
           <tr>
             <th>N</th>

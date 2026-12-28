@@ -986,7 +986,7 @@
 
           <div class="orders-field mobile-full">
             <label class="orders-label">{% ds_text "Tracking number" %}</label>
-            <input class="orders-input" type="text" name="tracking" value="{{ request.GET.tracking|default:'' }}" placeholder="DS2026...">
+            <input class="orders-input" type="text" name="tracking" data-ds-phone-field="single" value="{{ request.GET.tracking|default:'' }}" placeholder="DS2026...">
           </div>
 
           <div class="orders-field mobile-full">

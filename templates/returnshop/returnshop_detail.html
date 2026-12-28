@@ -107,7 +107,7 @@
 
         <label class="shipper-label">{% ds_text "Scan tracking code(s), one per line" %}</label>
         <textarea class="scan-box mono"
-                  name="scan_codes"
+                  name="scan_codes" data-ds-phone-field="batch"
                   placeholder="{% ds_text "Scan tracking code(s), one per line..." %}">{{ edit_scan_value }}</textarea>
 
         <div class="edit-actions">
@@ -121,7 +121,7 @@
   <!-- TABLE -->
   <div class="section-title">{% ds_text "Return To Shop Detail" %}</div>
   <div class="table-wrap">
-    <table class="ds-table wide">
+    <table data-ds-mobile-cards class="ds-table wide">
       <thead>
         <tr>
           <th class="th-center" style="width:55px;">N</th>

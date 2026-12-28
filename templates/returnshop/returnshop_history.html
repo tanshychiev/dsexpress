@@ -16,7 +16,7 @@
   </div>
 
   <form method="get" style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap;">
-    <input class="input mono" name="q" value="{{ q }}" placeholder="Scan / type Master QR code (e.g. RTS-5-12)..." autofocus>
+    <input class="input mono" name="q" data-ds-phone-field="single" value="{{ q }}" placeholder="Scan / type Master QR code (e.g. RTS-5-12)..." autofocus>
     <button class="btn" type="submit">{% ds_text "Search" %}</button>
   </form>
 

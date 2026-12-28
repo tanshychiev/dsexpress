@@ -6,25 +6,26 @@
   const dialog=$('ds-camera-dialog'), readerEl=$('ds-camera-reader'), input=$('code'), button=$('scan');
   if(!dialog || !input || !button || button.closest('[hidden]')) return;
   const title=$('ds-camera-title'),status=$('ds-camera-status'), hint=$('ds-camera-hint'),
-    codeLabel=$('ds-camera-code'), torch=$('ds-camera-torch'), retry=$('ds-camera-retry'), count=$('ds-camera-count');
+    codeLabel=$('ds-camera-code'), torch=$('ds-camera-torch'), retry=$('ds-camera-retry'), count=$('ds-camera-count'), number=$('ds-camera-number'), next=$('ds-camera-next');
   const params=new URL(location.href).searchParams;
   const mode=document.getElementById('rider-workflow')?.dataset.mode || (document.getElementById('report-find')?'report':'collect');
   const names={done:'Scan Done',inbound:'Scan to Inbound',report:'Scan & Report Problem',collect:'Scan Deliver'};
   title.textContent=tr(names[mode]||'Scan parcel');
   let engine=null, opening=null, stopping=null, generation=0, running=false, pending=false,
       continuing=false, requested=false, torchOn=false, torchBusy=false, recovery=0, last='', lastSeen=0;
-  let savedCount=0;
+  let savedCount=0,savedCodes=new Set();
   try{
     const initial=JSON.parse(sessionStorage.getItem('ds_camera_last_saved')||'null');
     if(initial && initial.mode===mode && Date.now()-initial.at<10000){last=initial.code;lastSeen=Date.now();}
     const c=JSON.parse(sessionStorage.getItem('ds_camera_count')||'null');
-    if(params.get('scan')==='1' && c?.mode===mode && Date.now()-c.at<3600000) savedCount=c.count||0;
+    if(params.get('scan')==='1' && c?.mode===mode && Date.now()-c.at<3600000){savedCount=Math.max(0,Number(c.count)||0);savedCodes=new Set(Array.isArray(c.codes)?c.codes:[]);}
   }catch(_){}
-  count.textContent=String(savedCount);
+  function updateNumber(){count.textContent=String(savedCount);number.textContent=String(savedCount+1);}
+  updateNumber();
   function state(kind,text,code=''){
     dialog.dataset.state=kind;status.textContent=tr(text);codeLabel.textContent=code;
     hint.textContent=kind==='scanning'?tr('Fit the barcode inside the frame'):kind==='checking'?tr('Checking parcel…'):'';
-    retry.hidden=kind!=='unavailable';
+    retry.hidden=kind!=='unavailable';next.hidden=kind!=='error';
   }
   function setScanParam(enabled){
     continuing=enabled;
@@ -79,7 +80,7 @@
     document.documentElement.classList.remove('ds-camera-open');
   }
   async function close(user=true){
-    if(user){setScanParam(false);try{sessionStorage.removeItem('ds_camera_count');}catch(_){}}
+    if(user){setScanParam(false);savedCount=0;savedCodes.clear();updateNumber();try{sessionStorage.removeItem('ds_camera_count');}catch(_){}}
     requested=false;generation++;pending=false;recovery++;hide();
     // If a permission request is still pending, its own generation guard
     // releases the track the instant it eventually resolves.
@@ -125,6 +126,8 @@
             last=code;lastSeen=now;pending=true;rejectScan('Invalid tracking number.');return;
           }
           last=code;lastSeen=now;pending=true;
+          // A report was already saved this session: don't count it twice.
+          if(mode==='report'&&savedCodes.has(code)){rejectScan('You already scanned this parcel.');return;}
           state('checking','Checking parcel…',code);
           input.value=code;
           input.dispatchEvent(new Event('input',{bubbles:true}));
@@ -140,13 +143,18 @@
   }
   function rejectScan(text){
     if(!requested||!pending)return false;
-    const current=++recovery;
+    recovery++;
     state('error',text,last);window.DSScanFeedback?.play('error');
-    setTimeout(()=>{
-      if(current!==recovery||!requested||!running)return;
-      lastSeen=Date.now();pending=false;state('scanning','Ready to scan');
-    },1300);
+    // Keep the actual cause and red cross visible until the rider chooses Next.
     return true;
+  }
+  function nextScan(){
+    if(!requested||!pending||dialog.dataset.state!=='error')return;
+    recovery++;lastSeen=Date.now();input.value='';
+    input.dispatchEvent(new Event('input',{bubbles:true}));
+    pending=false;
+    if(running)state('scanning','Ready to scan');
+    else{requested=false;open();}
   }
   function acceptScan(fast=false){
     if(!requested||!pending)return Promise.resolve(false);
@@ -159,10 +167,11 @@
   }
   function recordSaved(code){
     if(!continuing)return;
-    savedCount++;count.textContent=String(savedCount);
+    if(savedCodes.has(code))return;
+    savedCodes.add(code);savedCount++;updateNumber();
     try{
       sessionStorage.setItem('ds_camera_last_saved',JSON.stringify({mode,code,at:Date.now()}));
-      sessionStorage.setItem('ds_camera_count',JSON.stringify({mode,count:savedCount,at:Date.now()}));
+      sessionStorage.setItem('ds_camera_count',JSON.stringify({mode,count:savedCount,codes:[...savedCodes],at:Date.now()}));
     }catch(_){}
   }
   function resumeURL(value){
@@ -170,9 +179,10 @@
     if(continuing)url.searchParams.set('scan','1');else url.searchParams.delete('scan');
     return url.href;
   }
-  window.DSScanner={open,accept:acceptScan,reject:rejectScan,awaiting:()=>pending&&requested,continuing:()=>continuing,recordSaved,resumeURL};
-  button.addEventListener('click',()=>{if(!continuing){savedCount=0;count.textContent='0';}open();});
+  window.DSScanner={open,accept:acceptScan,reject:rejectScan,awaiting:()=>pending&&requested,continuing:()=>continuing,recordSaved,resumeURL,nextNumber:()=>savedCount+1};
+  button.addEventListener('click',()=>{if(!continuing){savedCount=0;savedCodes.clear();updateNumber();}open();});
   $('ds-camera-close').addEventListener('click',()=>close(true));
+  next.addEventListener('click',nextScan);
   retry.addEventListener('click',()=>{if(!opening&&!running){requested=false;open();}});
   torch.addEventListener('click',toggleTorch);
   dialog.addEventListener('cancel',e=>{e.preventDefault();close(true);});

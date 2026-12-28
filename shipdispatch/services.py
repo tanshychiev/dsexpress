@@ -10,7 +10,67 @@ from deliverpp.models import PPDeliveryBatch, PPDeliveryItem
 from deliverpp.views import _set_order_status_after_pp_assign, _safe_recalc_batch_totals, _order_is_in_any_return_batch
 from .models import Assignment, AssignmentItem, Reservation, ParcelPhoto, ControlScan, ReturnRecord
 
-class DispatchError(Exception): pass
+class DispatchError(Exception):
+    def __init__(self, message, *, code=None, shipper_name=None):
+        super().__init__(message)
+        self.code=code
+        self.shipper_name=shipper_name
+
+    def __str__(self):
+        message=super().__str__()
+        return f'{message} {self.shipper_name}' if self.shipper_name else message
+
+def scan_error_payload(request, exc):
+    """Only include an active assignment owner's display name, never order details."""
+    from accounts.ds_localization import translate_ui
+    if isinstance(exc, DispatchError):
+        message=translate_ui(request,exc.args[0])
+        payload={'ok':False,'error':message}
+        if exc.code: payload['error_code']=exc.code
+        if exc.shipper_name:
+            payload['shipper_name']=exc.shipper_name
+            payload['error']=f'{message} {exc.shipper_name}'
+        return payload
+    return {'ok':False,'error':translate_ui(request,str(exc))}
+
+def scan_owner(order):
+    """Return the live reservation or verified PP assignment, not stale history."""
+    if order.is_deleted or order.is_locked:
+        return None
+    reserved=Reservation.objects.filter(order=order,item__removed_at__isnull=True).select_related('item__assignment__shipper').first()
+    if reserved:
+        return reserved.item.assignment.shipper
+    item=PPDeliveryItem.objects.filter(order=order,batch__status=PPDeliveryBatch.STATUS_PENDING,
+        delivery_cleared_at__isnull=True).select_related('batch__shipper').order_by('-pk').first()
+    if item and item.batch.shipper_id:
+        return item.batch.shipper
+    return None
+
+def scan_owner_error(order, shipper, *, include_own=True):
+    owner=scan_owner(order)
+    if not owner: return None
+    if owner.pk==shipper.pk:
+        if include_own:
+            return DispatchError('You already scanned this parcel.',code='ALREADY_SCANNED')
+        return None
+    return DispatchError('Another shipper already scanned this parcel:',code='OTHER_SHIPPER',shipper_name=owner.name)
+
+def collection_window_check(shipper, batch_id=None, new_collection=False, *, assisted=None, batch=None):
+    """Same rules at lookup and commit; normal scans may continue their open batch."""
+    now=timezone.now()
+    if batch is None:
+        batch=Assignment.objects.filter(shipper=shipper,date=timezone.localdate(now),
+            closed_at__isnull=True,closes_at__gt=now).order_by('-opened_at').first()
+    if new_collection and batch:
+        raise DispatchError('Your previous assignment is still open. Close it before starting a new one.',code='PREVIOUS_ASSIGNMENT_OPEN')
+    if batch_id is not None and (not batch or batch.pk!=batch_id):
+        if batch:
+            raise DispatchError('Your previous assignment is still open. Close it or open the current collection.',code='PREVIOUS_ASSIGNMENT_OPEN')
+        raise DispatchError('This collection is closed or expired. Open a new collection.',code='COLLECTION_CLOSED')
+    if batch and assisted is not None and bool(batch.assisted_reason)!=assisted:
+        raise DispatchError('This collection is managed by a different assignment method. Close it with staff first.',code='PREVIOUS_ASSIGNMENT_OPEN')
+    return batch
+
 
 def unlocked():
     if SystemLock.get_lock().active: raise DispatchError('System is locked. Try again when unlocked.')
@@ -27,13 +87,19 @@ def close_due():
     now = timezone.now()
     return Assignment.objects.filter(closed_at__isnull=True, closes_at__lte=now).update(closed_at=now)
 
-def check_order(order, own_reservation=False):
+def check_order(order, own_reservation=False, *, shipper=None):
+    # Keep successful lookup fast; resolve the owner's name only on a conflict.
+    def reject(message):
+        if shipper is not None and not own_reservation:
+            conflict=scan_owner_error(order,shipper)
+            if conflict: raise conflict
+        raise DispatchError(message)
     if order.is_deleted or order.is_locked or order.status not in (Order.STATUS_CREATED,Order.STATUS_INBOUND):
-        raise DispatchError('Parcel is not available for delivery.')
+        reject('Parcel is not available for delivery.')
     if PPDeliveryItem.objects.filter(order=order,batch__status=PPDeliveryBatch.STATUS_PENDING).exists() or _order_is_in_any_return_batch(order):
-        raise DispatchError('Parcel is already assigned to an existing delivery or return batch.')
+        reject('Parcel is already assigned to an existing delivery or return batch.')
     if not own_reservation and Reservation.objects.filter(order=order).exists():
-        raise DispatchError('Parcel already reserved by a shipper.')
+        reject('Parcel already reserved by a shipper.')
 
 def valid_photo(order, now):
     return ParcelPhoto.objects.filter(order=order,captured_at__gt=now-timedelta(hours=getattr(settings,'SHIPDISPATCH_PHOTO_HOURS',48))).order_by('-captured_at','-pk').first()
@@ -66,13 +132,11 @@ def add_parcel(shipper, user, code, upload=None, *, assisted_reason=None, batch_
     Assignment.objects.filter(shipper=shipper,closed_at__isnull=True,closes_at__lte=now).update(closed_at=now)
     batch=Assignment.objects.select_for_update().filter(shipper=shipper,date=date,closed_at__isnull=True,closes_at__gt=now).order_by('-opened_at').first()
     if batch and (batch.closed_at or now >= batch.closes_at): raise DispatchError('This collection batch is closed.')
-    if batch_id is not None and (not batch or batch.pk!=batch_id): raise DispatchError('This collection batch is closed or is not the current collection batch.')
-    if new_collection and batch: raise DispatchError('An open collection already exists. Open it to add parcels.')
-    if batch and bool(batch.assisted_reason)!=(assisted_reason is not None): raise DispatchError('This batch uses a different assignment method. Do not mix independent and assisted scans.')
+    collection_window_check(shipper,batch_id,new_collection,assisted=assisted_reason is not None,batch=batch)
     if batch and assisted_reason is not None and batch.assisted_reason!=assisted_reason: raise DispatchError('Use the existing assisted batch and its recorded reason.')
     try: order=Order.objects.select_for_update().get(tracking_no=code)
     except Order.DoesNotExist: raise DispatchError('Tracking number not found.')
-    check_order(order)
+    check_order(order,shipper=shipper)
     photo=None; reused=False
     if not upload and reuse_photo_id:
         photo=latest_return_photo(order)

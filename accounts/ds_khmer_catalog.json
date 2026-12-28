@@ -3009,5 +3009,17 @@
   "No matching results": "រកមិនឃើញលទ្ធផល",
   "Apply selection": "អនុវត្តជម្រើស",
   "Choose": "ជ្រើសរើស",
-  "Stock Ledger & Reconciliation": "បញ្ជីចលនាស្តុក និងការផ្ទៀងផ្ទាត់"
+  "Stock Ledger & Reconciliation": "បញ្ជីចលនាស្តុក និងការផ្ទៀងផ្ទាត់",
+  "Parcel number": "លេខឥវ៉ាន់",
+  "Next scan": "ស្កេនបន្ទាប់",
+  "You already scanned this parcel.": "អ្នកបានស្កេនឥវ៉ាន់នេះរួចហើយ។",
+  "Another shipper already scanned this parcel:": "អ្នកដឹកផ្សេងបានស្កេនឥវ៉ាន់នេះរួចហើយ៖",
+  "Your previous assignment is still open. Close it before starting a new one.": "បញ្ជីចាត់តាំងមុននៅមិនទាន់បិទ។ សូមបិទមុនបង្កើតបញ្ជីថ្មី។",
+  "Your previous assignment is still open. Close it or open the current collection.": "បញ្ជីចាត់តាំងមុននៅមិនទាន់បិទ។ សូមបិទ ឬបើកបញ្ជីប្រមូលបច្ចុប្បន្ន។",
+  "This collection is closed or expired. Open a new collection.": "បញ្ជីប្រមូលនេះបានបិទ ឬផុតពេលហើយ។ សូមបើកបញ្ជីថ្មី។",
+  "This collection is managed by a different assignment method. Close it with staff first.": "បញ្ជីនេះគ្រប់គ្រងដោយវិធីចាត់តាំងផ្សេង។ សូមបិទជាមួយបុគ្គលិកជាមុន។",
+  "This parcel is assigned to you, but not in the selected verified delivery list.": "ឥវ៉ាន់នេះចាត់តាំងឱ្យអ្នករួច ប៉ុន្តែមិនមានក្នុងបញ្ជីដឹកដែលបានផ្ទៀងផ្ទាត់ដែលអ្នកបានជ្រើសរើស។",
+  "Use device camera": "ប្រើកាមេរ៉ាទូរស័ព្ទ",
+  "Camera unavailable. Try again or use the device camera.": "មិនអាចបើកកាមេរ៉ាបាន។ សូមព្យាយាមម្តងទៀត ឬប្រើកាមេរ៉ាទូរស័ព្ទ។",
+  "Could not capture photo. Try again or use the device camera.": "មិនអាចថតរូបបាន។ សូមព្យាយាមម្តងទៀត ឬប្រើកាមេរ៉ាទូរស័ព្ទ។"
 }

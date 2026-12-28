@@ -6,10 +6,10 @@
   const tr=v=>(window.dsTranslate||window.dsUI||(x=>x))(v);
   let data=null,busy=false,seq=0,previewUrl=null,reviewURL=null;
   const camera=window.DSFastPhoto.mount({input:photo,form,meta:()=>data,canSubmit:()=>!!data&&!busy,submitLabel:"Confirm parcel"});
-  const review=$("collect-review");
+  const review=$("collect-review"),next=$("collect-next");
   window.addEventListener("ds-scan-session-closed",()=>{if(reviewURL)location.assign(reviewURL);});
-  function message(text,state){msg.hidden=false;msg.dataset.state=state;msg.textContent=text;if((state==='success'||state==='error')&&!window.DSScanner?.awaiting())window.DSScanFeedback?.play(state);}
-  function reset(){camera.reset();data=null;seq++;details.hidden=true;msg.hidden=true;btn.disabled=true;photo.required=false;photo.value='';reuse.value='';old.hidden=true;photoField.hidden=false;$('collect-preview').hidden=true;if(previewUrl)URL.revokeObjectURL(previewUrl);}
+  function message(text,state){msg.hidden=false;msg.dataset.state=state;msg.textContent=text;if(next)next.hidden=state!=='error'||!window.DSScanner?.continuing();if((state==='success'||state==='error')&&!window.DSScanner?.awaiting())window.DSScanFeedback?.play(state);}
+  function reset(){camera.reset();data=null;seq++;details.hidden=true;msg.hidden=true;if(next)next.hidden=true;btn.disabled=true;photo.required=false;photo.value='';reuse.value='';old.hidden=true;photoField.hidden=false;$('collect-preview').hidden=true;if(previewUrl)URL.revokeObjectURL(previewUrl);}
   async function post(url,fields){const res=await fetch(url,{method:'POST',body:fields,credentials:'same-origin',headers:{'X-Requested-With':'XMLHttpRequest'}});let out;try{out=await res.json()}catch(_){throw Error(tr('Session expired or server unavailable. Refresh and try again.'))}if(!res.ok||out.ok===false)throw Error(out.error||tr('Unable to save.'));return out;}
   function useLatest(){if(!data?.return_photo_id)return;reuse.value=data.return_photo_id;photo.value='';photo.required=false;photoField.hidden=true;$('collect-reuse').setAttribute('aria-pressed','true');}
   function takeNew(){reuse.value='';photo.required=true;photoField.hidden=false;$('collect-reuse').setAttribute('aria-pressed','false');}
@@ -18,6 +18,8 @@
     const value=code.value.trim();reset();const token=seq;
     busy=true;if($('scan'))$('scan').disabled=true;message(tr('Checking parcel…'),'busy');
     const fields=new FormData();fields.set('code',value);fields.set('csrfmiddlewaretoken',form.elements.csrfmiddlewaretoken.value);
+    const batch=form.elements.namedItem('batch_id'),fresh=form.elements.namedItem('new_collection');
+    if(batch)fields.set('batch_id',batch.value);if(fresh)fields.set('new_collection',fresh.value);
     try{
       const x=await post(form.dataset.lookup,fields);if(token!==seq||code.value.trim()!==value)return;
       data=x;$('collect-track').textContent=x.code;$('collect-receiver').textContent=x.receiver;$('collect-address').textContent=x.address;$('collect-phone').textContent=x.phone||'';$('collect-cod').textContent='$'+Number(x.cod).toFixed(2);
@@ -27,6 +29,7 @@
     }catch(e){if(token===seq){message(e.message,'error');window.DSScanner?.reject(e.message);}}
     finally{busy=false;if($('scan'))$('scan').disabled=false;}
   }
+  next?.addEventListener('click',()=>{if(busy)return;code.value='';reset();window.DSScanner?.open();});
   code.addEventListener('input',e=>{reset();if(!e.isTrusted&&code.value.trim())lookup();});
   code.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lookup();}});
   $('rider-collect-find').addEventListener('click',lookup);

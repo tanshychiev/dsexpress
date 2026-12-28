@@ -21,3 +21,23 @@
 .ds-fast-open{margin:9px 0;width:100%;min-height:46px}
 .ds-fast-review{display:block;padding:12px;border-radius:10px;background:#e8f6ed;color:#087143;font-weight:700;text-align:center;margin:8px 0}
 .ds-fast-review[hidden]{display:none!important}
+/* V10.4: matching parcel sequence and actual torch, no gallery choice during capture. */
+#ds-proof-camera:not([open]){display:none!important}
+#ds-proof-camera[open]{height:100vh;height:100dvh;overscroll-behavior:contain}
+#ds-proof-camera .dp-head{gap:10px;padding:calc(9px + env(safe-area-inset-top,0px)) 14px 12px;max-height:34dvh}
+#ds-proof-camera .dp-top{display:grid;grid-template-columns:auto minmax(0,1fr) 46px;gap:9px;align-items:center}
+#ds-proof-camera .dp-top #ds-proof-code{font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+#ds-proof-camera .dp-pc{display:flex;gap:5px;align-items:center;padding:7px 9px;background:#ffffff1c;border:1px solid #ffffff55;border-radius:12px;font-size:12px;font-weight:700;white-space:nowrap}
+#ds-proof-camera .dp-pc b{font:800 21px/1.25 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#ds-proof-camera .dp-close{width:46px;min-height:46px;padding:0;font-size:27px}
+#ds-proof-camera .dp-stage{overflow:hidden}
+#ds-proof-camera video,#ds-proof-camera img{min-height:0;max-width:100%;object-fit:contain}
+#ds-proof-camera .dp-actions{gap:8px;padding:8px 14px calc(12px + env(safe-area-inset-bottom,0px))}
+#ds-proof-camera .dp-flash{grid-column:1/-1;justify-self:center;display:inline-flex;justify-content:center;align-items:center;gap:8px;background:#315446!important;border:1px solid #ffffff44;box-shadow:none}
+#ds-proof-camera .dp-flash[aria-pressed=true]{background:#f7d87a!important;color:#183019!important;border-color:#f7d87a}
+#ds-proof-camera .dp-flash:disabled{opacity:.55}
+#ds-proof-camera #ds-proof-shutter{min-height:54px}
+#ds-proof-camera #ds-proof-retry,#ds-proof-camera #ds-proof-fallback{grid-column:1/-1}
+#ds-proof-camera #ds-proof-fallback{background:#355648}
+.ds-fast-next{display:block;width:100%;min-height:46px;margin:8px 0 12px}
+.ds-fast-next[hidden],#ds-batches[hidden],#rider-workflow [data-run][hidden],#rider-order-filter[hidden]{display:none!important}

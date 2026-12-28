@@ -1,16 +1,18 @@
 {% load static shipper_language %}
-<link rel="stylesheet" href="{% static 'css/shipper_fast_photo_v103.css' %}?v=103">
+<link rel="stylesheet" href="{% static 'css/shipper_fast_photo_v103.css' %}?v=104">
 <dialog id="ds-proof-camera" aria-label="{% shiptext 'Take a parcel photo' %}">
   <div class="dp-head">
-    <div class="dp-top"><b id="ds-proof-code"></b><button type="button" class="dp-close" id="ds-proof-close" aria-label="{% shiptext 'Close camera' %}">×</button></div>
+    <div class="dp-top"><div class="dp-pc"><span>PC</span><b id="ds-proof-number">1</b></div><b id="ds-proof-code"></b><button type="button" class="dp-close" id="ds-proof-close" aria-label="{% shiptext 'Close camera' %}">×</button></div>
     <div class="dp-meta"><div><div class="dp-address" id="ds-proof-address"></div><div class="dp-phone" id="ds-proof-phone"></div></div><div class="dp-cod"><small>COD</small><b id="ds-proof-cod"></b></div></div>
   </div>
   <div class="dp-stage"><video id="ds-proof-video" autoplay muted playsinline hidden></video><img id="ds-proof-preview" alt="{% shiptext 'Photo preview' %}" hidden></div>
   <div class="dp-actions"><p id="ds-proof-status" role="status" aria-live="polite"></p>
+    <button type="button" id="ds-proof-torch" class="dp-flash" aria-pressed="false" hidden disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg><span>{% shiptext 'Flash' %}</span></button>
     <button type="button" id="ds-proof-shutter" hidden disabled>{% shiptext 'Capture photo' %}</button>
     <button type="button" id="ds-proof-retake" hidden>{% shiptext 'Retake photo' %}</button>
     <button type="button" id="ds-proof-confirm" hidden>{% shiptext 'Submit' %}</button>
-    <button type="button" id="ds-proof-fallback">{% shiptext 'Take / upload photo' %}</button>
+    <button type="button" id="ds-proof-retry" hidden>{% shiptext 'Try camera again' %}</button>
+    <button type="button" id="ds-proof-fallback" hidden>{% shiptext 'Use device camera' %}</button>
   </div>
 </dialog>
-<script defer src="{% static 'js/shipper_fast_photo_v103.js' %}?v=103"></script>
+<script defer src="{% static 'js/shipper_fast_photo_v103.js' %}?v=104"></script>

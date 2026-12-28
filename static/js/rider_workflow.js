@@ -7,7 +7,7 @@
   const mode=root.dataset.mode,staff=root.dataset.staff==='1';
   const money=['cash_usd','cash_khr','aba_usd','aba_khr'];
   let data=null,busy=false,previewUrl=null,requestSeq=0,reviewURL=null;
-  const btn=$('rider-submit');
+  const btn=$('rider-submit'),next=$('rider-next');
   const hasPayment=()=>mode!=='done'||Number(data?.cod)<=0||money.some(k=>$(k)?.value.trim()!=='');
   const camera=window.DSFastPhoto?.mount({input:$('proof'),form,meta:()=>data,
     canSubmit:()=>!!data&&!busy&&hasPayment()&&form.checkValidity(),submitLabel:mode==='inbound'?'Save return record':'Confirm delivery',
@@ -15,12 +15,12 @@
   $('rider-camera-open')?.addEventListener('click',()=>camera?.open());
   window.addEventListener('ds-scan-session-closed',()=>{if(reviewURL)location.assign(reviewURL);});
   function beep(kind){window.DSScanFeedback?.play(kind);}
-  function status(text,state){if(!msg)return;msg.hidden=false;msg.dataset.state=state;msg.textContent=text;if((state==='error'||state==='success')&&!window.DSScanner?.awaiting())beep(state);}
+  function status(text,state){if(!msg)return;msg.hidden=false;msg.dataset.state=state;msg.textContent=text;if(next)next.hidden=state!=='error'||!window.DSScanner?.continuing();if((state==='error'||state==='success')&&!window.DSScanner?.awaiting())beep(state);}
   function reset(){
     camera?.reset();data=null;requestSeq++;
     if(details)details.hidden=true;
     if(btn)btn.disabled=true;
-    if(msg)msg.hidden=true;
+    if(msg)msg.hidden=true;if(next)next.hidden=true;
     const q=$('rider-reason-fields')?.querySelector('[data-quick-reasons]');if(q)q.dispatchEvent(new Event('ds-reset-reason'));
     if($('proof')){$('proof').value='';$('proof').required=false;}
     if($('rider-preview')){$('rider-preview').hidden=true;if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl=null;}}
@@ -79,6 +79,7 @@
     finally{busy=false;if($('scan'))$('scan').disabled=false;}
   }
   if(form){
+    next?.addEventListener('click',()=>{if(busy)return;code.value='';reset();$('rider-batch').value=root.dataset.fixedBatch||'';window.DSScanner?.open();});
     code.addEventListener('input',e=>{reset();if(!staff)$('rider-batch').value=root.dataset.fixedBatch||'';if(!e.isTrusted&&code.value.trim())lookup();});
     code.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();lookup();}});
     $('rider-change-reason')?.addEventListener('click',()=>{

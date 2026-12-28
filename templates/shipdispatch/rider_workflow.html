@@ -24,7 +24,7 @@
 <div class="ds-rider-scanline"><input id="code" name="code" value="{{ initial_code }}" required maxlength="50" autocomplete="off" placeholder="{% shiptext 'Scan or type tracking number' %}"><button type="button" id="rider-find">{% shiptext 'Find order' %}</button></div>
 <button type="button" id="scan" class="secondary ds-rider-full">{% shiptext 'Open camera scanner' %}</button><div id="reader"></div>
 <label class="ds-rider-sound"><input type="checkbox" data-scan-sound checked>{% shiptext 'Scan sound' %}</label>
-<div id="rider-message" class="ds-rider-status" role="status" aria-live="polite" hidden></div>
+<div id="rider-message" class="ds-rider-status" role="status" aria-live="polite" hidden></div><button type="button" class="secondary ds-fast-next" id="rider-next" hidden>{% shiptext "Next scan" %} →</button>
 <div id="rider-details" hidden>
 <div class="ds-rider-parcel"><div><b id="rider-track"></b><div id="rider-receiver"></div><div class="muted" id="rider-address"></div><a id="rider-call" hidden></a></div><div><small class="muted">{% shiptext 'COD due' %}</small><div class="cod" id="rider-cod"></div></div></div>
 {% if mode == 'done' %}
@@ -106,5 +106,5 @@
 {% endblock %}
 {% block scripts %}
 {% include 'shipdispatch/scanner.html' %}{% include 'shipdispatch/fast_photo_camera.html' %}
-<script defer src="{% static 'js/rider_workflow.js' %}?v=103"></script>
+<script defer src="{% static 'js/rider_workflow.js' %}?v=104"></script>
 {% endblock %}

@@ -10,7 +10,7 @@ from django.views.decorators.cache import never_cache
 from django.db import IntegrityError, OperationalError
 from .models import Assignment,ParcelPhoto
 from masterdata.models import Shipper
-from .services import add_parcel,remove_parcel,control_scan,verify,comparison,close_due,DispatchError,open_control_batch
+from .services import add_parcel,remove_parcel,control_scan,verify,comparison,close_due,DispatchError,open_control_batch,scan_error_payload,scan_owner_error
 
 def shipper_of(user):
     a=getattr(user,'account',None)
@@ -76,7 +76,7 @@ def action(request):
             batch=save_collection(shipper,request.user,int(request.POST.get('batch_id','')))
             return JsonResponse({'ok':True,'batch_id':batch.pk,'closed':True})
         except (ValueError,TypeError): return JsonResponse({'error':'Invalid collection.'},status=400)
-        except DispatchError as e: return JsonResponse({'error':str(e)},status=400)
+        except DispatchError as e: return JsonResponse(scan_error_payload(request,e),status=400)
         except (IntegrityError,OperationalError): return JsonResponse({'error':'Collection changed. Refresh and try again.'},status=409)
     code=request.POST.get('code','').strip()
     if not code or len(code)>50: return JsonResponse({'error':'Invalid tracking number.'},status=400)
@@ -87,8 +87,17 @@ def action(request):
         else: data=add_parcel(shipper,request.user,code,request.FILES.get('photo'),batch_id=batch_id,new_collection=request.POST.get('new_collection')=='1',reuse_photo_id=request.POST.get('reuse_photo_id'))
         return JsonResponse({'ok':True,**data})
     except (ValueError,TypeError): return JsonResponse({'error':'Invalid collection. Refresh and try again.'},status=400)
-    except DispatchError as e: return JsonResponse({'error':str(e)},status=400)
-    except (IntegrityError,OperationalError): return JsonResponse({'error':'Parcel already reserved or batch changed. Please refresh.'},status=409)
+    except DispatchError as e: return JsonResponse(scan_error_payload(request,e),status=400)
+    except (IntegrityError,OperationalError):
+        # If a competing scan committed during upload, return the real owner.
+        try:
+            from orders.models import Order
+            order=Order.objects.filter(tracking_no=code).first()
+            conflict=scan_owner_error(order,shipper) if order else None
+            if conflict: return JsonResponse(scan_error_payload(request,conflict),status=409)
+        except OperationalError:
+            pass
+        return JsonResponse({'error':'Parcel already reserved or batch changed. Please refresh.'},status=409)
 
 @never_cache
 def control_home(request):

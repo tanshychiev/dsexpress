@@ -13,7 +13,7 @@ from deliverpp.models import PPDeliveryBatch
 from orders.models import Order
 from masterdata.models import Shipper
 from .models import Assignment
-from .services import DispatchError, check_order, latest_return_photo, unlocked
+from .services import DispatchError, check_order, latest_return_photo, unlocked, scan_error_payload, collection_window_check
 from .rider_services import batch_summary, lookup_outcome, record_outcome, finish_run, current_rate, expected_cod, record_return_reason, verify_returns
 from .reporting import existing_return_reason
 from .reasons import build_reason
@@ -21,7 +21,7 @@ from .views import shipper_of, control_allowed
 from .collection_history import history_start
 
 def _error(request,exc,status=400):
-    return JsonResponse({'ok':False,'error':translate_ui(request,str(exc))},status=status)
+    return JsonResponse(scan_error_payload(request,exc),status=status)
 
 def _id(value):
     if value in (None,''): return None
@@ -71,7 +71,10 @@ def collection_lookup(request):
         unlocked()
         order=Order.objects.filter(tracking_no=_code(request)).first()
         if not order: raise DispatchError('Tracking number not found.')
-        check_order(order)
+        # Detect duplicate/other-rider conflicts before opening the proof camera.
+        check_order(order,shipper=rider)
+        collection_window_check(rider,_id(request.POST.get('batch_id')),
+            request.POST.get('new_collection')=='1',assisted=False if shipper_of(request.user) else None)
         data=_parcel(order)
         photo=latest_return_photo(order)
         if photo:

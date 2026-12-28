@@ -7,7 +7,7 @@ from django.utils import timezone
 from deliverpp.models import PPDeliveryBatch, PPDeliveryItem, ClearPPCOD, SystemSetting
 from orders.models import Order
 from .models import Assignment, AssignmentItem, DeliveryUpdate, ReturnRecord, ParcelPhoto
-from .services import DispatchError, unlocked, normalize_image
+from .services import DispatchError, unlocked, normalize_image, scan_owner_error, scan_owner
 from .delivery import submit_update
 from .reporting import existing_return_reason, save_item_reason, VOICE_REASON
 
@@ -74,6 +74,13 @@ def find_item(shipper, code, assignment_id=None):
         qs=qs.filter(assignment_id=assignment_id)
     item=qs.select_related('assignment','order').order_by('-pk').first()
     if not item:
+        order=Order.objects.filter(tracking_no=code).first()
+        if order:
+            conflict=scan_owner_error(order,shipper,include_own=False)
+            if conflict: raise conflict
+            owner=scan_owner(order)
+            if owner and owner.pk==shipper.pk:
+                raise DispatchError('This parcel is assigned to you, but not in the selected verified delivery list.',code='NOT_VERIFIED_OR_SELECTED')
         raise DispatchError('Parcel is not in your active verified delivery list.')
     return item
 
@@ -100,7 +107,7 @@ def lookup_outcome(shipper,user,code,assignment_id=None,staff=False):
         raise DispatchError('This delivery run is finished. Contact staff for corrections.')
     d,r=item_status(item)
     if (d or r) and not staff:
-        raise DispatchError('Parcel already recorded in this collection.')
+        raise DispatchError('You already scanned this parcel.',code='ALREADY_SCANNED')
     return item,d,r
 
 @transaction.atomic
@@ -125,7 +132,7 @@ def record_outcome(shipper,user,code,kind,note,upload,values,assignment_id=None,
     d=active_deliveries().select_for_update().filter(item=item).first()
     r=active_returns().select_for_update().filter(item=item).select_related('photo').first()
     if (d or r) and not staff:
-        raise DispatchError('Parcel already recorded in this collection.')
+        raise DispatchError('You already scanned this parcel.',code='ALREADY_SCANNED')
     # A staff correction may retain the original evidence of the SAME disposition.
     # Changing the disposition requires fresh proof; old evidence remains immutable.
     if not upload and staff:

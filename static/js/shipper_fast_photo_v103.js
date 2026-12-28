@@ -87,24 +87,64 @@
     });
     window.addEventListener('pageshow',()=>{navigating=false;waiting=false;form.removeAttribute('aria-busy');});
   }
+  function nextParcelNumber(){
+    if(window.DSScanner?.nextNumber)return window.DSScanner.nextNumber();
+    try{
+      if(new URL(location.href).searchParams.get('scan_flow')==='1'){
+        const count=JSON.parse(sessionStorage.getItem('ds_camera_count')||'null');
+        if(count?.mode==='report'&&Date.now()-count.at<3600000)return Math.max(0,Number(count.count)||0)+1;
+      }
+    }catch(_){}
+    return 1;
+  }
   function mount({input,form,meta,canSubmit=()=>false,submitLabel='Submit',continueLabel='Continue',onContinue=()=>{}}){
     const d=document.getElementById('ds-proof-camera');
     if(!d||!input||!form)return {open:()=>{},reset:()=>{}};
     const q=id=>d.querySelector('#'+id);
-    const video=q('ds-proof-video'),image=q('ds-proof-preview'),status=q('ds-proof-status'),shutter=q('ds-proof-shutter'),take=q('ds-proof-retake'),confirm=q('ds-proof-confirm'),fallback=q('ds-proof-fallback');
-    let stream=null,token=0,url=null,opening=false;
-    function stop(){for(const t of stream?.getTracks()||[])t.stop();stream=null;video.srcObject=null;}
+    const video=q('ds-proof-video'),image=q('ds-proof-preview'),status=q('ds-proof-status'),shutter=q('ds-proof-shutter'),take=q('ds-proof-retake'),confirm=q('ds-proof-confirm'),fallback=q('ds-proof-fallback'),retry=q('ds-proof-retry'),torch=q('ds-proof-torch');
+    let stream=null,token=0,url=null,opening=false,torchOn=false,torchBusy=false,flashWanted=false;
+    function getTrack(){return stream?.getVideoTracks?.()[0];}
+    function canFlash(track){
+      try{const caps=track?.getCapabilities?.();return !!(caps?.torch===true||Array.isArray(caps?.torch)&&caps.torch.includes(true))&&typeof track.applyConstraints==='function';}catch(_){return false;}
+    }
+    function renderFlash(){
+      const available=canFlash(getTrack());
+      torch.disabled=!available||torchBusy;torch.setAttribute('aria-pressed',String(torchOn));
+      torch.querySelector('span').textContent=tr(!available?'Flash unavailable on this device':torchOn?'Flash on':'Flash');
+      torch.title=tr(!available?'Flash unavailable on this device':torchOn?'Flash on':'Flash');
+      if(d.dataset.stage==='live')shutter.disabled=!video.videoWidth||torchBusy;
+    }
+    async function setFlash(desired){
+      const track=getTrack();if(!canFlash(track)||torchBusy)return;
+      const current=token;torchBusy=true;renderFlash();
+      try{
+        // Real continuous rear-camera illumination. The captured frame is read while lit.
+        await track.applyConstraints({advanced:[{torch:desired}]});
+        if(current!==token||track!==getTrack())return;
+        const actual=track.getSettings?.().torch;
+        if(typeof actual==='boolean'&&actual!==desired)throw Error('Torch unavailable');
+        torchOn=desired;flashWanted=desired;
+        if(desired)await new Promise(resolve=>setTimeout(resolve,120));
+      }catch(_){
+        if(current===token){torchOn=false;flashWanted=false;status.textContent=tr('Flash unavailable on this device');}
+      }finally{if(current===token){torchBusy=false;renderFlash();}}
+    }
+    function stop(){
+      for(const t of stream?.getTracks()||[])t.stop();stream=null;video.srcObject=null;
+      torchOn=false;torchBusy=false;renderFlash();
+    }
     function clear(){if(url)URL.revokeObjectURL(url);url=null;image.removeAttribute('src');}
-    function close(){token++;opening=false;stop();clear();if(d.open)d.close();}
+    function close(){token++;opening=false;flashWanted=false;stop();clear();if(d.open)d.close();}
     function setStage(stage,text){
       d.dataset.stage=stage;video.hidden=stage!=='live';image.hidden=stage!=='photo';
       shutter.hidden=stage!=='live';shutter.disabled=stage!=='live'||!video.videoWidth;
       take.hidden=stage!=='photo';confirm.hidden=stage!=='photo';
-      fallback.hidden=stage==='photo';status.textContent=tr(text);
+      fallback.hidden=stage!=='error';retry.hidden=stage!=='error';torch.hidden=stage!=='live';status.textContent=tr(text);renderFlash();
     }
     async function open(){
       if(opening)return;
       const values=meta()||{};
+      q('ds-proof-number').textContent=String(nextParcelNumber());
       q('ds-proof-code').textContent=values.code||'';
       q('ds-proof-address').textContent=values.address||'—';
       q('ds-proof-phone').textContent=values.phone||'—';
@@ -117,13 +157,13 @@
         if(token!==current){next.getTracks().forEach(t=>t.stop());return;}
         stream=next;video.hidden=false;video.srcObject=stream;await video.play();
         if(token!==current)return;
-        setStage('live','Take a parcel photo');
-      }catch(_){if(token===current){stop();setStage('error','Camera unavailable. Use Take photo below.');}}
+        setStage('live','Take a parcel photo');if(flashWanted&&canFlash(getTrack()))await setFlash(true);
+      }catch(_){if(token===current){stop();setStage('error','Camera unavailable. Try again or use the device camera.');}}
       finally{if(token===current)opening=false;}
     }
-    video.addEventListener('loadeddata',()=>{if(stream&&d.dataset.stage==='live')shutter.disabled=!video.videoWidth;});
+    video.addEventListener('loadeddata',()=>{if(stream&&d.dataset.stage==='live')shutter.disabled=!video.videoWidth||torchBusy;});
     shutter.addEventListener('click',async()=>{
-      if(!stream||!video.videoWidth||shutter.disabled)return;
+      if(!stream||!video.videoWidth||shutter.disabled||torchBusy)return;
       shutter.disabled=true;const current=token;
       try{
         const promise=encode(video,video.videoWidth,video.videoHeight);
@@ -135,8 +175,10 @@
         url=URL.createObjectURL(file);image.src=url;
         setStage('photo','Photo ready');
         confirm.textContent=tr(canSubmit()?submitLabel:continueLabel);
-      }catch(_){if(current===token)setStage('error','Could not capture photo. Use Take photo below.');}
+      }catch(_){if(current===token)setStage('error','Could not capture photo. Try again or use the device camera.');}
     });
+    torch.addEventListener('click',()=>setFlash(!torchOn));
+    retry.addEventListener('click',open);
     take.addEventListener('click',open);
     confirm.addEventListener('click',()=>{const send=canSubmit();close();if(send){form.requestSubmit();}else onContinue();});
     fallback.addEventListener('click',()=>{close();input.click();});

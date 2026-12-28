@@ -8,7 +8,7 @@ from .models import DeliveryUpdate, SupportMessage
 from .delivery import review_remark
 from .reasons import build_reason
 from .reporting import unassigned_order, submit_unassigned_report, update_pending_reason
-from .services import DispatchError, unlocked, normalize_image
+from .services import DispatchError, unlocked, normalize_image, scan_owner_error, scan_error_payload
 from .views import shipper_of, control_allowed
 
 
@@ -227,10 +227,15 @@ def report_picker(request):
                 return JsonResponse({'ok':True,'url':url})
             return redirect(url)
         except DispatchError as exc:
-            error=str(exc)
+            # Only authenticated scan errors may disclose the current rider display name.
+            # Other rider's order, phone, address, photo and report remain private.
+            from orders.models import Order
+            order=Order.objects.filter(tracking_no__iexact=code).first() if len(code)<=50 else None
+            conflict=scan_owner_error(order,shipper,include_own=False) if order else None
+            failure=conflict or exc
+            error=scan_error_payload(request,failure)['error']
         if request.GET.get('ajax')=='1':
-            from accounts.ds_localization import translate_ui
-            return JsonResponse({'ok':False,'error':translate_ui(request,error)},status=400)
+            return JsonResponse(scan_error_payload(request,failure),status=400)
     return render(request,'shipdispatch/report_picker.html',{'selectable_orders':items,'error':error,'code':code,'staff':False})
 
 @never_cache

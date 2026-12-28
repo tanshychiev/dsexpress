@@ -1,5 +1,5 @@
 {% extends "shipdispatch/base.html" %}
-{% load shipper_language %}
+{% load static shipper_language %}
 {% block header %}<a class="ds-top-back" href="{% url 'shipdispatch:home' %}" aria-label="{% shiptext 'Back' %}">←</a>{% endblock %}
 {% block content %}
 <h1 class="ds-subpage-title">{% shiptext 'Pickup assignments' %}</h1>
@@ -29,6 +29,6 @@
 {% elif task.status == 'CANCELLED' %}<p>{{ task.cancel_reason }}</p>{% endif %}
 </article>
 {% empty %}<section><p>{% shiptext 'No pickup assignments.' %}</p></section>{% endfor %}
-<script>document.querySelectorAll('.ds-pickup-proof input[type=file]').forEach(input=>{let url;input.addEventListener('change',()=>{const img=input.form.querySelector('img');if(url)URL.revokeObjectURL(url);url=input.files[0]?URL.createObjectURL(input.files[0]):null;img.hidden=!url;if(url)img.src=url;});});</script>
+<script defer src="{% static 'js/shipper_fast_photo_v103.js' %}?v=103"></script><script>window.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll(".ds-pickup-proof").forEach(f=>window.DSFastPhoto.nativeForm(f));});document.querySelectorAll('.ds-pickup-proof input[type=file]').forEach(input=>{let url;input.addEventListener('change',()=>{const img=input.form.querySelector('img');if(url)URL.revokeObjectURL(url);url=input.files[0]?URL.createObjectURL(input.files[0]):null;img.hidden=!url;if(url)img.src=url;});});</script>
 {% include "shipdispatch/rider_nav.html" %}
 {% endblock %}

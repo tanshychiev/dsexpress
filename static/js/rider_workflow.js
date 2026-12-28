@@ -6,12 +6,18 @@
   const form=$('rider-form'),code=$('code'),details=$('rider-details'),msg=$('rider-message');
   const mode=root.dataset.mode,staff=root.dataset.staff==='1';
   const money=['cash_usd','cash_khr','aba_usd','aba_khr'];
-  let data=null,busy=false,previewUrl=null,requestSeq=0;
+  let data=null,busy=false,previewUrl=null,requestSeq=0,reviewURL=null;
   const btn=$('rider-submit');
+  const hasPayment=()=>mode!=='done'||Number(data?.cod)<=0||money.some(k=>$(k)?.value.trim()!=='');
+  const camera=window.DSFastPhoto?.mount({input:$('proof'),form,meta:()=>data,
+    canSubmit:()=>!!data&&!busy&&hasPayment()&&form.checkValidity(),submitLabel:mode==='inbound'?'Save return record':'Confirm delivery',
+    continueLabel:'Continue',onContinue:()=>{if(!hasPayment()){$('cash_usd')?.focus();status(tr('Enter the actual payment collected.'),'busy');}else{btn?.scrollIntoView({block:'center'});}}});
+  $('rider-camera-open')?.addEventListener('click',()=>camera?.open());
+  window.addEventListener('ds-scan-session-closed',()=>{if(reviewURL)location.assign(reviewURL);});
   function beep(kind){window.DSScanFeedback?.play(kind);}
   function status(text,state){if(!msg)return;msg.hidden=false;msg.dataset.state=state;msg.textContent=text;if((state==='error'||state==='success')&&!window.DSScanner?.awaiting())beep(state);}
   function reset(){
-    data=null;requestSeq++;
+    camera?.reset();data=null;requestSeq++;
     if(details)details.hidden=true;
     if(btn)btn.disabled=true;
     if(msg)msg.hidden=true;
@@ -68,7 +74,7 @@
         $('rider-rate').textContent=x.rate;payment();
       }
       details.hidden=false;btn.disabled=false;status(tr('Parcel found'),'success');
-      await window.DSScanner?.accept();
+      const accepted=await window.DSScanner?.accept(true);if((accepted||(!staff&&new URL(location.href).searchParams.get("scan")==="1"))&&seq===requestSeq&&!reuse)camera?.open();
     } catch(e){if(seq===requestSeq){status(e.message,'error');if(!window.DSScanner?.reject(e.message))code.focus();}}
     finally{busy=false;if($('scan'))$('scan').disabled=false;}
   }
@@ -91,14 +97,21 @@
       if(!data||code.value.trim()!==data.code){lookup();return;}
       if(mode==='done'&&Number(data.cod)>0&&!money.some(k=>$(k).value.trim()!=='')){status(tr('Enter the actual payment collected.'),'error');$('cash_usd').focus();return;}
       if(!form.reportValidity())return;
-      busy=true;btn.disabled=true;if($('scan'))$('scan').disabled=true;status(tr('Saving…'),'busy');
+      const savedCode=data.code;busy=true;code.readOnly=true;btn.disabled=true;if($('scan'))$('scan').disabled=true;status(tr('Preparing photo…'),'busy');
       try{
-        const result=await post(root.dataset.submit,new FormData(form));
+        const fd=await window.DSFastPhoto.formData(form);if(fd.get('code')!==savedCode)throw Error(tr('Photo changed. Please submit again.'));
+        const result=await window.DSFastPhoto.uploadJSON(root.dataset.submit,fd,n=>status(n===100?tr('Saving…'):tr('Uploading photo…')+' '+n+'%','busy'));
         status(result.message,'success');
-        window.DSScanner?.recordSaved(data.code);
+        window.DSScanner?.recordSaved(savedCode);
         try{sessionStorage.setItem('ds_rider_saved',result.message);}catch(_){}
-        setTimeout(()=>{if(root.dataset.fromCollection&&!window.DSScanner?.continuing()){location.assign(root.dataset.fromCollection);return;}const url=new URL(location.href);url.searchParams.delete("code");url.searchParams.delete("from");location.replace(window.DSScanner?.resumeURL(url.href)||url.href);},650);
-      }catch(e){status(e.message,'error');btn.disabled=false;busy=false;if($('scan'))$('scan').disabled=false;}
+        if(root.dataset.fromCollection&&!window.DSScanner?.continuing()){location.assign(root.dataset.fromCollection);return;}
+        const url=new URL(location.href);url.searchParams.delete('code');url.searchParams.delete('from');url.searchParams.delete('scan');reviewURL=url.href;
+        if(!window.DSScanner?.continuing()){location.replace(reviewURL);return;}
+        const review=$('rider-review');review.href=reviewURL;review.hidden=false;
+        root.querySelectorAll('[data-run],#rider-order-filter').forEach(el=>el.hidden=true);
+        code.value='';reset();$('rider-batch').value=root.dataset.fixedBatch||'';busy=false;code.readOnly=false;if($('scan'))$('scan').disabled=false;status(result.message,'success');
+        window.DSScanner.open();
+      }catch(e){status(e.message,'error');btn.disabled=false;busy=false;code.readOnly=false;if($('scan'))$('scan').disabled=false;}
     });
     document.querySelectorAll('.rider-pick').forEach(el=>el.addEventListener('click',()=>{
       code.value=el.dataset.code;lookup(el.dataset.batch);form.scrollIntoView({behavior:'smooth',block:'start'});

@@ -51,18 +51,18 @@
 <img id="rider-original-photo" alt="{% shiptext 'Existing proof photo' %}" hidden>
 <p class="muted" id="rider-original-note" hidden>{% shiptext 'Same outcome correction: existing proof may be retained.' %}</p>
 <img id="rider-preview" alt="{% shiptext 'Photo preview' %}" hidden>
-<label for="proof">{% shiptext 'Take / upload photo' %}</label><input type="file" name="photo" id="proof" accept="image/*" capture="environment">
+<label for="proof">{% shiptext 'Take / upload photo' %}</label><button type="button" class="secondary ds-fast-open" id="rider-camera-open">{% shiptext "Open camera" %}</button><input type="file" name="photo" id="proof" accept="image/*" capture="environment">
 <p class="muted">{% shiptext 'A photo is required even for a non-COD parcel.' %}</p>
 </div>
 {% if staff_workflow %}<label for="staff_reason">{% shiptext 'Staff correction or assistance reason' %}</label><input name="staff_reason" id="staff_reason" required maxlength="250" placeholder="{% shiptext 'Enter reason for internal override' %}"><p class="muted">{% shiptext 'Original submissions remain in history.' %}</p>{% endif %}
 <button type="submit" id="rider-submit" class="ds-rider-full" disabled>{% if mode == 'inbound' %}{% shiptext 'Save return record' %}{% else %}{% shiptext 'Confirm delivery' %}{% endif %}</button>
 </div>
-</form>
+</form><a class="ds-fast-review" id="rider-review" hidden>{% shiptext "Review delivery orders" %}</a>
 <noscript><p class="error">{% shiptext 'Enable JavaScript to scan and validate parcels.' %}</p></noscript>
 </section>
 {% endif %}
 {% if groups %}
-<section><h2>{% shiptext 'Delivery orders' %}</h2><div class="ds-rider-grid"><div><label for="rider-search">{% shiptext 'Search' %}</label><input id="rider-search" type="search" placeholder="{% shiptext 'Search tracking / phone' %}"></div><div><label for="rider-filter">{% shiptext 'Status' %}</label><select id="rider-filter"><option value="all">{% shiptext 'All' %}</option><option value="pending">{% shiptext 'To deliver' %}</option><option value="done">{% shiptext 'Scanned done' %}</option><option value="inbound">{% shiptext 'Return recorded' %}</option><option value="closed">{% shiptext 'Closed / returned' %}</option></select></div></div><p id="rider-no-match" class="muted" hidden>{% shiptext 'No matching orders.' %}</p></section>
+<section id="rider-order-filter"><h2>{% shiptext 'Delivery orders' %}</h2><div class="ds-rider-grid"><div><label for="rider-search">{% shiptext 'Search' %}</label><input id="rider-search" type="search" placeholder="{% shiptext 'Search tracking / phone' %}"></div><div><label for="rider-filter">{% shiptext 'Status' %}</label><select id="rider-filter"><option value="all">{% shiptext 'All' %}</option><option value="pending">{% shiptext 'To deliver' %}</option><option value="done">{% shiptext 'Scanned done' %}</option><option value="inbound">{% shiptext 'Return recorded' %}</option><option value="closed">{% shiptext 'Closed / returned' %}</option></select></div></div><p id="rider-no-match" class="muted" hidden>{% shiptext 'No matching orders.' %}</p></section>
 {% endif %}
 {% for g in groups %}
 <section data-run="{{ g.batch.pk }}">
@@ -105,6 +105,6 @@
 </div>
 {% endblock %}
 {% block scripts %}
-{% include 'shipdispatch/scanner.html' %}
-<script defer src="{% static 'js/rider_workflow.js' %}?v=9"></script>
+{% include 'shipdispatch/scanner.html' %}{% include 'shipdispatch/fast_photo_camera.html' %}
+<script defer src="{% static 'js/rider_workflow.js' %}?v=103"></script>
 {% endblock %}

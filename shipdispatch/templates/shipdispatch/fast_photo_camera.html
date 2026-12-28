@@ -1,0 +1,16 @@
+{% load static shipper_language %}
+<link rel="stylesheet" href="{% static 'css/shipper_fast_photo_v103.css' %}?v=103">
+<dialog id="ds-proof-camera" aria-label="{% shiptext 'Take a parcel photo' %}">
+  <div class="dp-head">
+    <div class="dp-top"><b id="ds-proof-code"></b><button type="button" class="dp-close" id="ds-proof-close" aria-label="{% shiptext 'Close camera' %}">×</button></div>
+    <div class="dp-meta"><div><div class="dp-address" id="ds-proof-address"></div><div class="dp-phone" id="ds-proof-phone"></div></div><div class="dp-cod"><small>COD</small><b id="ds-proof-cod"></b></div></div>
+  </div>
+  <div class="dp-stage"><video id="ds-proof-video" autoplay muted playsinline hidden></video><img id="ds-proof-preview" alt="{% shiptext 'Photo preview' %}" hidden></div>
+  <div class="dp-actions"><p id="ds-proof-status" role="status" aria-live="polite"></p>
+    <button type="button" id="ds-proof-shutter" hidden disabled>{% shiptext 'Capture photo' %}</button>
+    <button type="button" id="ds-proof-retake" hidden>{% shiptext 'Retake photo' %}</button>
+    <button type="button" id="ds-proof-confirm" hidden>{% shiptext 'Submit' %}</button>
+    <button type="button" id="ds-proof-fallback">{% shiptext 'Take / upload photo' %}</button>
+  </div>
+</dialog>
+<script defer src="{% static 'js/shipper_fast_photo_v103.js' %}?v=103"></script>

@@ -84,7 +84,7 @@
     // If a permission request is still pending, its own generation guard
     // releases the track the instant it eventually resolves.
     if(!opening)await stop();
-    if(user)button.focus({preventScroll:true});
+    if(user){button.focus({preventScroll:true});window.dispatchEvent(new Event('ds-scan-session-closed'));}
   }
   let libraryPromise=null;
   function library(){
@@ -148,14 +148,14 @@
     },1300);
     return true;
   }
-  function acceptScan(){
+  function acceptScan(fast=false){
     if(!requested||!pending)return Promise.resolve(false);
     const current=++recovery;
     state('success','Parcel found',last);window.DSScanFeedback?.play('success');
     return new Promise(resolve=>setTimeout(async()=>{
       if(current===recovery&&requested){await close(false);resolve(true);}
       else resolve(false);
-    },420));
+    },fast?160:420));
   }
   function recordSaved(code){
     if(!continuing)return;

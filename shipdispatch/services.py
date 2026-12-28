@@ -47,6 +47,8 @@ def normalize_image(upload):
     try:
         with Image.open(upload) as im:
             if im.width*im.height > 40_000_000: raise DispatchError('Photo resolution is too large.')
+            # JPEG draft decoding reduces memory and CPU for large native-camera photos.
+            if im.format == 'JPEG': im.draft('RGB', (1600,1600))
             im = ImageOps.exif_transpose(im).convert('RGB'); im.thumbnail((1600,1600))
             out=BytesIO(); im.save(out,format='JPEG',quality=82); return out.getvalue()
     except (UnidentifiedImageError,OSError,ValueError,Image.DecompressionBombError):

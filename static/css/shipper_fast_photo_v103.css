@@ -1,0 +1,23 @@
+#ds-proof-camera[hidden],#ds-proof-camera [hidden]{display:none!important}
+#ds-proof-camera{position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100%;max-height:none;border:0;border-radius:0;padding:0;background:#11291f;color:#fff;overflow:hidden;box-sizing:border-box;font-family:inherit}
+#ds-proof-camera::backdrop{background:#11291f}
+#ds-proof-camera[open]{display:flex;flex-direction:column}
+#ds-proof-camera .dp-head{flex:none;padding:calc(10px + env(safe-area-inset-top,0px)) 15px 12px;background:#08643e;color:#fff;display:grid;gap:4px;max-height:32vh;overflow:auto}
+#ds-proof-camera .dp-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#ds-proof-camera .dp-top b{font-size:15px;overflow-wrap:anywhere}
+#ds-proof-camera .dp-close{min-height:38px;min-width:44px;width:auto;margin:0;border:1px solid #ffffff45;background:#ffffff18;color:white;padding:5px 13px;font-size:24px}
+#ds-proof-camera .dp-meta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+#ds-proof-camera .dp-address,#ds-proof-camera .dp-phone{font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+#ds-proof-camera .dp-phone{color:#dfefe8}
+#ds-proof-camera .dp-cod small{display:block;color:#d5efe0;font-size:12px}
+#ds-proof-camera #ds-proof-cod{font-size:23px;font-weight:800;white-space:nowrap}
+#ds-proof-camera .dp-stage{position:relative;flex:1;min-height:0;display:grid;place-items:center;background:#101b16}
+#ds-proof-camera video,#ds-proof-camera img{display:block;width:100%;height:100%;max-height:100%;object-fit:contain;border:0;border-radius:0;float:none;margin:0}
+#ds-proof-camera .dp-actions{padding:9px 15px calc(14px + env(safe-area-inset-bottom,0px));background:#173529;display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none}
+#ds-proof-camera #ds-proof-status{grid-column:1/-1;text-align:center;font-size:14px;line-height:1.5;margin:0;color:#e5f3ea}
+#ds-proof-camera button{min-height:48px;margin:0;font-size:16px;font-weight:750;border-radius:13px;color:#fff;background:#09864b}
+#ds-proof-camera #ds-proof-shutter,#ds-proof-camera #ds-proof-fallback{grid-column:1/-1}
+#ds-proof-camera #ds-proof-retake{background:#355648}
+.ds-fast-open{margin:9px 0;width:100%;min-height:46px}
+.ds-fast-review{display:block;padding:12px;border-radius:10px;background:#e8f6ed;color:#087143;font-weight:700;text-align:center;margin:8px 0}
+.ds-fast-review[hidden]{display:none!important}

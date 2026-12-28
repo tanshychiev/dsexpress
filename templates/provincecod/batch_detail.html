@@ -204,23 +204,24 @@
   </div>
 
   <div class="table-wrap">
-    <table data-ds-mobile-cards class="ds-table wide">
+    <table data-ds-mobile-cards class="ds-table wide" data-ds-compact="parcel" data-ds-compact-key="provincecod-batch_detail-1">
       <thead>
         <tr>
-          <th class="th-center" style="width:55px;">N</th>
-          <th class="th-center" style="width:165px;">{% ds_text "TRACKING" %}</th>
-          <th class="th-center" style="width:180px;">{% ds_text "SELLER" %}</th>
-          <th class="th-center" style="width:220px;">{% ds_text "LOCATION" %}</th>
-          <th class="th-center" style="width:170px;">{% ds_text "RECEIVER" %}</th>
-          <th class="th-center" style="width:135px;">{% ds_text "PHONE" %}</th>
-          <th class="th-center" style="width:120px;">{% ds_text "ORIGINAL COD" %}</th>
-          <th class="th-center" style="width:115px;">{% ds_text "PROVINCE FEE" %}</th>
-          <th class="th-center" style="width:125px;">{% ds_text "COD STATUS" %}</th>
-          <th class="th-center" style="width:150px;">{% ds_text "RECEIVED" %}</th>
-          <th class="th-center" style="width:120px;">{% ds_text "CARRIER FEE" %}</th>
-          <th class="th-center" style="width:110px;">{% ds_text "NET COD" %}</th>
-          <th class="th-center" style="width:95px;">{% ds_text "SETTLED" %}</th>
-          <th class="th-center action-column">{% ds_text "ACTION" %}</th>
+          <th data-ds-role="extra" class="th-center" style="width:55px;">N</th>
+          <th data-ds-role="track" class="th-center" style="width:165px;">{% ds_text "TRACKING" %}</th>
+          <th data-ds-role="hero" class="th-center" style="width:180px;">{% ds_text "SELLER" %}</th>
+          <th data-ds-role="location" class="th-center" style="width:220px;">{% ds_text "LOCATION" %}</th>
+          <th data-ds-role="extra" class="th-center" style="width:170px;">{% ds_text "RECEIVER" %}</th>
+          <th data-ds-role="phone" class="th-center" style="width:135px;">{% ds_text "PHONE" %}</th>
+          <th data-ds-role="price" class="ds-compact-mobile-only">{% ds_text "PRICE" %}</th>
+          <th data-ds-role="cod" class="th-center" style="width:120px;">{% ds_text "ORIGINAL COD" %}</th>
+          <th data-ds-role="extra" class="th-center" style="width:115px;">{% ds_text "PROVINCE FEE" %}</th>
+          <th data-ds-role="status" class="th-center" style="width:125px;">{% ds_text "COD STATUS" %}</th>
+          <th data-ds-role="extra" class="th-center" style="width:150px;">{% ds_text "RECEIVED" %}</th>
+          <th data-ds-role="extra" class="th-center" style="width:120px;">{% ds_text "CARRIER FEE" %}</th>
+          <th data-ds-role="extra" class="th-center" style="width:110px;">{% ds_text "NET COD" %}</th>
+          <th data-ds-role="status" class="th-center" style="width:95px;">{% ds_text "SETTLED" %}</th>
+          <th data-ds-role="action" class="th-center action-column">{% ds_text "ACTION" %}</th>
         </tr>
       </thead>
 
@@ -254,6 +255,7 @@
               {{ item.order.receiver_phone|default:"-" }}
             </td>
 
+            <td class="ds-compact-mobile-only">{{ item.order.price|default_if_none:"-" }}</td>
             <td class="td-center">
               <b>${{ item.original_cod|floatformat:2 }}</b>
             </td>
@@ -318,7 +320,7 @@
                     class="btn btn-danger btn-small js-confirm"
                     data-title="{% ds_text "Remove this order?" %}"
                     data-text="{% ds_text "This order will be removed from the pending Province COD batch." %}"
-                  >
+                   data-ds-icon="remove">
                     {% ds_text "Remove" %}
                   </button>
                 </form>
@@ -440,7 +442,7 @@
           </tr>
         {% empty %}
           <tr>
-            <td colspan="14" class="empty-row">
+            <td colspan="15" class="empty-row">
               {% ds_text "No orders in this batch." %}
             </td>
           </tr>

@@ -327,6 +327,7 @@ def _row_for_order(order, error=""):
         "receiver_address": (
             getattr(order, "receiver_address", "") or "-"
         ),
+        "price": getattr(order, "price", None),
         "cod": _order_cod(order),
         "status": _order_status(order) or "-",
         "error": error,

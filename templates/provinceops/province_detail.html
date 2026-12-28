@@ -149,19 +149,19 @@
   </div>
 
   <div class="table-wrap">
-    <table data-ds-mobile-cards class="ds-table wide" id="provinceDeliveryTable">
+    <table data-ds-mobile-cards class="ds-table wide" id="provinceDeliveryTable" data-ds-compact="parcel" data-ds-compact-key="provinceops-province_detail-1">
       <thead>
         <tr>
-          <th class="th-center" style="width:55px;">N</th>
-          <th class="th-center" style="width:175px;">{% ds_text "TRACKING" %}</th>
-          <th class="th-center" style="width:200px;">{% ds_text "SELLER" %}</th>
-          <th class="th-center">{% ds_text "RECEIVER LOCATION" %}</th>
-          <th class="th-center" style="width:190px;">{% ds_text "CUSTOMER" %}</th>
-          <th class="th-center" style="width:150px;">{% ds_text "PHONE" %}</th>
-          <th class="th-center" style="width:110px;">{% ds_text "PRICE" %}</th>
-          <th class="th-center" style="width:110px;">COD</th>
-          <th class="th-center" style="width:130px;">{% ds_text "STATUS" %}</th>
-          <th class="th-center" style="width:90px;">{% ds_text "ACTION" %}</th>
+          <th data-ds-role="extra" class="th-center" style="width:55px;">N</th>
+          <th data-ds-role="track" class="th-center" style="width:175px;">{% ds_text "TRACKING" %}</th>
+          <th data-ds-role="hero" class="th-center" style="width:200px;">{% ds_text "SELLER" %}</th>
+          <th data-ds-role="location" class="th-center">{% ds_text "RECEIVER LOCATION" %}</th>
+          <th data-ds-role="extra" class="th-center" style="width:190px;">{% ds_text "CUSTOMER" %}</th>
+          <th data-ds-role="phone" class="th-center" style="width:150px;">{% ds_text "PHONE" %}</th>
+          <th data-ds-role="price" class="th-center" style="width:110px;">{% ds_text "PRICE" %}</th>
+          <th data-ds-role="cod" class="th-center" style="width:110px;">COD</th>
+          <th data-ds-role="status" class="th-center" style="width:130px;">{% ds_text "STATUS" %}</th>
+          <th data-ds-role="action" class="th-center" style="width:90px;">{% ds_text "ACTION" %}</th>
         </tr>
       </thead>
 
@@ -207,7 +207,7 @@
                 <button type="submit"
                         class="btn btn-danger js-confirm"
                         data-title="{% ds_text "Remove this shipment?" %}"
-                        data-text="{% ds_text "This shipment will be removed and moved to INBOUND." %}">
+                        data-text="{% ds_text "This shipment will be removed and moved to INBOUND." %}" data-ds-icon="remove">
                   {% ds_text "Remove" %}
                 </button>
               </form>

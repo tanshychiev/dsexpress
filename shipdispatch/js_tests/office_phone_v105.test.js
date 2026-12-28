@@ -26,10 +26,10 @@ const el=s=>modal.nodes[s];
  decode('BAD');await wait(5);assert.equal(modal.dataset.state,'error');assert.equal(el('[data-number]').textContent,1);
  decode('GOOD');await wait(5);assert.deepEqual(codes,['BAD']);
  el('[data-next]').click();decode('GOOD');await wait(5);assert.equal(el('[data-number]').textContent,2);
- await wait(370);decode('GOOD');await wait(5);assert.deepEqual(codes,['BAD','GOOD']);
+ await wait(680);decode('GOOD');await wait(5);assert.deepEqual(codes,['BAD','GOOD']);
  decode('GOOD2');await wait(5);assert.equal(el('[data-number]').textContent,3);
  el('[data-close]').click();await wait(5);assert.equal(stopped,true);assert.equal(modal.open,false);
- w.DSOfficeScan.open({single:true,onCode:async c=>({accepted:true})});await wait(5);decode('LOOKUP');await wait(5);assert.equal(modal.open,false);
+ w.DSOfficeScan.open({single:true,onCode:async c=>({accepted:true})});await wait(5);decode('LOOKUP');await wait(5);assert.equal(modal.dataset.state,'success');assert.equal(modal.open,true);await wait(680);assert.equal(modal.open,false);
  // Late result from old session must not affect newly opened session.
  let resolveLate;w.DSOfficeScan.open({onCode:()=>new Promise(r=>resolveLate=r)});await wait(5);decode('LATE');await wait(5);w.DSOfficeScan.close();await wait(5);
  w.DSOfficeScan.open({onCode:()=>({accepted:true})});await wait(5);resolveLate({accepted:true});await wait(5);assert.equal(el('[data-number]').textContent,1);w.DSOfficeScan.close();

@@ -133,18 +133,19 @@
 
     {% include "includes/live_scan_review_controls.html" with review_key="cod" %}
     <div class="province-table-wrap">
-      <table data-live-table data-review-key="cod" class="province-table">
+      <table data-live-table data-review-key="cod" class="province-table" data-ds-compact="parcel" data-ds-compact-key="provincecod-batch_create-1" data-ds-show-track>
         <thead>
           <tr>
-            <th data-review-cell="n">N</th>
-            <th data-review-cell="track">{% ds_text "Tracking" %}</th>
-            <th data-review-cell="shop">{% ds_text "Seller" %}</th>
-            <th data-review-cell="location">{% ds_text "Receiver Location" %}</th>
-            <th data-review-cell="extra">{% ds_text "Customer" %}</th>
-            <th data-review-cell="phone">{% ds_text "Phone" %}</th>
-            <th data-review-cell="cod">COD</th>
-            <th data-review-cell="status">{% ds_text "Status" %}</th>
-            <th data-review-cell="action">{% ds_text "Action" %}</th>
+            <th data-ds-role="extra" data-review-cell="n">N</th>
+            <th data-ds-role="track" data-review-cell="track">{% ds_text "Tracking" %}</th>
+            <th data-ds-role="hero" data-review-cell="shop">{% ds_text "Seller" %}</th>
+            <th data-ds-role="location" data-review-cell="location">{% ds_text "Receiver Location" %}</th>
+            <th data-ds-role="extra" data-review-cell="extra">{% ds_text "Customer" %}</th>
+            <th data-ds-role="phone" data-review-cell="phone">{% ds_text "Phone" %}</th>
+            <th data-ds-role="price" class="ds-compact-mobile-only" data-review-cell="extra">{% ds_text "Price" %}</th>
+            <th data-ds-role="cod" data-review-cell="cod">COD</th>
+            <th data-ds-role="status" data-review-cell="status">{% ds_text "Status" %}</th>
+            <th data-ds-role="action" data-review-cell="action">{% ds_text "Action" %}</th>
           </tr>
         </thead>
 
@@ -167,6 +168,7 @@
               <td data-review-cell="location" class="text-left">{{ r.receiver_address }}</td>
               <td data-review-cell="extra">{{ r.receiver_name }}</td>
               <td data-review-cell="phone">{{ r.receiver_phone }}</td>
+              <td class="ds-compact-mobile-only" data-review-cell="extra">{{ r.price|default_if_none:"-" }}</td>
               <td data-review-cell="cod"><strong>${{ r.cod|floatformat:2 }}</strong></td>
 
               <td data-review-cell="status">
@@ -204,7 +206,8 @@
                 <td data-review-cell="location" class="text-left">{{ r.receiver_address }}</td>
                 <td data-review-cell="extra">{{ r.receiver_name }}</td>
                 <td data-review-cell="phone">{{ r.receiver_phone }}</td>
-                <td data-review-cell="cod"><strong>${{ r.cod|floatformat:2 }}</strong></td>
+                <td class="ds-compact-mobile-only" data-review-cell="extra">{{ r.price|default_if_none:"-" }}</td>
+              <td data-review-cell="cod"><strong>${{ r.cod|floatformat:2 }}</strong></td>
 
                 <td data-review-cell="status">
                   <span class="province-badge gray">{% ds_text r.status %}</span>
@@ -224,7 +227,7 @@
             {% empty %}
               {% if not rows_error and not not_found_codes %}
                 <tr>
-                  <td colspan="9">
+                  <td colspan="10">
                     <div class="province-empty">
                       <div class="province-empty-icon">🚚</div>
                       <strong>{% ds_text "No order codes." %}</strong>
@@ -244,7 +247,7 @@
                 <span class="province-code error-code">{{ code }}</span>
                 <div class="province-row-note">{% ds_text "Tracking code not found" %}</div>
               </td>
-              <td colspan="6"></td>
+              <td colspan="7"></td>
               <td>
                 <form
                   method="post"

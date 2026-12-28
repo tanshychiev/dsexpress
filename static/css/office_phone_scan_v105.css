@@ -14,7 +14,7 @@
 #ds-office-reader{width:100%;height:100%;min-height:180px;display:grid;place-items:center;overflow:hidden}
 #ds-office-reader video{width:100%!important;height:100%!important;object-fit:cover}
 .ds-office-camera-frame{position:absolute;inset:24% 7%;border:3px solid #6bffae;border-radius:22px;pointer-events:none;box-shadow:0 0 0 200px #06181039}
-.ds-office-camera-frame:after{content:"";position:absolute;top:50%;left:5px;right:5px;height:2px;background:#69ffa8;box-shadow:0 0 12px #69ffa8}
+.ds-office-camera-frame:after{content:"";position:absolute;top:7%;left:5px;right:5px;height:3px;background:#69ffa8;box-shadow:0 0 14px 3px #69ffa888;opacity:0}
 .ds-office-camera-tools{display:flex;justify-content:center;padding:9px}
 #ds-office-camera [data-torch][aria-pressed=true]{background:#c0f7d8;color:#07482a}
 .ds-office-camera-feedback{margin:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:#071b15!important;color:inherit!important;text-align:center;display:grid;gap:8px;padding:12px 16px 18px!important}
@@ -53,3 +53,16 @@
  .ds-office-card-table td input:not([type=checkbox]),.ds-office-card-table td select,.ds-office-card-table td textarea{min-width:0!important;max-width:100%!important;font-size:16px!important}
  .ds-office-card-table td a.action-link{display:inline-flex;align-items:center;min-height:44px}
 }
+
+/* V10.6: unmistakable visual result and moving scan line. */
+.ds-office-camera-frame{overflow:hidden}
+#ds-office-camera[data-state=scanning] .ds-office-camera-frame:after{opacity:1;animation:ds-office-radar 1.65s ease-in-out infinite alternate}
+@keyframes ds-office-radar{from{top:7%}to{top:93%}}
+.ds-office-camera-result{position:absolute;inset:0;display:none;place-items:center;background:#061b11a6}
+.ds-office-camera-result span{display:none;place-items:center;box-sizing:border-box;width:clamp(88px,29vw,132px);aspect-ratio:1;border-radius:50%;color:#fff;font:850 clamp(60px,20vw,90px)/1 system-ui,sans-serif;box-shadow:0 0 0 7px #ffffff25,0 12px 32px #0008}
+#ds-office-camera[data-state=success] .ds-office-camera-result,#ds-office-camera[data-state=error] .ds-office-camera-result{display:grid}
+#ds-office-camera[data-state=success] .ds-office-result-ok{display:grid;background:#087f44;border:3px solid #b5ffd3}
+#ds-office-camera[data-state=error] .ds-office-result-bad{display:grid;background:#b91c27;border:3px solid #ffb9bd}
+#ds-office-camera[data-state=error] .ds-office-camera-feedback{background:#421f24!important}
+#ds-office-camera[data-state=success] .ds-office-camera-feedback{background:#0b3624!important}
+@media(prefers-reduced-motion:reduce){#ds-office-camera[data-state=scanning] .ds-office-camera-frame:after{animation:none;top:50%}}

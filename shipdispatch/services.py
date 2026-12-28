@@ -173,7 +173,7 @@ def remove_parcel(shipper,user,code,reason,*,assisted=False,batch_id=None):
         batch.control_scans.filter(code=code,voided_at__isnull=True).update(voided_at=now,voided_by=user,void_reason=reason)
 
 def comparison(batch):
-    items=list(batch.items.filter(removed_at__isnull=True).select_related('order','photo').defer('photo__jpeg').order_by('pk'))
+    items=list(batch.items.filter(removed_at__isnull=True).select_related('order','order__seller','photo','added_by').defer('photo__jpeg').order_by('pk'))
     scans=set(batch.control_scans.filter(voided_at__isnull=True).values_list('code',flat=True))
     expected={i.order.tracking_no for i in items}
     return items,expected,scans

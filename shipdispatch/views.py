@@ -8,6 +8,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django.views.decorators.cache import never_cache
 from django.db import IntegrityError, OperationalError
+from django.db.models import Count, Q
 from .models import Assignment,ParcelPhoto
 from masterdata.models import Shipper
 from .services import add_parcel,remove_parcel,control_scan,verify,comparison,close_due,DispatchError,open_control_batch,scan_error_payload,scan_owner_error
@@ -108,7 +109,7 @@ def control_home(request):
             return redirect('shipdispatch:detail', pk=batch.pk)
         except (ValueError, Shipper.DoesNotExist, DispatchError) as e:
             return HttpResponse(str(e), status=400)
-    close_due(); return render(request,'shipdispatch/control.html',{'pending_remarks':DeliveryUpdate.objects.filter(kind='REMARK',review_status='PENDING').count(), 'batches':Assignment.objects.select_related('shipper').order_by('-date','-opened_at')[:100], 'shippers':Shipper.objects.filter(is_active=True,shipper_type='DELIVERY').order_by('name')})
+    close_due(); return render(request,'shipdispatch/control.html',{'pending_remarks':DeliveryUpdate.objects.filter(kind='REMARK',review_status='PENDING').count(), 'batches':Assignment.objects.select_related('shipper').annotate(active_total=Count('items', filter=Q(items__removed_at__isnull=True))).order_by('-date','-opened_at')[:100], 'shippers':Shipper.objects.filter(is_active=True,shipper_type='DELIVERY').order_by('name')})
 
 @require_POST
 def assisted_action(request):

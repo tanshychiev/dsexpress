@@ -22,7 +22,7 @@ html.ds-camera-open,html.ds-camera-open body{overflow:hidden!important;overscrol
 #ds-camera-dialog .tr{top:0;right:0;border-left:0;border-bottom:0;border-radius:0 18px 0 0}
 #ds-camera-dialog .bl{bottom:0;left:0;border-right:0;border-top:0;border-radius:0 0 0 18px}
 #ds-camera-dialog .br{bottom:0;right:0;border-left:0;border-top:0;border-radius:0 0 18px 0}
-#ds-camera-dialog .ds-cam-radar{position:absolute;left:7px;right:7px;top:6%;height:2px;background:#80ffb9;box-shadow:0 0 12px 3px #19e79088;animation:ds-radar 2.25s ease-in-out infinite alternate;opacity:0}
+#ds-camera-dialog .ds-cam-radar{position:absolute;left:7px;right:7px;top:6%;height:3px;background:#80ffb9;box-shadow:0 0 12px 3px #19e79088;animation:ds-radar 1.65s ease-in-out infinite alternate;opacity:0}
 #ds-camera-dialog[data-state=scanning] .ds-cam-radar{opacity:1}
 @keyframes ds-radar{from{top:7%}to{top:93%}}
 #ds-camera-dialog .ds-cam-result{display:none;position:absolute;inset:0;align-items:center;justify-content:center;background:#06261e90;font-size:76px;font-weight:800;text-shadow:0 2px 14px #0008}
@@ -44,3 +44,8 @@ html.ds-camera-open,html.ds-camera-open body{overflow:hidden!important;overscrol
 #ds-camera-dialog [hidden]{display:none!important}
 @media (max-height:500px){#ds-camera-dialog[open]{grid-template-rows:auto minmax(0,1fr) auto}#ds-camera-dialog .ds-cam-bar{padding:4px 10px}#ds-camera-dialog .ds-cam-bottom{gap:3px;max-height:50dvh;padding:4px 10px}#ds-camera-dialog .ds-cam-flash,#ds-camera-dialog .ds-cam-next,#ds-camera-dialog .ds-cam-retry{min-height:38px;padding:5px 12px}#ds-camera-dialog .ds-cam-counter{padding:3px 8px}}
 @media(prefers-reduced-motion:reduce){#ds-camera-dialog .ds-cam-radar{animation:none;top:50%}}
+
+/* V10.6: strong green tick or red cross, distinct from checking. */
+#ds-camera-dialog .ds-cam-result span{box-sizing:border-box;width:clamp(88px,29vw,132px);aspect-ratio:1;border-radius:50%;font:850 clamp(60px,20vw,90px)/1 system-ui,sans-serif;color:#fff;align-items:center;justify-content:center;text-shadow:none;box-shadow:0 0 0 7px #ffffff25,0 12px 32px #0008}
+#ds-camera-dialog[data-state=success] .ds-result-ok{display:flex;background:#087f44;border:3px solid #b5ffd3}
+#ds-camera-dialog[data-state=error] .ds-result-bad{display:flex;background:#b91c27;border:3px solid #ffb9bd}

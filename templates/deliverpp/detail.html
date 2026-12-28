@@ -123,18 +123,18 @@
 
         {% if preview_rows %}
           <div class="table-wrap">
-            <table data-ds-mobile-cards class="ds-table wide">
+            <table data-ds-mobile-cards class="ds-table wide" data-ds-compact="parcel" data-ds-compact-key="deliverpp-detail-1">
               <thead>
                 <tr>
-                  <th class="th-center" style="width:55px;">N</th>
-                  <th class="th-center">{% ds_text "TRACKING" %}</th>
-                  <th class="th-center">{% ds_text "SELLER" %}</th>
-                  <th class="th-center">{% ds_text "RECEIVER LOCATION" %}</th>
-                  <th class="th-center">{% ds_text "CUSTOMER" %}</th>
-                  <th class="th-center">{% ds_text "PHONE" %}</th>
-                  <th class="th-center">{% ds_text "PRICE" %}</th>
-                  <th class="th-center">COD</th>
-                  <th class="th-center">{% ds_text "STATUS" %}</th>
+                  <th data-ds-role="extra" class="th-center" style="width:55px;">N</th>
+                  <th data-ds-role="track" class="th-center">{% ds_text "TRACKING" %}</th>
+                  <th data-ds-role="hero" class="th-center">{% ds_text "SELLER" %}</th>
+                  <th data-ds-role="location" class="th-center">{% ds_text "RECEIVER LOCATION" %}</th>
+                  <th data-ds-role="extra" class="th-center">{% ds_text "CUSTOMER" %}</th>
+                  <th data-ds-role="phone" class="th-center">{% ds_text "PHONE" %}</th>
+                  <th data-ds-role="price" class="th-center">{% ds_text "PRICE" %}</th>
+                  <th data-ds-role="cod" class="th-center">COD</th>
+                  <th data-ds-role="status" class="th-center">{% ds_text "STATUS" %}</th>
                 </tr>
               </thead>
 
@@ -213,22 +213,22 @@
     <div class="section-title">{% ds_text "Return Batch" %}</div>
 
     <div class="table-wrap">
-      <table data-ds-mobile-cards class="ds-table wide">
+      <table data-ds-mobile-cards class="ds-table wide" data-ds-compact="parcel" data-ds-compact-key="deliverpp-detail-2">
         <thead>
           <tr>
-            <th class="th-center" style="width:55px;">N</th>
-            <th class="th-center" style="width:190px;">{% ds_text "Return Code" %}</th>
-            <th class="th-center" style="width:220px;">{% ds_text "Seller" %}</th>
-            <th class="th-center">{% ds_text "Location" %}</th>
-            <th class="th-center" style="width:150px;">{% ds_text "Phone" %}</th>
-            <th class="th-center" style="width:110px;">{% ds_text "Total PC" %}</th>
-            <th class="th-center" style="width:110px;">COD</th>
+            <th data-ds-role="extra" class="th-center" style="width:55px;">N</th>
+            <th data-ds-role="track" class="th-center" style="width:190px;">{% ds_text "Return Code" %}</th>
+            <th data-ds-role="hero" class="th-center" style="width:220px;">{% ds_text "Seller" %}</th>
+            <th data-ds-role="location" class="th-center">{% ds_text "Location" %}</th>
+            <th data-ds-role="phone" class="th-center" style="width:150px;">{% ds_text "Phone" %}</th>
+            <th data-ds-role="total" class="th-center" style="width:110px;">{% ds_text "Total PC" %}</th>
+            <th data-ds-role="cod" class="th-center" style="width:110px;">COD</th>
 
             {% if edit_mode %}
-              <th class="th-center" style="width:130px;">{% ds_text "Action" %}</th>
+              <th data-ds-role="action" class="th-center" style="width:130px;">{% ds_text "Action" %}</th>
             {% endif %}
 
-            <th class="th-center" style="width:120px;">{% ds_text "Status" %}</th>
+            <th data-ds-role="status" class="th-center" style="width:120px;">{% ds_text "Status" %}</th>
           </tr>
         </thead>
 
@@ -257,7 +257,7 @@
                       {% csrf_token %}
                       <input type="hidden" name="action" value="stage_remove_return">
                       <input type="hidden" name="label_code" value="{{ r.label_code }}">
-                      <button class="btn btn-danger" type="submit">{% ds_text "Remove" %}</button>
+                      <button class="btn btn-danger" type="submit" data-ds-icon="remove">{% ds_text "Remove" %}</button>
                     </form>
                   {% endif %}
                 </td>
@@ -281,24 +281,24 @@
 
   <!-- SAME TABLE ONLY. NO SHOP SEPARATE ROW. NO SHOP PC COUNT. -->
   <div class="table-wrap">
-    <table data-ds-mobile-cards class="ds-table wide" id="ppDeliveryTable">
+    <table data-ds-mobile-cards class="ds-table wide" id="ppDeliveryTable" data-ds-compact="parcel" data-ds-compact-key="deliverpp-detail-3">
       <thead>
         <tr>
-          <th class="th-center" style="width:55px;">N</th>
-          <th class="th-center" style="width:180px;">{% ds_text "TRACKING" %}</th>
-          <th class="th-center" style="width:220px;">{% ds_text "SELLER" %}</th>
-          <th class="th-center">{% ds_text "RECEIVER LOCATION" %}</th>
-          <th class="th-center" style="width:180px;">{% ds_text "CUSTOMER" %}</th>
-          <th class="th-center" style="width:150px;">{% ds_text "PHONE" %}</th>
-          <th class="th-center" style="width:110px;">{% ds_text "PRICE" %}</th>
-          <th class="th-center" style="width:90px;">COD</th>
-          <th class="th-center" style="width:220px;">{% ds_text "REASON" %}</th>
+          <th data-ds-role="extra" class="th-center" style="width:55px;">N</th>
+          <th data-ds-role="track" class="th-center" style="width:180px;">{% ds_text "TRACKING" %}</th>
+          <th data-ds-role="hero" class="th-center" style="width:220px;">{% ds_text "SELLER" %}</th>
+          <th data-ds-role="location" class="th-center">{% ds_text "RECEIVER LOCATION" %}</th>
+          <th data-ds-role="extra" class="th-center" style="width:180px;">{% ds_text "CUSTOMER" %}</th>
+          <th data-ds-role="phone" class="th-center" style="width:150px;">{% ds_text "PHONE" %}</th>
+          <th data-ds-role="price" class="th-center" style="width:110px;">{% ds_text "PRICE" %}</th>
+          <th data-ds-role="cod" class="th-center" style="width:90px;">COD</th>
+          <th data-ds-role="extra" class="th-center" style="width:220px;">{% ds_text "REASON" %}</th>
 
           {% if edit_mode %}
-            <th class="th-center" style="width:120px;">{% ds_text "ACTION" %}</th>
+            <th data-ds-role="action" class="th-center" style="width:120px;">{% ds_text "ACTION" %}</th>
           {% endif %}
 
-          <th class="th-center" style="width:120px;">{% ds_text "STATUS" %}</th>
+          <th data-ds-role="status" class="th-center" style="width:120px;">{% ds_text "STATUS" %}</th>
         </tr>
       </thead>
 
@@ -346,7 +346,7 @@
                     type="button"
                     data-modal-open="moveModal{{ it.id }}"
                     {% if it.ticked or it.delivery_cleared_at %}disabled title="{% ds_text "Already marked/cleared for delivery" %}"{% endif %}
-                  >
+                   data-ds-icon="remove">
                     {% ds_text "Remove" %}
                   </button>
                 </td>

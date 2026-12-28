@@ -77,20 +77,20 @@
 
     {% include "includes/live_scan_review_controls.html" with review_key="shipments" %}
     <div class="pp-table-wrap">
-      <table data-live-table data-review-key="shipments" class="pp-table pp-delivery-table">
+      <table data-live-table data-review-key="shipments" class="pp-table pp-delivery-table" data-ds-compact="parcel" data-ds-compact-key="deliverpp-create-1" data-ds-show-track>
         <thead>
           <tr>
-            <th data-review-cell="n">N</th>
-            <th data-review-cell="track">{% ds_text "Tracking" %}</th>
-            <th data-review-cell="shop">{% ds_text "Shop" %}</th>
-            <th data-review-cell="extra">{% ds_text "Code" %}</th>
-            <th data-review-cell="location">{% ds_text "Location" %}</th>
-            <th data-review-cell="extra">{% ds_text "Receiver" %}</th>
-            <th data-review-cell="phone">{% ds_text "Phone" %}</th>
-            <th data-review-cell="extra">{% ds_text "Price" %}</th>
-            <th data-review-cell="cod">COD</th>
-            <th data-review-cell="status">{% ds_text "Status" %}</th>
-            <th data-review-cell="action">{% ds_text "Action" %}</th>
+            <th data-ds-role="extra" data-review-cell="n">N</th>
+            <th data-ds-role="track" data-review-cell="track">{% ds_text "Tracking" %}</th>
+            <th data-ds-role="hero" data-review-cell="shop">{% ds_text "Shop" %}</th>
+            <th data-ds-role="extra" data-review-cell="extra">{% ds_text "Code" %}</th>
+            <th data-ds-role="location" data-review-cell="location">{% ds_text "Location" %}</th>
+            <th data-ds-role="extra" data-review-cell="extra">{% ds_text "Receiver" %}</th>
+            <th data-ds-role="phone" data-review-cell="phone">{% ds_text "Phone" %}</th>
+            <th data-ds-role="price" data-review-cell="extra">{% ds_text "Price" %}</th>
+            <th data-ds-role="cod" data-review-cell="cod">COD</th>
+            <th data-ds-role="status" data-review-cell="status">{% ds_text "Status" %}</th>
+            <th data-ds-role="action" data-review-cell="action">{% ds_text "Action" %}</th>
           </tr>
         </thead>
 
@@ -183,19 +183,19 @@
 
     {% include "includes/live_scan_review_controls.html" with review_key="returns" %}
     <div class="pp-table-wrap">
-      <table data-live-table data-review-key="returns" class="pp-table pp-return-table">
+      <table data-live-table data-review-key="returns" class="pp-table pp-return-table" data-ds-compact="parcel" data-ds-compact-key="deliverpp-create-2" data-ds-show-track>
         <thead>
           <tr>
-            <th data-review-cell="n">N</th>
-            <th data-review-cell="track">{% ds_text "Return Code" %}</th>
-            <th data-review-cell="extra">{% ds_text "Create Date" %}</th>
-            <th data-review-cell="shop">{% ds_text "Seller" %}</th>
-            <th data-review-cell="location">{% ds_text "Location" %}</th>
-            <th data-review-cell="phone">{% ds_text "Phone" %}</th>
-            <th data-review-cell="pc">{% ds_text "Total PC" %}</th>
-            <th data-review-cell="cod">COD</th>
-            <th data-review-cell="status">{% ds_text "Status" %}</th>
-            <th data-review-cell="action">{% ds_text "Action" %}</th>
+            <th data-ds-role="extra" data-review-cell="n">N</th>
+            <th data-ds-role="track" data-review-cell="track">{% ds_text "Return Code" %}</th>
+            <th data-ds-role="extra" data-review-cell="extra">{% ds_text "Create Date" %}</th>
+            <th data-ds-role="hero" data-review-cell="shop">{% ds_text "Seller" %}</th>
+            <th data-ds-role="location" data-review-cell="location">{% ds_text "Location" %}</th>
+            <th data-ds-role="phone" data-review-cell="phone">{% ds_text "Phone" %}</th>
+            <th data-ds-role="total" data-review-cell="pc">{% ds_text "Total PC" %}</th>
+            <th data-ds-role="cod" data-review-cell="cod">COD</th>
+            <th data-ds-role="status" data-review-cell="status">{% ds_text "Status" %}</th>
+            <th data-ds-role="action" data-review-cell="action">{% ds_text "Action" %}</th>
           </tr>
         </thead>
 

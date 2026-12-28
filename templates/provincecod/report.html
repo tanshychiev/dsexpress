@@ -258,28 +258,29 @@
   </form>
 
   <div class="pc-card pc-table-wrap">
-    <table class="pc-table">
+    <table class="pc-table" data-ds-compact="parcel" data-ds-compact-key="provincecod-report-1" data-ds-sortable>
       <thead>
         <tr>
-          <th class="no-sort center"><input class="pc-check" type="checkbox" id="selectAll" title="{% ds_text "Select all" %}"></th>
-          <th><a href="{{ sort_urls.id }}">ID <span class="sort-mark">{% if sort == "id" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.sent_date }}">{% ds_text "DATE" %} <span class="sort-mark">{% if sort == "sent_date" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.batch }}">{% ds_text "BATCH" %} <span class="sort-mark">{% if sort == "batch" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.tracking }}">{% ds_text "ORDER TRACKING" %} <span class="sort-mark">{% if sort == "tracking" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.carrier_tracking }}">{% ds_text "CARRIER TRACKING" %} <span class="sort-mark">{% if sort == "carrier_tracking" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.seller }}">{% ds_text "SELLER" %} <span class="sort-mark">{% if sort == "seller" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.carrier }}">{% ds_text "CARRIER" %} <span class="sort-mark">{% if sort == "carrier" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.receiver }}">{% ds_text "RECEIVER" %} <span class="sort-mark">{% if sort == "receiver" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.phone }}">{% ds_text "PHONE" %} <span class="sort-mark">{% if sort == "phone" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.location }}">{% ds_text "LOCATION" %} <span class="sort-mark">{% if sort == "location" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.original_cod }}">{% ds_text "ORIGINAL COD" %} <span class="sort-mark">{% if sort == "original_cod" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.status }}">{% ds_text "STATUS" %} <span class="sort-mark">{% if sort == "status" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.net_cod }}">{% ds_text "RECEIVED FROM CARRIER" %} <span class="sort-mark">{% if sort == "net_cod" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.paid_date }}">{% ds_text "CARRIER PAYMENT DATE" %} <span class="sort-mark">{% if sort == "paid_date" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.reference }}">{% ds_text "REFERENCE" %} <span class="sort-mark">{% if sort == "reference" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th><a href="{{ sort_urls.settled }}">{% ds_text "CUSTOMER SETTLED" %} <span class="sort-mark">{% if sort == "settled" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
-          <th class="no-sort">{% ds_text "REASON" %}</th>
-          <th><a href="{{ sort_urls.updated }}">{% ds_text "UPDATED" %} <span class="sort-mark">{% if sort == "updated" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th data-ds-role="check" class="no-sort center"><input class="pc-check" type="checkbox" id="selectAll" title="{% ds_text "Select all" %}"></th>
+          <th data-ds-role="extra"><a href="{{ sort_urls.id }}">ID <span class="sort-mark">{% if sort == "id" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th data-ds-role="extra"><a href="{{ sort_urls.sent_date }}">{% ds_text "DATE" %} <span class="sort-mark">{% if sort == "sent_date" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th data-ds-role="extra"><a href="{{ sort_urls.batch }}">{% ds_text "BATCH" %} <span class="sort-mark">{% if sort == "batch" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th data-ds-role="track"><a href="{{ sort_urls.tracking }}">{% ds_text "ORDER TRACKING" %} <span class="sort-mark">{% if sort == "tracking" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th data-ds-role="extra"><a href="{{ sort_urls.carrier_tracking }}">{% ds_text "CARRIER TRACKING" %} <span class="sort-mark">{% if sort == "carrier_tracking" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th data-ds-role="hero"><a href="{{ sort_urls.seller }}">{% ds_text "SELLER" %} <span class="sort-mark">{% if sort == "seller" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th data-ds-role="extra"><a href="{{ sort_urls.carrier }}">{% ds_text "CARRIER" %} <span class="sort-mark">{% if sort == "carrier" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th data-ds-role="extra"><a href="{{ sort_urls.receiver }}">{% ds_text "RECEIVER" %} <span class="sort-mark">{% if sort == "receiver" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th data-ds-role="phone"><a href="{{ sort_urls.phone }}">{% ds_text "PHONE" %} <span class="sort-mark">{% if sort == "phone" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th data-ds-role="location"><a href="{{ sort_urls.location }}">{% ds_text "LOCATION" %} <span class="sort-mark">{% if sort == "location" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th data-ds-role="price" class="ds-compact-mobile-only">{% ds_text "PRICE" %}</th>
+          <th data-ds-role="cod"><a href="{{ sort_urls.original_cod }}">{% ds_text "ORIGINAL COD" %} <span class="sort-mark">{% if sort == "original_cod" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th data-ds-role="status"><a href="{{ sort_urls.status }}">{% ds_text "STATUS" %} <span class="sort-mark">{% if sort == "status" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th data-ds-role="extra"><a href="{{ sort_urls.net_cod }}">{% ds_text "RECEIVED FROM CARRIER" %} <span class="sort-mark">{% if sort == "net_cod" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th data-ds-role="extra"><a href="{{ sort_urls.paid_date }}">{% ds_text "CARRIER PAYMENT DATE" %} <span class="sort-mark">{% if sort == "paid_date" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th data-ds-role="extra"><a href="{{ sort_urls.reference }}">{% ds_text "REFERENCE" %} <span class="sort-mark">{% if sort == "reference" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th data-ds-role="status"><a href="{{ sort_urls.settled }}">{% ds_text "CUSTOMER SETTLED" %} <span class="sort-mark">{% if sort == "settled" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
+          <th data-ds-role="extra" class="no-sort">{% ds_text "REASON" %}</th>
+          <th data-ds-role="extra"><a href="{{ sort_urls.updated }}">{% ds_text "UPDATED" %} <span class="sort-mark">{% if sort == "updated" %}{% if direction == "asc" %}▲{% else %}▼{% endif %}{% else %}↕{% endif %}</span></a></th>
         </tr>
       </thead>
 
@@ -302,7 +303,7 @@
             <td>
               {% if item.tracking_number %}
                 <b>{{ item.tracking_number }}</b>
-                <button type="button" class="pc-btn pc-soft pc-mini js-open-tracking" data-item-id="{{ item.id }}" data-order-tracking="{{ item.order.tracking_no }}" data-carrier-tracking="{{ item.tracking_number }}" style="margin-top:5px">{% ds_text "Edit" %}</button>
+                <button type="button" class="pc-btn pc-soft pc-mini js-open-tracking" data-item-id="{{ item.id }}" data-order-tracking="{{ item.order.tracking_no }}" data-carrier-tracking="{{ item.tracking_number }}" style="margin-top:5px" data-ds-icon="edit">{% ds_text "Edit" %}</button>
               {% else %}
                 <button type="button" class="pc-btn pc-blue pc-mini js-open-tracking" data-item-id="{{ item.id }}" data-order-tracking="{{ item.order.tracking_no }}" data-carrier-tracking="">{% ds_text "Add Tracking" %}</button>
               {% endif %}
@@ -312,6 +313,7 @@
             <td>{{ item.order.receiver_name|default:"-" }}</td>
             <td>{{ item.order.receiver_phone|default:"-" }}</td>
             <td style="min-width:190px;max-width:260px;white-space:normal;line-height:1.35">{{ item.order.receiver_address|default:"-" }}</td>
+            <td class="ds-compact-mobile-only">{{ item.order.price|default_if_none:"-" }}</td>
             <td class="right"><b>${{ item.original_cod|floatformat:2 }}</b></td>
 
             <td class="center" style="min-width:150px">
@@ -384,7 +386,7 @@
 
           </tr>
         {% empty %}
-          <tr><td colspan="19" class="pc-empty">{% ds_text "No Province COD orders found." %}</td></tr>
+          <tr><td colspan="20" class="pc-empty">{% ds_text "No Province COD orders found." %}</td></tr>
         {% endfor %}
       </tbody>
     </table>

@@ -70,19 +70,19 @@
 
   <div class="card table-card">
     <div class="table-wrap">
-      <table data-ds-mobile-cards class="ds-table province-like">
+      <table data-ds-mobile-cards class="ds-table province-like" data-ds-compact="batch" data-ds-compact-key="provincecod-batch_list-1">
         <thead>
           <tr>
-            <th>N</th>
-            <th>{% ds_text "BATCH" %}</th>
-            <th>{% ds_text "DATE" %}</th>
-            <th>{% ds_text "CARRIER" %}</th>
-            <th>{% ds_text "ASSIGN BY" %}</th>
-            <th>{% ds_text "TOTAL SHOP" %}</th>
-            <th>{% ds_text "TOTAL PC" %}</th>
-            <th>{% ds_text "ORIGINAL COD" %}</th>
-            <th>{% ds_text "STATUS" %}</th>
-            <th>{% ds_text "ACTION" %}</th>
+            <th data-ds-role="extra">N</th>
+            <th data-ds-role="batchid">{% ds_text "BATCH" %}</th>
+            <th data-ds-role="date">{% ds_text "DATE" %}</th>
+            <th data-ds-role="hero">{% ds_text "CARRIER" %}</th>
+            <th data-ds-role="extra">{% ds_text "ASSIGN BY" %}</th>
+            <th data-ds-role="extra">{% ds_text "TOTAL SHOP" %}</th>
+            <th data-ds-role="total">{% ds_text "TOTAL PC" %}</th>
+            <th data-ds-role="extra">{% ds_text "ORIGINAL COD" %}</th>
+            <th data-ds-role="status">{% ds_text "STATUS" %}</th>
+            <th data-ds-role="action">{% ds_text "ACTION" %}</th>
           </tr>
         </thead>
 
@@ -118,7 +118,7 @@
 
                   {% if r.status != "CANCELLED" %}
                     <details class="manage-menu">
-                      <summary>{% ds_text "Edit" %}</summary>
+                      <summary data-ds-icon="edit">{% ds_text "Edit" %}</summary>
                       <div class="manage-panel">
 
                         <form method="post" action="{% url 'provincecod:batch_detail' r.id %}">
@@ -157,7 +157,7 @@
                               onsubmit="return confirm('Delete PVCOD-{{ r.id }} permanently? This cannot be undone.');">
                           {% csrf_token %}
                           <input type="hidden" name="action" value="delete_batch">
-                          <button type="submit" class="manage-btn manage-red">
+                          <button type="submit" class="manage-btn manage-red" data-ds-icon="remove">
                             {% ds_text "Delete Batch" %}
                           </button>
                         </form>

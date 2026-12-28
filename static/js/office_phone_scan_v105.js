@@ -9,7 +9,7 @@
     if (modal) return;
     modal = document.createElement('dialog');
     modal.id = 'ds-office-camera'; modal.setAttribute('aria-labelledby','ds-office-camera-title');
-    modal.innerHTML = '<header><div class="ds-office-camera-count">PC <b data-number>1</b></div><h2 id="ds-office-camera-title"></h2><button type="button" data-close>×</button></header><div class="ds-office-camera-view"><div id="ds-office-reader"></div><div class="ds-office-camera-frame" aria-hidden="true"></div></div><div class="ds-office-camera-tools"><button type="button" data-torch aria-pressed="false" disabled>ϟ</button></div><section class="ds-office-camera-feedback"><strong data-status role="status" aria-live="polite"></strong><small data-code></small><button type="button" data-next hidden></button><button type="button" data-retry hidden></button><small data-count></small></section>';
+    modal.innerHTML = '<header><div class="ds-office-camera-count">PC <b data-number>1</b></div><h2 id="ds-office-camera-title"></h2><button type="button" data-close>×</button></header><div class="ds-office-camera-view"><div id="ds-office-reader"></div><div class="ds-office-camera-frame" aria-hidden="true"><div class="ds-office-camera-result"><span class="ds-office-result-ok">✓</span><span class="ds-office-result-bad">×</span></div></div></div><div class="ds-office-camera-tools"><button type="button" data-torch aria-pressed="false" disabled>ϟ</button></div><section class="ds-office-camera-feedback"><strong data-status role="status" aria-live="polite"></strong><small data-code></small><button type="button" data-next hidden></button><button type="button" data-retry hidden></button><small data-count></small></section>';
     document.body.append(modal);
     const q = s => modal.querySelector(s);
     reader=q('#ds-office-reader'); title=q('h2'); status=q('[data-status]'); codeLabel=q('[data-code]'); countLabel=q('[data-count]'); torch=q('[data-torch]'); next=q('[data-next]'); retry=q('[data-retry]');
@@ -76,11 +76,10 @@
       if(token!==generation||!active)return;
       if(!result?.accepted){held=true;state('error',result?.message||'Scan could not be saved.',code);window.DSScanFeedback?.play?.("error");return;}
       accepted++;state('success',result.message||'Added to scan list:',code);
-      if(active.single){close();return;}
       window.DSScanFeedback?.play?.("success");
-      await new Promise(resolve=>setTimeout(resolve,350));
-      if(token===generation&&active)state('scanning','Fit the barcode inside the frame');
-    }catch(e){if(token===generation&&active){held=true;state('error',e.message||'Scan could not be saved.',code);}}
+      await new Promise(resolve=>setTimeout(resolve,650));
+      if(token===generation&&active){if(active.single){close();return;}state('scanning','Fit the barcode inside the frame');}
+    }catch(e){if(token===generation&&active){held=true;state('error',e.message||'Scan could not be saved.',code);window.DSScanFeedback?.play?.('error');}}
     finally{if(token===generation)busy=false;}
   }
   async function start(){

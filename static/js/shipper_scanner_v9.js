@@ -163,7 +163,7 @@
     return new Promise(resolve=>setTimeout(async()=>{
       if(current===recovery&&requested){await close(false);resolve(true);}
       else resolve(false);
-    },fast?160:420));
+    },fast?520:650));
   }
   function recordSaved(code){
     if(!continuing)return;

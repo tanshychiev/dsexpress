@@ -65,21 +65,21 @@
   <form id="pp-print-form" method="get" action="{% url 'deliverpp_bulk_print' %}" target="_blank" rel="noopener">
   <div class="card table-card">
     <div class="table-wrap">
-      <table data-ds-mobile-cards class="ds-table province-like">
+      <table data-ds-mobile-cards class="ds-table province-like" data-ds-compact="batch" data-ds-compact-key="deliverpp-list-1">
         <thead>
           <tr>
-            <th>N</th>
-            <th>{% ds_text "CODE" %}</th>
-            <th>{% ds_text "DATE" %}</th>
-            <th>{% ds_text "ASSIGN BY" %}</th>
-            <th>{% ds_text "SHIPPER" %}</th>
-            <th>{% ds_text "STATUS" %}</th>
-            <th>{% ds_text "RETURN PC" %}</th>
-            <th>{% ds_text "RETURN BATCH" %}</th>
-            <th>{% ds_text "SHIPMENT" %}</th>
-            <th>{% ds_text "TOTAL" %}</th>
-            <th>{% ds_text "ACTION" %}</th>
-            <th><input type="checkbox" id="pp-select-all" aria-label="Select all displayed delivery batches"></th>
+            <th data-ds-role="extra">N</th>
+            <th data-ds-role="batchid">{% ds_text "CODE" %}</th>
+            <th data-ds-role="date">{% ds_text "DATE" %}</th>
+            <th data-ds-role="extra">{% ds_text "ASSIGN BY" %}</th>
+            <th data-ds-role="hero">{% ds_text "SHIPPER" %}</th>
+            <th data-ds-role="status">{% ds_text "STATUS" %}</th>
+            <th data-ds-role="extra">{% ds_text "RETURN PC" %}</th>
+            <th data-ds-role="extra">{% ds_text "RETURN BATCH" %}</th>
+            <th data-ds-role="extra">{% ds_text "SHIPMENT" %}</th>
+            <th data-ds-role="total">{% ds_text "TOTAL" %}</th>
+            <th data-ds-role="action">{% ds_text "ACTION" %}</th>
+            <th data-ds-role="check"><input type="checkbox" id="pp-select-all" aria-label="Select all displayed delivery batches"></th>
           </tr>
         </thead>
         <tbody>

@@ -140,29 +140,29 @@ body.print-mode .ds-quick-open,body.print-mode .ds-live-panel {display:none!impo
  .ds-handover-box{padding:9px 4px;min-height:68px}
  .ds-handover-box strong{font-size:34px}
  .ds-handover-box span{font-size:11px}
- [data-review-key].ds-review-compact tbody{gap:0!important}
- [data-review-key].ds-review-compact tbody tr[data-review-row]{display:grid!important;grid-template-columns:16px minmax(0,1fr) minmax(0,1.04fr) minmax(66px,.83fr) 36px;grid-template-areas:"n track track cod action" "n shop location phone action";gap:4px 5px!important;align-items:start;padding:9px 3px!important;border:0!important;border-bottom:1px solid #dbe8df!important;border-radius:0!important;margin:0!important}
- [data-review-key].ds-review-compact tbody tr[data-review-row].row-error{grid-template-areas:"n track track cod action" "n shop location phone action" ". status status status action";background:#fff3f3!important}
- [data-review-key="returns"].ds-review-compact tbody tr[data-review-row]{grid-template-areas:"n track track cod action" "n shop location phone action" ". pc pc status action"}
- [data-review-key="returns"].ds-review-compact tbody tr[data-review-row].row-error{grid-template-areas:"n track track cod action" "n shop location phone action" ". pc pc pc action" ". status status status action"}
- [data-review-key].ds-review-compact tbody tr[data-review-row][hidden]{display:none!important}
- [data-review-key].ds-review-compact tr[data-review-row] td[data-review-cell]{display:block!important;padding:0!important;gap:0;border:none!important;font-size:12px!important;text-align:left!important;line-height:1.45;word-break:normal;overflow-wrap:anywhere;min-width:0}
- [data-review-key].ds-review-compact tr[data-review-row] td[data-review-cell]:before{content:none!important;display:none!important}
- [data-review-key].ds-review-compact tr[data-review-row] td[data-review-cell="extra"]{display:none!important}
- [data-review-key].ds-review-compact td[data-review-cell="n"]{grid-area:n;font-size:11px!important;color:#637568;display:block!important}
- [data-review-key].ds-review-compact td[data-review-cell="track"]{grid-area:track;font-weight:800;align-self:center}
- [data-review-key].ds-review-compact td[data-review-cell="track"] .pp-code,[data-review-key].ds-review-compact td[data-review-cell="track"] .province-code{white-space:normal;font-size:12px!important;padding:2px 4px!important}
- [data-review-key].ds-review-compact td[data-review-cell="shop"]{grid-area:shop;font-weight:700;color:#234e36}
- [data-review-key].ds-review-compact td[data-review-cell="location"]{grid-area:location;color:#36483c}
- [data-review-key].ds-review-compact td[data-review-cell="phone"]{grid-area:phone;color:#244a35;font-variant-numeric:tabular-nums}
- [data-review-key].ds-review-compact td[data-review-cell="cod"]{grid-area:cod;font-size:13px!important;font-weight:800;color:#075d37;align-self:center}
- [data-review-key].ds-review-compact td[data-review-cell="cod"]:before{content:"COD "!important;display:inline!important;font-size:10px;color:#596b5b}
- [data-review-key].ds-review-compact td[data-review-cell="status"]{grid-area:status}
- [data-review-key].ds-review-compact tr:not(.row-error) td[data-review-cell="status"]{display:none!important}
- [data-review-key].ds-review-compact td[data-review-cell="pc"]{grid-area:pc;color:#415c4b}
- [data-review-key].ds-review-compact td[data-review-cell="pc"]:before{content:attr(data-label) " "!important;display:inline!important;font-size:11px}
- [data-review-key].ds-review-compact td[data-review-cell="action"]{grid-area:action;align-self:center;text-align:center!important}
- [data-review-key].ds-review-compact td[data-review-cell="action"] .pp-trash,[data-review-key].ds-review-compact td[data-review-cell="action"] .province-trash{width:36px!important;min-width:36px!important;height:40px!important;min-height:40px!important;padding:0!important}
+ [data-review-key].ds-review-compact:not(.ds-compact-ready) tbody{gap:0!important}
+ [data-review-key].ds-review-compact:not(.ds-compact-ready) tbody tr[data-review-row]{display:grid!important;grid-template-columns:16px minmax(0,1fr) minmax(0,1.04fr) minmax(66px,.83fr) 36px;grid-template-areas:"n track track cod action" "n shop location phone action";gap:4px 5px!important;align-items:start;padding:9px 3px!important;border:0!important;border-bottom:1px solid #dbe8df!important;border-radius:0!important;margin:0!important}
+ [data-review-key].ds-review-compact:not(.ds-compact-ready) tbody tr[data-review-row].row-error{grid-template-areas:"n track track cod action" "n shop location phone action" ". status status status action";background:#fff3f3!important}
+ [data-review-key="returns"].ds-review-compact:not(.ds-compact-ready) tbody tr[data-review-row]{grid-template-areas:"n track track cod action" "n shop location phone action" ". pc pc status action"}
+ [data-review-key="returns"].ds-review-compact:not(.ds-compact-ready) tbody tr[data-review-row].row-error{grid-template-areas:"n track track cod action" "n shop location phone action" ". pc pc pc action" ". status status status action"}
+ [data-review-key].ds-review-compact:not(.ds-compact-ready) tbody tr[data-review-row][hidden]{display:none!important}
+ [data-review-key].ds-review-compact:not(.ds-compact-ready) tr[data-review-row] td[data-review-cell]{display:block!important;padding:0!important;gap:0;border:none!important;font-size:12px!important;text-align:left!important;line-height:1.45;word-break:normal;overflow-wrap:anywhere;min-width:0}
+ [data-review-key].ds-review-compact:not(.ds-compact-ready) tr[data-review-row] td[data-review-cell]:before{content:none!important;display:none!important}
+ [data-review-key].ds-review-compact:not(.ds-compact-ready) tr[data-review-row] td[data-review-cell="extra"]{display:none!important}
+ [data-review-key].ds-review-compact:not(.ds-compact-ready) td[data-review-cell="n"]{grid-area:n;font-size:11px!important;color:#637568;display:block!important}
+ [data-review-key].ds-review-compact:not(.ds-compact-ready) td[data-review-cell="track"]{grid-area:track;font-weight:800;align-self:center}
+ [data-review-key].ds-review-compact:not(.ds-compact-ready) td[data-review-cell="track"] .pp-code,[data-review-key].ds-review-compact:not(.ds-compact-ready) td[data-review-cell="track"] .province-code{white-space:normal;font-size:12px!important;padding:2px 4px!important}
+ [data-review-key].ds-review-compact:not(.ds-compact-ready) td[data-review-cell="shop"]{grid-area:shop;font-weight:700;color:#234e36}
+ [data-review-key].ds-review-compact:not(.ds-compact-ready) td[data-review-cell="location"]{grid-area:location;color:#36483c}
+ [data-review-key].ds-review-compact:not(.ds-compact-ready) td[data-review-cell="phone"]{grid-area:phone;color:#244a35;font-variant-numeric:tabular-nums}
+ [data-review-key].ds-review-compact:not(.ds-compact-ready) td[data-review-cell="cod"]{grid-area:cod;font-size:13px!important;font-weight:800;color:#075d37;align-self:center}
+ [data-review-key].ds-review-compact:not(.ds-compact-ready) td[data-review-cell="cod"]:before{content:"COD "!important;display:inline!important;font-size:10px;color:#596b5b}
+ [data-review-key].ds-review-compact:not(.ds-compact-ready) td[data-review-cell="status"]{grid-area:status}
+ [data-review-key].ds-review-compact:not(.ds-compact-ready) tr:not(.row-error) td[data-review-cell="status"]{display:none!important}
+ [data-review-key].ds-review-compact:not(.ds-compact-ready) td[data-review-cell="pc"]{grid-area:pc;color:#415c4b}
+ [data-review-key].ds-review-compact:not(.ds-compact-ready) td[data-review-cell="pc"]:before{content:attr(data-label) " "!important;display:inline!important;font-size:11px}
+ [data-review-key].ds-review-compact:not(.ds-compact-ready) td[data-review-cell="action"]{grid-area:action;align-self:center;text-align:center!important}
+ [data-review-key].ds-review-compact:not(.ds-compact-ready) td[data-review-cell="action"] .pp-trash,[data-review-key].ds-review-compact:not(.ds-compact-ready) td[data-review-cell="action"] .province-trash{width:36px!important;min-width:36px!important;height:40px!important;min-height:40px!important;padding:0!important}
  body:has(#dsLivePanel) .ds-quick-open{min-height:42px;padding:0 11px!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;right:8px;max-width:48px;overflow:hidden;white-space:nowrap}
  body:has(#dsLivePanel) .ds-quick-open .ds-plus{min-width:24px}
 }

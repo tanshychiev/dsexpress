@@ -129,19 +129,19 @@
 
     {% include "includes/live_scan_review_controls.html" with review_key="province" %}
     <div class="province-table-wrap">
-      <table data-live-table data-review-key="province" class="province-table">
+      <table data-live-table data-review-key="province" class="province-table" data-ds-compact="parcel" data-ds-compact-key="provinceops-province_create-1" data-ds-show-track>
         <thead>
           <tr>
-            <th data-review-cell="n">N</th>
-            <th data-review-cell="track">{% ds_text "Tracking" %}</th>
-            <th data-review-cell="shop">{% ds_text "Seller" %}</th>
-            <th data-review-cell="location">{% ds_text "Receiver Location" %}</th>
-            <th data-review-cell="extra">{% ds_text "Customer" %}</th>
-            <th data-review-cell="phone">{% ds_text "Phone" %}</th>
-            <th data-review-cell="extra">{% ds_text "Price" %}</th>
-            <th data-review-cell="cod">COD</th>
-            <th data-review-cell="status">{% ds_text "Status" %}</th>
-            <th data-review-cell="action">{% ds_text "Action" %}</th>
+            <th data-ds-role="extra" data-review-cell="n">N</th>
+            <th data-ds-role="track" data-review-cell="track">{% ds_text "Tracking" %}</th>
+            <th data-ds-role="hero" data-review-cell="shop">{% ds_text "Seller" %}</th>
+            <th data-ds-role="location" data-review-cell="location">{% ds_text "Receiver Location" %}</th>
+            <th data-ds-role="extra" data-review-cell="extra">{% ds_text "Customer" %}</th>
+            <th data-ds-role="phone" data-review-cell="phone">{% ds_text "Phone" %}</th>
+            <th data-ds-role="price" data-review-cell="extra">{% ds_text "Price" %}</th>
+            <th data-ds-role="cod" data-review-cell="cod">COD</th>
+            <th data-ds-role="status" data-review-cell="status">{% ds_text "Status" %}</th>
+            <th data-ds-role="action" data-review-cell="action">{% ds_text "Action" %}</th>
           </tr>
         </thead>
 

@@ -86,18 +86,18 @@
   {% if return_groups %}
     <div class="section-title">{% ds_text "Return Batch" %}</div>
     <div class="table-wrap">
-      <table data-ds-mobile-cards class="ds-table wide">
+      <table data-ds-mobile-cards class="ds-table wide" data-ds-compact="parcel" data-ds-compact-key="deliverpp-clearpp_detail-1">
         <thead>
           <tr>
-            <th class="th-center" style="width:55px;">N</th>
-            <th class="th-center" style="width:190px;">{% ds_text "Return Code" %}</th>
-            <th class="th-center" style="width:150px;">{% ds_text "Create Date" %}</th>
-            <th class="th-center" style="width:220px;">{% ds_text "Seller" %}</th>
-            <th class="th-center">{% ds_text "Location" %}</th>
-            <th class="th-center" style="width:150px;">{% ds_text "Phone" %}</th>
-            <th class="th-center" style="width:110px;">{% ds_text "Total PC" %}</th>
-            <th class="th-center" style="width:110px;">COD</th>
-            <th class="th-center tick-col tick-head" style="width:140px;">{% ds_text "TICK" %}</th>
+            <th data-ds-role="extra" class="th-center" style="width:55px;">N</th>
+            <th data-ds-role="track" class="th-center" style="width:190px;">{% ds_text "Return Code" %}</th>
+            <th data-ds-role="extra" class="th-center" style="width:150px;">{% ds_text "Create Date" %}</th>
+            <th data-ds-role="hero" class="th-center" style="width:220px;">{% ds_text "Seller" %}</th>
+            <th data-ds-role="location" class="th-center">{% ds_text "Location" %}</th>
+            <th data-ds-role="phone" class="th-center" style="width:150px;">{% ds_text "Phone" %}</th>
+            <th data-ds-role="total" class="th-center" style="width:110px;">{% ds_text "Total PC" %}</th>
+            <th data-ds-role="cod" class="th-center" style="width:110px;">COD</th>
+            <th data-ds-role="check" class="th-center tick-col tick-head" style="width:140px;">{% ds_text "TICK" %}</th>
           </tr>
         </thead>
 
@@ -141,22 +141,22 @@
 
   <!-- SAME TABLE ONLY. NO SHOP SEPARATE ROW. NO SHOP PC COUNT. -->
   <div class="table-wrap">
-    <table data-ds-mobile-cards class="ds-table wide" id="clearPPTable">
+    <table data-ds-mobile-cards class="ds-table wide" id="clearPPTable" data-ds-compact="parcel" data-ds-compact-key="deliverpp-clearpp_detail-2">
       <thead>
         <tr>
-          <th class="th-center" style="width:55px;">N</th>
-          <th class="th-center" style="width:180px;">{% ds_text "Tracking" %}</th>
-          <th class="th-center" style="width:200px;">{% ds_text "Seller" %}</th>
-          <th class="th-center" style="width:160px;">{% ds_text "Order Code" %}</th>
-          <th class="th-center">{% ds_text "Receiver Location" %}</th>
-          <th class="th-center" style="width:170px;">{% ds_text "Customer" %}</th>
-          <th class="th-center" style="width:140px;">{% ds_text "Phone" %}</th>
-          <th class="th-center" style="width:110px;">{% ds_text "Price" %}</th>
-          <th class="th-center" style="width:90px;">COD</th>
-          <th class="th-center" style="width:220px;">{% ds_text "Reason" %}</th>
-          <th class="th-center no-print" style="width:120px;">{% ds_text "Save" %}</th>
-          <th class="th-center scan-col" style="width:70px;">{% ds_text "SCAN" %}</th>
-          <th class="th-center tick-col tick-head" style="width:140px;">{% ds_text "TICK" %}</th>
+          <th data-ds-role="extra" class="th-center" style="width:55px;">N</th>
+          <th data-ds-role="track" class="th-center" style="width:180px;">{% ds_text "Tracking" %}</th>
+          <th data-ds-role="hero" class="th-center" style="width:200px;">{% ds_text "Seller" %}</th>
+          <th data-ds-role="extra" class="th-center" style="width:160px;">{% ds_text "Order Code" %}</th>
+          <th data-ds-role="location" class="th-center">{% ds_text "Receiver Location" %}</th>
+          <th data-ds-role="extra" class="th-center" style="width:170px;">{% ds_text "Customer" %}</th>
+          <th data-ds-role="phone" class="th-center" style="width:140px;">{% ds_text "Phone" %}</th>
+          <th data-ds-role="price" class="th-center" style="width:110px;">{% ds_text "Price" %}</th>
+          <th data-ds-role="cod" class="th-center" style="width:90px;">COD</th>
+          <th data-ds-role="extra" class="th-center" style="width:220px;">{% ds_text "Reason" %}</th>
+          <th data-ds-role="extra" class="th-center no-print" style="width:120px;">{% ds_text "Save" %}</th>
+          <th data-ds-role="check" class="th-center scan-col" style="width:70px;">{% ds_text "SCAN" %}</th>
+          <th data-ds-role="check" class="th-center tick-col tick-head" style="width:140px;">{% ds_text "TICK" %}</th>
         </tr>
       </thead>
 
@@ -399,16 +399,16 @@
       </div>
 
       <div class="scan-preview-wrap">
-        <table data-ds-mobile-cards class="scan-preview-table">
+        <table data-ds-mobile-cards class="scan-preview-table" data-ds-compact="parcel" data-ds-compact-key="deliverpp-clearpp_detail-3">
           <thead>
             <tr>
-              <th>{% ds_text "Tracking" %}</th>
-              <th>{% ds_text "Shop" %}</th>
-              <th>{% ds_text "Location" %}</th>
-              <th>{% ds_text "Phone Number" %}</th>
-              <th>COD</th>
-              <th>{% ds_text "Reason" %}</th>
-              <th></th>
+              <th data-ds-role="track">{% ds_text "Tracking" %}</th>
+              <th data-ds-role="hero">{% ds_text "Shop" %}</th>
+              <th data-ds-role="location">{% ds_text "Location" %}</th>
+              <th data-ds-role="phone">{% ds_text "Phone Number" %}</th>
+              <th data-ds-role="cod">COD</th>
+              <th data-ds-role="extra">{% ds_text "Reason" %}</th>
+              <th data-ds-role="action"></th>
             </tr>
           </thead>
           <tbody id="scanPreviewBody">

@@ -1,5 +1,5 @@
 {% load static shipper_language %}{% if request.resolver_match.url_name == 'home' or request.resolver_match.url_name == 'delivery' or request.resolver_match.url_name == 'inbound' or request.resolver_match.url_name == 'report_picker' %}
-<link rel="stylesheet" href="{% static 'css/shipper_scanner_v9.css' %}?v=104">
+<link rel="stylesheet" href="{% static 'css/shipper_scanner_v9.css' %}?v=106">
 <dialog id="ds-camera-dialog" aria-labelledby="ds-camera-title" data-library="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" data-state="starting">
   <div class="ds-cam-bar">
     <div class="ds-cam-pc" aria-label="{% shiptext 'Parcel number' %}"><span>PC</span><b id="ds-camera-number">1</b></div>
@@ -21,7 +21,7 @@
     <div class="ds-cam-counter"><span>✓</span><b id="ds-camera-count">0</b><span>{% shiptext 'Saved this session' %}</span></div>
   </div>
 </dialog>
-<script defer src="{% static 'js/shipper_scanner_v9.js' %}?v=104"></script>
+<script defer src="{% static 'js/shipper_scanner_v9.js' %}?v=106"></script>
 {% else %}{% load shipper_language %}<script>async function readDispatchJSON(r){if(r.redirected)throw Error('Session expired. Sign in again.');if(!(r.headers.get('content-type')||'').includes('application/json'))throw Error('Server returned an unexpected response (HTTP '+r.status+'). Contact support.');return await r.json();}</script><script>
 window.addEventListener('DOMContentLoaded',()=>{const btn=document.querySelector('#scan'),input=document.querySelector('#code');if(!btn||!input)return;btn.addEventListener('click',()=>{if(!window.DSOfficeScan){alert('Camera unavailable. Enter the barcode manually.');return;}window.DSOfficeScan.open({opener:btn,title:'Scan parcel',single:true,maxLength:input.maxLength>0?input.maxLength:50,onCode:code=>{input.value=code;input.dispatchEvent(new Event('input',{bubbles:true}));return {accepted:true,message:'Code captured'};}});});});
 </script>

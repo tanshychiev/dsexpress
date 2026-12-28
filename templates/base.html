@@ -909,9 +909,10 @@
   {% block extra_css %}{% endblock %}
   <link rel="stylesheet" href="{% static 'css/mobile_all.css' %}?v=20260908-internal3">
 
-<link rel="stylesheet" href="{% static 'css/mobile_refresh.css' %}?v=20261225v5">
+<link rel="stylesheet" href="{% static 'css/mobile_refresh.css' %}?v=106">
 <script defer src="{% static 'js/mobile_refresh.js' %}?v=20261223"></script>
 {% include "includes/phone_scan_assets.html" %}
+<script defer src="{% static 'js/shipper_feedback.js' %}?v=106" data-success="{% static 'audio/scan-success.mp3' %}" data-error="{% static 'audio/scan-error.mp3' %}"></script>
 {% include "includes/ds_ui_v10.html" %}
 </head>
 

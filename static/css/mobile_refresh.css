@@ -83,20 +83,20 @@
   .pp-save-form,.province-save-form {display:grid!important;grid-template-columns:minmax(0,1fr);gap:10px}
   .pp-save-form .pp-btn,.province-save-actions .province-btn {width:100%!important;min-height:48px}
   /* Only assignment previews become stacked parcel cards; other data tables scroll. */
-  .content [data-live-table] {width:100%!important;min-width:0!important;display:block!important}
-  [data-live-table] thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-  [data-live-table] tbody {display:grid;gap:10px}
-  [data-live-table] tbody tr {display:grid;grid-template-columns:minmax(0,1fr);border:1px solid #dce9e1;border-radius:13px;padding:9px 12px;background:#fff;min-width:0}
-  [data-live-table] tbody tr.row-error {border-color:#f5b5b5;background:#fff8f8}
-  [data-live-table] td {display:flex!important;align-items:center;justify-content:space-between;gap:8px;border:0!important;padding:7px 0!important;white-space:normal!important;word-break:break-word;text-align:right!important;font-size:13px;min-width:0}
-  [data-live-table] td[data-label]:before {content:attr(data-label);font-size:12px;font-weight:700;text-align:left;color:#607267;flex:0 0 37%}
-  [data-live-table] td[data-label="N"] {display:none!important}
-  [data-live-table] td[data-label="Tracking"],[data-live-table] td[data-label="Return Code"] {font-size:15px;font-weight:800;border-bottom:1px solid #e5eee8!important}
-  [data-live-table] td.ds-live-span {display:block!important;text-align:left!important}
-  [data-live-table] td[colspan] {display:block!important;text-align:left!important}
-  [data-live-table] td form {margin:0}
-  [data-live-table] .province-check {width:24px!important;height:24px!important;min-height:24px!important;accent-color:#0f7a45}
-  [data-live-table] .pp-trash,[data-live-table] .province-trash {min-width:44px;min-height:44px}
+  .content [data-live-table]:not(.ds-compact-ready) {width:100%!important;min-width:0!important;display:block!important}
+  [data-live-table]:not(.ds-compact-ready) thead {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  [data-live-table]:not(.ds-compact-ready) tbody {display:grid;gap:10px}
+  [data-live-table]:not(.ds-compact-ready) tbody tr {display:grid;grid-template-columns:minmax(0,1fr);border:1px solid #dce9e1;border-radius:13px;padding:9px 12px;background:#fff;min-width:0}
+  [data-live-table]:not(.ds-compact-ready) tbody tr.row-error {border-color:#f5b5b5;background:#fff8f8}
+  [data-live-table]:not(.ds-compact-ready) td {display:flex!important;align-items:center;justify-content:space-between;gap:8px;border:0!important;padding:7px 0!important;white-space:normal!important;word-break:break-word;text-align:right!important;font-size:13px;min-width:0}
+  [data-live-table]:not(.ds-compact-ready) td[data-label]:before {content:attr(data-label);font-size:12px;font-weight:700;text-align:left;color:#607267;flex:0 0 37%}
+  [data-live-table]:not(.ds-compact-ready) td[data-label="N"] {display:none!important}
+  [data-live-table]:not(.ds-compact-ready) td[data-label="Tracking"],[data-live-table]:not(.ds-compact-ready) td[data-label="Return Code"] {font-size:15px;font-weight:800;border-bottom:1px solid #e5eee8!important}
+  [data-live-table]:not(.ds-compact-ready) td.ds-live-span {display:block!important;text-align:left!important}
+  [data-live-table]:not(.ds-compact-ready) td[colspan] {display:block!important;text-align:left!important}
+  [data-live-table]:not(.ds-compact-ready) td form {margin:0}
+  [data-live-table]:not(.ds-compact-ready) .province-check {width:24px!important;height:24px!important;min-height:24px!important;accent-color:#0f7a45}
+  [data-live-table]:not(.ds-compact-ready) .pp-trash,[data-live-table]:not(.ds-compact-ready) .province-trash {min-width:44px;min-height:44px}
   .pp-table-wrap,.province-table-wrap {overflow-x:visible!important}
 }
 @media(prefers-reduced-motion:reduce) {

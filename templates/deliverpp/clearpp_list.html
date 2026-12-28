@@ -129,7 +129,7 @@
                   {% endif %}
                 </td>
                 <td>
-                  <a href="{% url 'clearpp_detail' r.batch.id %}" class="action-link">{% ds_text "Open" %}</a>
+                  <a href="{% url 'clearpp_detail' r.batch.id %}" class="action-link" data-ds-orders>{% ds_text "Open" %}</a>
                 </td>
               </tr>
             {% empty %}

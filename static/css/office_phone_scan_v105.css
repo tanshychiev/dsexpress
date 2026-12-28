@@ -28,30 +28,30 @@
 @media(max-width:768px){
  .ds-live-actions{width:100%}.ds-live-actions button{flex:1;min-height:46px}
  [data-ds-phone-field]{font-size:16px!important}.ds-office-camera-button{width:100%;min-height:46px}
- table.ds-office-card-table{display:block!important;width:100%!important;min-width:0!important;border:0!important;table-layout:auto!important}
- .ds-office-card-table thead{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap}
- .ds-office-card-table tbody,.ds-office-card-table tfoot{display:block!important;width:100%!important}
- .ds-office-card-table tbody tr{display:block!important;margin:0 0 10px;border:1px solid #dbe7df;border-radius:13px;padding:9px;box-shadow:0 2px 5px #16352608}
- .ds-office-card-table tbody tr[hidden]{display:none!important}
- .ds-office-card-table tbody td,.ds-office-card-table tbody th{display:grid!important;grid-template-columns:minmax(84px,34%) minmax(0,1fr);gap:8px;align-items:center;min-width:0!important;width:auto!important;max-width:none!important;white-space:normal!important;overflow-wrap:anywhere;text-align:left!important;border:0!important;border-bottom:1px solid #edf1ee!important;padding:7px 2px!important}
- .ds-office-card-table tbody td::before,.ds-office-card-table tbody th::before{content:attr(data-ds-label);font-size:12px;font-weight:700;color:#52685b;overflow-wrap:anywhere}
- .ds-office-card-table tbody td.ds-office-span{display:block!important;text-align:center!important}
- .ds-office-card-table tbody td.ds-office-span::before{display:none}
- .ds-office-card-table tbody td:last-child{border-bottom:0!important}
- .ds-office-card-table td>div,.ds-office-card-table td>form{min-width:0;max-width:100%;flex-wrap:wrap}
- .ds-office-card-table td button,.ds-office-card-table td a.btn{min-height:40px;white-space:normal}
- .ds-office-card-table input[type=checkbox]{width:20px;height:20px}
- .ds-office-card-table tfoot tr{display:flex;flex-wrap:wrap;gap:8px}
+ table.ds-office-card-table:not(.ds-compact-ready){display:block!important;width:100%!important;min-width:0!important;border:0!important;table-layout:auto!important}
+ .ds-office-card-table:not(.ds-compact-ready) thead{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap}
+ .ds-office-card-table:not(.ds-compact-ready) tbody,.ds-office-card-table:not(.ds-compact-ready) tfoot{display:block!important;width:100%!important}
+ .ds-office-card-table:not(.ds-compact-ready) tbody tr{display:block!important;margin:0 0 10px;border:1px solid #dbe7df;border-radius:13px;padding:9px;box-shadow:0 2px 5px #16352608}
+ .ds-office-card-table:not(.ds-compact-ready) tbody tr[hidden]{display:none!important}
+ .ds-office-card-table:not(.ds-compact-ready) tbody td,.ds-office-card-table:not(.ds-compact-ready) tbody th{display:grid!important;grid-template-columns:minmax(84px,34%) minmax(0,1fr);gap:8px;align-items:center;min-width:0!important;width:auto!important;max-width:none!important;white-space:normal!important;overflow-wrap:anywhere;text-align:left!important;border:0!important;border-bottom:1px solid #edf1ee!important;padding:7px 2px!important}
+ .ds-office-card-table:not(.ds-compact-ready) tbody td::before,.ds-office-card-table:not(.ds-compact-ready) tbody th::before{content:attr(data-ds-label);font-size:12px;font-weight:700;color:#52685b;overflow-wrap:anywhere}
+ .ds-office-card-table:not(.ds-compact-ready) tbody td.ds-office-span{display:block!important;text-align:center!important}
+ .ds-office-card-table:not(.ds-compact-ready) tbody td.ds-office-span::before{display:none}
+ .ds-office-card-table:not(.ds-compact-ready) tbody td:last-child{border-bottom:0!important}
+ .ds-office-card-table:not(.ds-compact-ready) td>div,.ds-office-card-table:not(.ds-compact-ready) td>form{min-width:0;max-width:100%;flex-wrap:wrap}
+ .ds-office-card-table:not(.ds-compact-ready) td button,.ds-office-card-table:not(.ds-compact-ready) td a.btn{min-height:40px;white-space:normal}
+ .ds-office-card-table:not(.ds-compact-ready) input[type=checkbox]{width:20px;height:20px}
+ .ds-office-card-table:not(.ds-compact-ready) tfoot tr{display:flex;flex-wrap:wrap;gap:8px}
 }
 
 @media(max-width:768px){
- .ds-office-card-table.ds-office-header-controls thead{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip-path:none;white-space:normal!important;display:block!important}
- .ds-office-header-controls thead tr{display:flex!important;flex-wrap:wrap;gap:10px}
- .ds-office-header-controls thead th{display:none!important}
- .ds-office-header-controls thead .ds-office-header-control{display:flex!important;align-items:center;gap:10px;width:auto!important;min-width:0!important;padding:8px!important}
- .ds-office-header-controls .ds-office-header-control::before{content:attr(data-ds-label);font-size:13px}
- .ds-office-card-table td input:not([type=checkbox]),.ds-office-card-table td select,.ds-office-card-table td textarea{min-width:0!important;max-width:100%!important;font-size:16px!important}
- .ds-office-card-table td a.action-link{display:inline-flex;align-items:center;min-height:44px}
+ .ds-office-card-table.ds-office-header-controls:not(.ds-compact-ready) thead{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip-path:none;white-space:normal!important;display:block!important}
+ .ds-office-header-controls:not(.ds-compact-ready) thead tr{display:flex!important;flex-wrap:wrap;gap:10px}
+ .ds-office-header-controls:not(.ds-compact-ready) thead th{display:none!important}
+ .ds-office-header-controls:not(.ds-compact-ready) thead .ds-office-header-control{display:flex!important;align-items:center;gap:10px;width:auto!important;min-width:0!important;padding:8px!important}
+ .ds-office-header-controls:not(.ds-compact-ready) .ds-office-header-control::before{content:attr(data-ds-label);font-size:13px}
+ .ds-office-card-table:not(.ds-compact-ready) td input:not([type=checkbox]),.ds-office-card-table:not(.ds-compact-ready) td select,.ds-office-card-table:not(.ds-compact-ready) td textarea{min-width:0!important;max-width:100%!important;font-size:16px!important}
+ .ds-office-card-table:not(.ds-compact-ready) td a.action-link{display:inline-flex;align-items:center;min-height:44px}
 }
 
 /* V10.6: unmistakable visual result and moving scan line. */

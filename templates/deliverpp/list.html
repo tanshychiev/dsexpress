@@ -105,7 +105,7 @@
                 <td><b>{{ ship|add:ret }}</b></td>
               {% endwith %}
               <td>
-                <a href="{% url 'deliverpp_detail' batch.id %}" class="action-link">{% ds_text "Open" %}</a>
+                <a href="{% url 'deliverpp_detail' batch.id %}" class="action-link" data-ds-orders>{% ds_text "Open" %}</a>
               </td>
               <td><input type="checkbox" class="pp-batch-checkbox" name="batch_ids" value="{{ batch.id }}" aria-label="Select {{ batch.code }}"></td>
             </tr>

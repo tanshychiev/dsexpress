@@ -75,6 +75,16 @@ def split_stock_rows(rows):
             group[key] += int(row[key])
         if row["available_qty"] < 0:
             group["negative_count"] += 1
+    for group in groups.values():
+        # A split retains the original SKU for historical links and returns.
+        # Keep it in accounting totals, but omit zero-only original rows from
+        # the customer-facing summary; they reappear as soon as stock returns.
+        group["zero_original_rows"] = [
+            row for row in group["rows"]
+            if row["product"].variant_name.startswith("Unallocated (original SKU")
+            and all(row[key] == 0 for key in ("current_qty", "reserved_qty", "available_qty"))
+        ]
+        group["display_rows"] = [row for row in group["rows"] if row not in group["zero_original_rows"]] or group["rows"]
     return list(groups.values()), standalone
 
 

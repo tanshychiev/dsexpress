@@ -1,7 +1,7 @@
 {% load ds_language %}
 <details class="sg-family" {% if group.rows|length <= 3 or q %}open{% endif %}>
   <summary class="sg-summary">
-    <div class="sg-title"><span class="sg-chevron" aria-hidden="true"></span><div><strong>{{ group.name }}</strong><small>{{ group.seller.name }} · {{ group.rows|length }} variants</small></div></div>
+    <div class="sg-title"><span class="sg-chevron" aria-hidden="true"></span><div><strong>{{ group.name }}</strong><small>{{ group.seller.name }} · {{ group.display_rows|length }} variants</small></div></div>
     <div class="sg-numbers">
       <div><small>{% ds_text "Current" %}</small><strong>{{ group.current_qty }}</strong></div>
       <div><small>{% ds_text "Reserved" %}</small><strong>{{ group.reserved_qty }}</strong></div>
@@ -10,7 +10,7 @@
   </summary>
   {% if group.negative_count %}<div class="sg-warning">{{ group.negative_count }} variant(s) have negative available stock. Check their individual balances.</div>{% endif %}
   <div class="sg-children">
-    {% for row in group.rows %}
+    {% for row in group.display_rows %}
       <div class="sg-child">
         <div class="sg-child-id">
           {% if row.photo_url %}<img src="{{ row.photo_url }}" alt="" loading="lazy">{% endif %}
@@ -23,11 +23,13 @@
         </div>
         <div class="sg-actions">
           <a href="{% url 'inventory:product_edit' row.product_id %}">{% ds_text "Edit" %}</a>
+          <a href="{% url 'inventory:split_variants' row.product_id %}">Split / transfer</a>
           <a href="{% url 'inventory:stock_ledger' %}?seller_id={{ row.product.seller_id }}&amp;product_id={{ row.product_id }}">{% ds_text "History" %}</a>
           <a href="{% url 'inventory:adjust' %}?seller_id={{ row.product.seller_id }}&amp;product_id={{ row.product_id }}">{% ds_text "Adjust" %}</a>
         </div>
       </div>
     {% endfor %}
   </div>
+  {% if group.zero_original_rows and group.display_rows != group.rows %}<details style="padding:10px 16px;color:#52655d"><summary style="cursor:pointer">Original SKU · 0 stock</summary>{% for row in group.zero_original_rows %}<div class="sg-actions" style="margin-top:8px"><span>{{ row.name }} · {{ row.sku }}</span><a href="{% url 'inventory:product_edit' row.product_id %}">Edit</a><a href="{% url 'inventory:stock_ledger' %}?seller_id={{ row.product.seller_id }}&amp;product_id={{ row.product_id }}">History</a><a href="{% url 'inventory:split_variants' row.product_id %}">Split / transfer</a><a href="{% url 'inventory:adjust' %}?seller_id={{ row.product.seller_id }}&amp;product_id={{ row.product_id }}">Adjust</a></div>{% endfor %}</details>{% endif %}
   <div class="sg-footer"><span>Combined total · stock belongs to each variant</span><a class="btn-soft" href="{% url 'inventory:product_groups' %}?seller_id={{ group.seller.pk }}&amp;group_id={{ group.id }}">Manage variants</a></div>
 </details>

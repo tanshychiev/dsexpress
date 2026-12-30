@@ -203,6 +203,7 @@
                 >
                   {% ds_text "Edit Product / Code" %}
                 </a>
+                <a class="btn-mini btn-mini-gray" href="{% url 'inventory:split_variants' row.product_id %}">Split into variants</a>
 
                 <a
                   class="btn-mini btn-mini-gray"

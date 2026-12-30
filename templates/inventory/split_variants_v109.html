@@ -1,0 +1,54 @@
+{% extends "inventory/base_inventory.html" %}
+{% load static ds_language %}
+{% block title %}Split into variants - DS Express{% endblock %}
+{% block inventory_content %}
+<link rel="stylesheet" href="{% static 'css/variant_split_v109.css' %}?v=10.9">
+<div class="inv-head"><div><h1 class="inv-title">Split into variants</h1><div class="inv-sub">{{ source.seller.name }} · {{ source.display_name }} · {{ source.sku }}</div></div><a class="btn-soft" href="{% url 'inventory:product_groups' %}?seller_id={{ source.seller_id }}">Back to product groups</a></div>
+<div class="vs-layout">
+  <section class="inv-card vs-source">
+    <div class="vs-identity">{% if source.photo %}<img src="{{ source.photo.url }}" alt="">{% endif %}<div><h2>{{ source.name }}</h2><span>{{ source.sku }}{% if source.location %} · {{ source.location }}{% endif %}</span></div></div>
+    <div class="vs-balances">
+      <div><span>Current</span><strong>{{ current }}</strong></div>
+      <div><span>Reserved</span><strong class="vs-reserved">{{ reserved }}</strong></div>
+      <div><span>Available to split</span><strong class="{% if available > 0 %}vs-green{% else %}vs-red{% endif %}">{{ available }}</strong></div>
+    </div>
+    <p class="vs-note">Only available pieces can be moved. Existing order reservations, original SKU and history are retained.</p>
+  </section>
+  <form class="inv-card vs-form" method="post" id="variantSplitForm" data-available="{{ available }}">
+    {% csrf_token %}
+    <input type="hidden" name="expected_available" value="{{ available }}">
+    <input type="hidden" name="expected_reserved" value="{{ reserved }}">
+    <input type="hidden" name="expected_group" value="{{ source.parent_group_id|default:0 }}">
+    {% if source.parent_group_id %}
+      <h2>Parent: {{ source.parent_group.name }}</h2>
+    {% else %}
+      <h2>1. Parent product</h2>
+      <div class="form-grid">
+        <label class="form-row">Parent<select id="vs-parent" name="parent_group_id" class="ds-input"><option value="new">Create new parent</option>{% for group in groups %}<option value="{{ group.pk }}" {% if selected_parent == group.pk|stringformat:"s" %}selected{% endif %}>{{ group.name }}</option>{% endfor %}</select></label>
+        <label class="form-row" id="vs-parent-name-wrap">Parent name<input name="parent_name" id="vs-parent-name" class="ds-input" value="{{ parent_name }}" maxlength="255" placeholder="e.g. Prom"></label>
+      </div>
+    {% endif %}
+    <h2 class="vs-section-title">2. Enter variant quantities</h2>
+    <p class="vs-note">If the variant already exists under this parent, its stock will increase. Otherwise, a new SKU will be created.</p>
+    {% if existing %}<datalist id="vs-existing">{% for product in existing %}<option value="{{ product.variant_label }}">{{ product.sku }}</option>{% endfor %}</datalist>{% endif %}
+    <div class="vs-column-labels"><span>Variant / size</span><span>Quantity (pcs)</span><span></span></div>
+    <div id="vs-rows">
+      {% for label, qty in options %}
+        <div class="vs-row"><input class="ds-input vs-label" name="variant_name" value="{{ label }}" maxlength="120" placeholder="e.g. {% if forloop.first %}S{% else %}X{% endif %}" aria-label="Variant name" {% if existing %}list="vs-existing"{% endif %}><input class="ds-input vs-qty" type="number" name="variant_qty" value="{{ qty }}" min="1" max="2147483647" step="1" placeholder="0" aria-label="Quantity"><button class="vs-remove" type="button" aria-label="Remove variant">×</button></div>
+      {% endfor %}
+    </div>
+    <button id="vs-add" class="btn-soft" type="button">+ Add variant</button>
+    <div class="vs-preview" aria-live="polite">
+      <div><span>Transfer to variants</span><strong id="vs-total">0</strong></div>
+      <div><span>{% if source.parent_group_id %}Source available remaining{% else %}Remaining unallocated{% endif %}</span><strong id="vs-remainder">{{ available }}</strong></div>
+      <div><span>Pieces preserved</span><strong>{{ current }}</strong></div>
+    </div>
+    <div class="vs-note">{% if source.parent_group_id %}The source keeps its original variant and order links. Its remaining stock and future returns stay on that SKU.{% else %}The original SKU stays as unallocated stock, including any remaining pieces or future returns.{% endif %} Parent totals are calculated, not additional stock. Use the new child SKUs when ordering by size.</div>
+    <label class="form-row vs-remark">Note (optional)<input class="ds-input" name="remark" maxlength="300" value="{{ remark }}" placeholder="e.g. Physical size count"></label>
+    <p class="vs-red" id="vs-error" role="alert" hidden></p>
+    <button class="btn-green vs-submit" type="submit" id="vs-save" {% if available <= 0 %}disabled{% endif %}>Confirm split</button>
+  </form>
+</div>
+<template id="vs-row-template"><div class="vs-row"><input class="ds-input vs-label" name="variant_name" maxlength="120" placeholder="Variant / size" aria-label="Variant name" {% if existing %}list="vs-existing"{% endif %}><input class="ds-input vs-qty" type="number" name="variant_qty" min="1" max="2147483647" step="1" placeholder="0" aria-label="Quantity"><button class="vs-remove" type="button" aria-label="Remove variant">×</button></div></template>
+<script defer src="{% static 'js/variant_split_v109.js' %}?v=10.9"></script>
+{% endblock %}

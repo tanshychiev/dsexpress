@@ -3,7 +3,7 @@
 {% block title %}Product groups - DS Express{% endblock %}
 {% block inventory_content %}
 <link rel="stylesheet" href="{% static 'css/stock_groups_v108.css' %}">
-<div class="inv-head"><div><h1 class="inv-title">Product groups</h1><div class="inv-sub">Organize existing stock items into one parent, without changing stock quantities.</div></div><a class="btn-soft" href="{% url 'inventory:list' %}{% if seller %}?seller_id={{ seller.pk }}{% endif %}">Back to inventory</a></div>
+<div class="inv-head"><div><h1 class="inv-title">Product groups</h1><div class="inv-sub">Group existing items or split an existing product into new variants.</div></div><a class="btn-soft" href="{% url 'inventory:list' %}{% if seller %}?seller_id={{ seller.pk }}{% endif %}">Back to inventory</a></div>
 <div class="inv-card">
   <form method="get" class="sg-seller-form">
     <label for="sg-seller">Shop</label>
@@ -29,13 +29,13 @@
       <div class="form-row" id="sg-new-wrap"><label for="sg-new">New parent name</label><input class="ds-input" id="sg-new" name="new_parent_name" placeholder="e.g. Prom" maxlength="255"></div>
     </div>
     <h2 class="sg-heading sg-step">2. Select existing items and set variant names</h2>
-    <p class="muted">Existing product types are suggested automatically. Only checked items will be moved. Select detach to make them standalone again.</p>
+    <p class="muted">Existing product types are suggested automatically. Only checked items will be moved. Select detach to make them standalone again. To create sizes from one item, use its Split into variants button.</p>
     <div class="sg-toolbar"><input class="ds-input" id="sg-search" type="search" placeholder="Search item, type, SKU or parent" aria-label="Search existing products"><button class="btn-soft" type="button" id="sg-select">Select visible</button><button class="btn-soft" type="button" id="sg-clear">Clear selection</button></div>
     <div class="sg-pick-list">
       {% for product in products %}
         <div class="sg-pick-row" data-search="{{ product.name }} {{ product.product_type }} {{ product.sku }} {{ product.parent_group.name }} {{ product.variant_label }}">
           <label class="sg-pick-label"><input type="checkbox" name="product_ids" value="{{ product.pk }}" {% if product.selected_for_group %}checked{% endif %}><span>{% if product.photo %}<img src="{{ product.photo.url }}" alt="" loading="lazy">{% endif %}</span><span><strong>{{ product.name }}</strong><small>{{ product.sku }}{% if product.product_type %} · {{ product.product_type }}{% endif %}</small><small>{% if product.parent_group %}Parent: {{ product.parent_group.name }}{% else %}Standalone{% endif %}</small></span></label>
-          <label class="sg-variant"><span>Variant / type</span><input class="ds-input" name="variant_{{ product.pk }}" value="{{ product.suggested_variant }}" maxlength="120" placeholder="S, M, XL, color…"></label>
+          <div><label class="sg-variant"><span>Variant / type</span><input class="ds-input" name="variant_{{ product.pk }}" value="{{ product.suggested_variant }}" maxlength="120" placeholder="S, M, XL, color…"></label><a class="btn-soft" style="margin-top:6px;min-height:30px;padding:5px 10px;font-size:12px" href="{% url 'inventory:split_variants' product.pk %}">Split into variants</a></div>
         </div>
       {% empty %}<p class="muted">No active stock products yet. Add them in Stock In first.</p>{% endfor %}
     </div>

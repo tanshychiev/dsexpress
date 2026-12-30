@@ -37,6 +37,7 @@
 <div class="inv-wrap">
   <div class="inv-tabs">
     <a class="inv-tab {% if request.path == '/inventory/' %}active{% endif %}" href="{% url 'inventory:list' %}">{% ds_text "Inventory" %}</a>
+    <a class="inv-tab {% if request.resolver_match.url_name == 'product_groups' %}active{% endif %}" href="{% url 'inventory:product_groups' %}?seller_id={{ selected_seller_id|default:'' }}">Product groups</a>
     <a class="inv-tab {% if request.resolver_match.url_name == 'daily_summary' or request.resolver_match.url_name == 'daily_detail' %}active{% endif %}" href="{% url 'inventory:daily_summary' %}{% if mode and report_query %}?{{ report_query }}{% endif %}">{% ds_text "Daily Shop Report" %}</a>
     <a class="inv-tab {% if request.resolver_match.url_name == 'stock_ledger' %}active{% endif %}" href="{% url 'inventory:stock_ledger' %}">{% ds_text "Stock Ledger" %}</a>
     <a class="inv-tab {% if request.path == '/inventory/stock-in/' %}active{% endif %}" href="{% url 'inventory:stock_in' %}">{% ds_text "Stock In" %}</a>

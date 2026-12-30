@@ -137,8 +137,8 @@
     try{
       const data=await productsFor(seller.code);
       if(seq!==pickerSeq||!pickerState)return;
-      const matching=data.products.filter(product=>(product.name+" "+product.sku).toLowerCase().includes(q));
-      renderPicker(matching.slice(0,100).map(product=>({value:product.value,label:product.name,detail:(product.sku?product.sku+" · ":"")+"Available: "+product.available,product})),
+      const matching=data.products.filter(product=>(product.name+" "+(product.display_name||"")+" "+product.sku).toLowerCase().includes(q));
+      renderPicker(matching.slice(0,100).map(product=>({value:product.value,label:product.display_name||product.name,detail:(product.sku?product.sku+" · ":"")+"Available: "+product.available,product})),
         seller.name+" inventory",data.products.length?"No matching product. Type a manual description if allowed.":"No active inventory products. Enter a description manually or skip.",{canSkip:data.can_skip});
     }catch(err){
       if(seq===pickerSeq)pickerMessage(err.message||"Unable to load inventory. You can still type a description.",seller.name+" inventory");
@@ -896,12 +896,12 @@
   function renderInventoryCatalog(){
     if(!inventoryState||inventoryState.loading)return;
     const q=el("product-search").value.trim().toLowerCase(),list=el("inventory-products");list.replaceChildren();
-    const filtered=inventoryState.products.filter(p=>(p.name+" "+p.sku).toLowerCase().includes(q));
+    const filtered=inventoryState.products.filter(p=>(p.name+" "+(p.display_name||"")+" "+p.sku).toLowerCase().includes(q));
     if(!filtered.length){list.textContent="No matching inventory products.";return;}
     filtered.slice(0,150).forEach(product=>{
       const card=document.createElement("div");card.className="dss-inventory-product";
       const info=document.createElement("div");info.className="dss-product-copy";
-      const name=document.createElement("strong");name.textContent=product.name;
+      const name=document.createElement("strong");name.textContent=product.display_name||product.name;
       const detail=document.createElement("small");detail.textContent=(product.sku?product.sku+" · ":"")+"Available: "+product.available;
       info.append(name,detail);
       const button=document.createElement("button");button.type="button";button.className="dss-button";button.dataset.productId=product.id;button.textContent=inventoryState.picked.has(product.id)?"+ Add ("+inventoryState.picked.get(product.id).qty+")":"+ Add";
@@ -933,7 +933,7 @@
     if(!inventoryState.picked.size){const empty=document.createElement("p");empty.className="dss-inventory-empty";empty.textContent="Choose products from the inventory list.";list.append(empty);}
     for(const [id,item] of inventoryState.picked){
       const row=document.createElement("div");row.className="dss-inventory-line";
-      const name=document.createElement("strong");name.textContent=item.product.name;
+      const name=document.createElement("strong");name.textContent=item.product.display_name||item.product.name;
       const qty=document.createElement("input");qty.type="number";qty.min="1";qty.max="1000000";qty.step="1";qty.value=String(item.qty);qty.setAttribute("aria-label","Quantity for "+item.product.name);
       qty.addEventListener("input",()=>{item.qty=qty.value===""?NaN:Number(qty.value);updateInventoryTotal();});
       const remove=document.createElement("button");remove.className="dss-button";remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Remove "+item.product.name);

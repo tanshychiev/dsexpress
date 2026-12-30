@@ -1,0 +1,59 @@
+{% extends "inventory/base_inventory.html" %}
+{% load static ds_language %}
+{% block title %}Product groups - DS Express{% endblock %}
+{% block inventory_content %}
+<link rel="stylesheet" href="{% static 'css/stock_groups_v108.css' %}">
+<div class="inv-head"><div><h1 class="inv-title">Product groups</h1><div class="inv-sub">Organize existing stock items into one parent, without changing stock quantities.</div></div><a class="btn-soft" href="{% url 'inventory:list' %}{% if seller %}?seller_id={{ seller.pk }}{% endif %}">Back to inventory</a></div>
+<div class="inv-card">
+  <form method="get" class="sg-seller-form">
+    <label for="sg-seller">Shop</label>
+    <select id="sg-seller" name="seller_id" class="ds-input" required>
+      <option value="">Choose shop</option>
+      {% for shop in sellers %}<option value="{{ shop.pk }}" {% if shop.pk == seller.pk %}selected{% endif %}>{{ shop.name }} · {{ shop.code }}</option>{% endfor %}
+    </select>
+    <button class="btn-green">Load products</button>
+  </form>
+</div>
+{% if seller %}
+  {% if groups %}
+    <div class="inv-card"><h2 class="sg-heading">Existing parents</h2><div class="sg-group-links">{% for group in groups %}<a class="btn-soft {% if group.pk == selected_group.pk %}sg-selected{% endif %}" href="?seller_id={{ seller.pk }}&amp;group_id={{ group.pk }}">{{ group.name }}</a>{% endfor %}</div>
+    {% if selected_group %}<form method="post" class="sg-rename">{% csrf_token %}<input type="hidden" name="seller_id" value="{{ seller.pk }}"><input type="hidden" name="group_id" value="{{ selected_group.pk }}"><label for="sg-rename">Rename {{ selected_group.name }}</label><input class="ds-input" id="sg-rename" name="rename_to" maxlength="255" value="{{ selected_group.name }}" required><button class="btn-soft" name="action" value="rename">Save name</button></form>{% endif %}
+    </div>
+  {% endif %}
+  <form id="sg-form" method="post" class="inv-card">
+    {% csrf_token %}
+    <input type="hidden" name="seller_id" value="{{ seller.pk }}">
+    <h2 class="sg-heading">1. Choose parent product</h2>
+    <div class="form-grid">
+      <div class="form-row"><label for="sg-target">Parent</label><select class="ds-input" id="sg-target" name="parent_group_id"><option value="new">+ Create new parent</option>{% for group in groups %}<option value="{{ group.pk }}" {% if group.pk == selected_group.pk %}selected{% endif %}>{{ group.name }}</option>{% endfor %}</select></div>
+      <div class="form-row" id="sg-new-wrap"><label for="sg-new">New parent name</label><input class="ds-input" id="sg-new" name="new_parent_name" placeholder="e.g. Prom" maxlength="255"></div>
+    </div>
+    <h2 class="sg-heading sg-step">2. Select existing items and set variant names</h2>
+    <p class="muted">Existing product types are suggested automatically. Only checked items will be moved. Select detach to make them standalone again.</p>
+    <div class="sg-toolbar"><input class="ds-input" id="sg-search" type="search" placeholder="Search item, type, SKU or parent" aria-label="Search existing products"><button class="btn-soft" type="button" id="sg-select">Select visible</button><button class="btn-soft" type="button" id="sg-clear">Clear selection</button></div>
+    <div class="sg-pick-list">
+      {% for product in products %}
+        <div class="sg-pick-row" data-search="{{ product.name }} {{ product.product_type }} {{ product.sku }} {{ product.parent_group.name }} {{ product.variant_label }}">
+          <label class="sg-pick-label"><input type="checkbox" name="product_ids" value="{{ product.pk }}" {% if product.selected_for_group %}checked{% endif %}><span>{% if product.photo %}<img src="{{ product.photo.url }}" alt="" loading="lazy">{% endif %}</span><span><strong>{{ product.name }}</strong><small>{{ product.sku }}{% if product.product_type %} · {{ product.product_type }}{% endif %}</small><small>{% if product.parent_group %}Parent: {{ product.parent_group.name }}{% else %}Standalone{% endif %}</small></span></label>
+          <label class="sg-variant"><span>Variant / type</span><input class="ds-input" name="variant_{{ product.pk }}" value="{{ product.suggested_variant }}" maxlength="120" placeholder="S, M, XL, color…"></label>
+        </div>
+      {% empty %}<p class="muted">No active stock products yet. Add them in Stock In first.</p>{% endfor %}
+    </div>
+    <p id="sg-no-results" class="muted" hidden>No matching products.</p>
+    <div class="sg-submit"><strong id="sg-count" aria-live="polite">Select products</strong><div><button class="btn-soft" name="action" value="detach" type="submit" id="sg-detach">Detach selected</button><button class="btn-green" name="action" value="assign" type="submit" id="sg-assign">Save selected variants</button></div></div>
+  </form>
+{% else %}<div class="inv-card">Choose a shop to create or manage its product groups.</div>{% endif %}
+<script>
+(function(){
+ const form=document.getElementById('sg-form');if(!form)return;
+ const rows=Array.from(form.querySelectorAll('.sg-pick-row')),search=document.getElementById('sg-search'),target=document.getElementById('sg-target'),newWrap=document.getElementById('sg-new-wrap'),newName=document.getElementById('sg-new');
+ const checked=r=>r.querySelector('input[type=checkbox]');
+ function sync(){let n=0;rows.forEach(r=>{const on=checked(r).checked;r.querySelector('.sg-variant input').disabled=!on;if(on)n++;r.classList.toggle('sg-picked',on);});document.getElementById('sg-count').textContent=n+' selected';document.getElementById('sg-assign').disabled=!n;document.getElementById('sg-detach').disabled=!n;newWrap.hidden=target.value!=='new';newName.disabled=target.value!=='new';}
+ search.addEventListener('input',()=>{let n=0;const q=search.value.trim().toLowerCase();rows.forEach(r=>{r.hidden=!r.dataset.search.toLowerCase().includes(q);if(!r.hidden)n++;});document.getElementById('sg-no-results').hidden=!!n;});
+ form.addEventListener('change',sync);target.addEventListener('change',sync);
+ document.getElementById('sg-select').onclick=()=>{rows.forEach(r=>{if(!r.hidden)checked(r).checked=true;});sync();};
+ document.getElementById('sg-clear').onclick=()=>{rows.forEach(r=>checked(r).checked=false);sync();};
+ form.addEventListener('submit',e=>{if(e.submitter?.value==='assign'&&target.value==='new'&&!newName.value.trim()){e.preventDefault();newName.focus();return;}if(e.submitter?.value==='detach'&&!confirm('Make selected items standalone? Stock quantities will not change.'))e.preventDefault();});sync();
+})();
+</script>
+{% endblock %}

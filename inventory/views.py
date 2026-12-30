@@ -17,6 +17,7 @@ from orders.models import Order
 
 from .forms import InventorySellerSettingForm
 from .models import OrderStockItem, StockMovement, StockProduct
+from .product_groups import product_search_condition, representative_products, full_family_products, split_stock_rows
 from .services import (
     add_stock_in,
     adjust_stock,
@@ -162,7 +163,7 @@ def inventory_list(request):
 
     products = (
         StockProduct.objects
-        .select_related("seller")
+        .select_related("seller", "parent_group")
         .filter(is_active=True)
         .order_by("seller__name", "name")
     )
@@ -178,22 +179,15 @@ def inventory_list(request):
         products = products.none()
 
     if q:
-        products = products.filter(
-            Q(name__icontains=q)
-            | Q(sku__icontains=q)
-            | Q(product_type__icontains=q)
-            | Q(location__icontains=q)
-            | Q(seller__name__icontains=q)
-            | Q(seller__code__icontains=q)
-        )
+        products = products.filter(product_search_condition(q))
 
     # Search results remain bounded even for shops with many products.
     from urllib.parse import urlencode
-    page_obj = Paginator(products.order_by("seller__name", "name", "pk"), 50).get_page(request.GET.get("page"))
+    page_obj = Paginator(representative_products(products), 50).get_page(request.GET.get("page"))
     filter_query = urlencode({"seller_id": seller_id, "seller_search_display": selected_seller_display, "q": q})
     rows = []
 
-    for product in page_obj:
+    for product in full_family_products(page_obj):
         available = current_available_qty(product)
         reserved = reserved_qty(product)
         snapshot = last_confirmed(product)
@@ -223,11 +217,15 @@ def inventory_list(request):
             "show_stock_in_portal": setting.show_stock_in_portal,
         })
 
+    groups, standalone = split_stock_rows(rows)
+
     return render(
         request,
         "inventory/list.html",
         {
             "rows": rows,
+            "groups": groups,
+            "standalone_rows": standalone,
             "page_obj": page_obj,
             "filter_query": filter_query,
             "sellers": sellers,
@@ -816,22 +814,15 @@ def stock_products_api(request):
     qs = (
         StockProduct.objects
         .filter(is_active=True)
-        .select_related("seller")
-        .order_by("seller__name", "name")
+        .select_related("seller", "parent_group")
+        .order_by("seller__name", "parent_group__name", "name", "pk")
     )
 
     if seller_id.isdigit():
         qs = qs.filter(seller_id=int(seller_id))
 
     if q:
-        qs = qs.filter(
-            Q(name__icontains=q)
-            | Q(sku__icontains=q)
-            | Q(product_type__icontains=q)
-            | Q(location__icontains=q)
-            | Q(seller__name__icontains=q)
-            | Q(seller__code__icontains=q)
-        )
+        qs = qs.filter(product_search_condition(q))
 
     results = []
 
@@ -847,6 +838,9 @@ def stock_products_api(request):
             "seller_name": product.seller.name,
             "seller_code": product.seller.code or "",
             "name": product.name,
+            "display_name": product.display_name,
+            "parent_group": product.parent_group.name if product.parent_group_id else "",
+            "variant_name": product.variant_label if product.parent_group_id else "",
             "sku": product.sku or "",
             "product_type": product.product_type or "",
             "location": product.location or "",
@@ -867,6 +861,7 @@ def choose_order_stock(request, order_id: int):
     products = (
         StockProduct.objects
         .filter(seller=order.seller, is_active=True)
+        .select_related("parent_group")
         .order_by("name")
     )
 
@@ -1099,7 +1094,7 @@ def customer_stock_png(request):
 
     products = (
         StockProduct.objects
-        .select_related("seller")
+        .select_related("seller", "parent_group")
         .filter(is_active=True)
         .order_by("seller__name", "name")
     )
@@ -1107,15 +1102,11 @@ def customer_stock_png(request):
     if selected_seller:
         products = products.filter(seller=selected_seller)
 
+    elif seller_id:
+        products = products.none()
+
     if q:
-        products = products.filter(
-            Q(name__icontains=q)
-            | Q(sku__icontains=q)
-            | Q(product_type__icontains=q)
-            | Q(location__icontains=q)
-            | Q(seller__name__icontains=q)
-            | Q(seller__code__icontains=q)
-        )
+        products = products.filter(product_search_condition(q))
 
     rows = []
 
@@ -1123,7 +1114,7 @@ def customer_stock_png(request):
     total_reserved = 0
     total_available = 0
 
-    for product in products:
+    for product in full_family_products(representative_products(products)):
         available = current_available_qty(product)
         reserved = reserved_qty(product)
         current = available + reserved
@@ -1137,6 +1128,7 @@ def customer_stock_png(request):
             "product": product,
             "photo_url": product.photo.url if product.photo else "",
             "name": product.name,
+            "display_name": product.display_name,
             "sku": product.sku,
             "product_type": product.product_type,
             "location": product.location,

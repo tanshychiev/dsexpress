@@ -1,8 +1,9 @@
 {% extends "inventory/base_inventory.html" %}
-{% load ds_language %}
+{% load ds_language static %}
 {% block title %}{% ds_text "Inventory - DS Express" %}{% endblock %}
 
 {% block inventory_content %}
+<link rel="stylesheet" href="{% static 'css/stock_groups_v108.css' %}">
 <div class="inv-head">
   <div>
     <h1 class="inv-title">{% ds_text "Inventory" %}</h1>
@@ -18,6 +19,7 @@
     </a>{% endif %}
 
     <a class="btn-soft" href="{% url 'inventory:stock_ledger' %}?seller_id={{ selected_seller_id|default:'' }}">{% ds_text "Stock ledger" %}</a>
+    <a class="btn-soft" href="{% url 'inventory:product_groups' %}?seller_id={{ selected_seller_id|default:'' }}">Group products</a>
     <a class="btn-green" href="{% url 'inventory:stock_in' %}">{% ds_text "+ Stock In" %}</a>
   </div>
 </div>
@@ -75,6 +77,8 @@
     </div>
   </div>
 
+  {% for group in groups %}{% include "inventory/group_summary_v108.html" %}{% endfor %}
+  {% if standalone_rows or not groups %}
   <div class="inv-table-wrap">
     <table class="inv-table inventory-main-table">
       <thead>
@@ -94,7 +98,7 @@
       </thead>
 
       <tbody>
-        {% for row in rows %}
+        {% for row in standalone_rows %}
           <tr>
             <td>
               {% if row.photo_url %}
@@ -226,6 +230,7 @@
       </tbody>
     </table>
   </div>
+  {% endif %}
   {% if page_obj.has_other_pages %}<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px;">
     <span class="muted">{{ page_obj.start_index }}–{{ page_obj.end_index }} / {{ page_obj.paginator.count }}</span>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">

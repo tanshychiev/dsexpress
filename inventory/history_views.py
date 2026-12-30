@@ -273,13 +273,14 @@ def product_search(request):
     q=request.GET.get('q','').strip()[:150]
     sid=request.GET.get('seller_id','').strip()
     if not q and not sid: return JsonResponse({'results':[]})
-    qs=StockProduct.objects.select_related('seller')
-    if q: qs=qs.filter(Q(name__icontains=q)|Q(sku__icontains=q)|Q(location__icontains=q)|Q(product_type__icontains=q)|Q(seller__name__icontains=q)|Q(seller__code__icontains=q))
+    from .product_groups import product_search_condition
+    qs=StockProduct.objects.select_related('seller', 'parent_group')
+    if q: qs=qs.filter(product_search_condition(q))
     if sid:
         pk=_number(sid)
         if not pk: return JsonResponse({'results':[]})
         qs=qs.filter(seller_id=pk)
-    return JsonResponse({'results':[{'id':p.pk,'name':p.name,'sku':p.sku,'seller':p.seller.name,'active':p.is_active}
+    return JsonResponse({'results':[{'id':p.pk,'name':p.name,'display_name':p.display_name,'sku':p.sku,'seller':p.seller.name,'active':p.is_active}
         for p in qs.order_by('-is_active','name','pk')[:30]]})
 
 

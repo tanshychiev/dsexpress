@@ -16,6 +16,7 @@
   <form method="post" enctype="multipart/form-data">
     {% csrf_token %}
     <input type="hidden" name="action" value="save">
+    <div style="margin-bottom:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;"><strong>Parent: {{ product.parent_group.name|default:"Standalone product" }}</strong>{% if product.parent_group %}<span>Variant: {{ product.variant_label }}</span>{% endif %}<a class="btn-soft" href="{% url 'inventory:product_groups' %}?seller_id={{ product.seller_id }}&amp;product_id={{ product.pk }}">Change product group</a></div>
 
     <div class="form-grid">
       <div class="form-row">

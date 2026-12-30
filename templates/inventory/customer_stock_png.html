@@ -98,7 +98,7 @@
                 <div class="png-no-photo">{% ds_text "NO PHOTO" %}</div>
               {% endif %}
             </td>
-            <td><strong>{{ row.name }}</strong></td>
+            <td><strong>{{ row.display_name|default:row.name }}</strong></td>
             <td>{% if row.sku %}{{ row.sku }}{% else %}-{% endif %}</td>
             <td class="num">
               {% if row.available_qty <= 0 %}

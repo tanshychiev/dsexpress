@@ -73,7 +73,7 @@
     if(!rows)throw Error("Unexpected search response");
     const total=Number.isFinite(data.count)?data.count:undefined;
     const more=typeof data.has_more==="boolean"?data.has_more:(total!==undefined&&total>page*(kind==="seller"?40:80));
-    return {items:rows.map(r=>({...r,id:String(r.id),label:kind==="seller"?(r.code?r.code+" · ":"")+r.name:r.name,
+    return {items:rows.map(r=>({...r,id:String(r.id),label:kind==="seller"?(r.code?r.code+" · ":"")+r.name:(r.display_name||r.name),
       meta:kind==="seller"?[r.phone,r.is_active===false?tr("Inactive"):""].filter(Boolean).join(" · "):[r.sku,r.seller_name,("Available: "+r.available_qty)].filter(Boolean).join(" · ")})),more,total};
   }
   function bindRemote(input,hidden,kind,options={}){
@@ -107,7 +107,7 @@
         load:async(q,page,signal)=>{
           const url=new URL(historyInput.dataset.url,location.origin);url.searchParams.set("q",q);url.searchParams.set("seller_id",historySeller.value);
           const r=await fetch(url,{signal,credentials:"same-origin",headers:{Accept:"application/json"}});if(!r.ok)throw Error(r.status);
-          return {items:(await r.json()).results.map(item=>({...item,id:String(item.id),label:item.name,meta:[item.seller,item.sku,item.active?"":tr("Inactive")].filter(Boolean).join(" · ")})),more:false};
+          return {items:(await r.json()).results.map(item=>({...item,id:String(item.id),label:item.display_name||item.name,meta:[item.seller,item.sku,item.active?"":tr("Inactive")].filter(Boolean).join(" · ")})),more:false};
         },choose:item=>{historyId.value=item.id;historyInput.value=[item.name,item.sku].filter(Boolean).join(" · ");$("ih-filter").requestSubmit();},
         clear:()=>{historyInput.value="";historyId.value="";}});
     }

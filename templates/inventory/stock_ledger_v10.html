@@ -15,7 +15,7 @@
       </select>
     </div>
     <div class="form-row"><label for="ledgerProduct">{% ds_text "Product" %}</label><select class="ds-input" name="product_id" id="ledgerProduct"><option value="">{% ds_text "All products" %}</option>
-      {% for product in products %}<option value="{{ product.pk }}" {% if product_id == product.pk %}selected{% endif %}>{{ product.name }} · {{ product.sku }}</option>{% endfor %}
+      {% for product in products %}<option value="{{ product.pk }}" {% if product_id == product.pk %}selected{% endif %}>{{ product.display_name }} · {{ product.sku }}</option>{% endfor %}
     </select></div>
     <div class="form-row"><label for="ledgerFrom">{% ds_text "Beginning date" %}</label><input required id="ledgerFrom" type="date" class="ds-input" name="from_date" value="{{ start|date:'Y-m-d' }}"></div>
     <div class="form-row"><label for="ledgerTo">{% ds_text "Ending date" %}</label><input required id="ledgerTo" type="date" class="ds-input" name="to_date" value="{{ end|date:'Y-m-d' }}"></div>
@@ -36,7 +36,7 @@
   <div class="inv-table-wrap"><table class="inv-table ds-ledger-table">
     <thead><tr><th>{% ds_text "Product / SKU" %}</th><th>{% ds_text "Beginning" %}</th><th>{% ds_text "Stock In" %}</th><th>{% ds_text "Stock Out" %}</th><th>{% ds_text "Returns / releases" %}</th><th>{% ds_text "Manual ±" %}</th><th>{% ds_text "Confirm ±" %}</th><th>{% ds_text "Ending" %}</th><th>{% ds_text "Available now" %}</th><th>{% ds_text "Reserved now" %}</th><th>{% ds_text "Opening basis" %}</th></tr></thead>
     <tbody>{% for row in totals %}<tr>
-      <td><strong>{{ row.product.name }}</strong><div class="muted">{{ row.product.sku }}</div></td>
+      <td><strong>{{ row.product.display_name }}</strong><div class="muted">{{ row.product.sku }}</div></td>
       <td>{{ row.opening }}</td><td class="ds-ledger-positive">+{{ row.stock_in }}</td><td class="ds-ledger-negative">−{{ row.stock_out }}</td><td>{{ row.credit }}</td><td>{{ row.adjustment }}</td><td>{{ row.snapshot }}</td><td><strong>{{ row.closing }}</strong></td><td>{{ row.available_now }}</td><td>{{ row.reserved_now }}</td><td class="ds-ledger-note muted">{{ row.opening_source }}</td>
     </tr>{% empty %}<tr><td colspan="11">No inventory products for this shop.</td></tr>{% endfor %}</tbody>
   </table></div>
@@ -46,7 +46,7 @@
   <div class="inv-head"><h2 class="inv-title" style="font-size:18px">Daily balances</h2><input class="ds-input" style="max-width:280px" type="search" placeholder="Search date, product or SKU" data-filter-table="ledgerDaily"></div>
   <div class="inv-table-wrap ds-ledger-scroll"><table id="ledgerDaily" class="inv-table ds-ledger-table">
     <thead><tr><th>Date</th><th>{% ds_text "Product" %}</th><th>{% ds_text "Beginning" %}</th><th>{% ds_text "Stock In" %}</th><th>{% ds_text "Stock Out" %}</th><th>{% ds_text "Returns / releases" %}</th><th>{% ds_text "Manual ±" %}</th><th>{% ds_text "Confirm ±" %}</th><th>{% ds_text "Ending" %}</th></tr></thead>
-    <tbody>{% for row in daily %}<tr><td>{{ row.date|date:"d-m-Y" }}</td><td>{{ row.product.name }} <span class="muted">{{ row.product.sku }}</span></td><td>{{ row.opening }}</td><td class="ds-ledger-positive">{{ row.stock_in }}</td><td class="ds-ledger-negative">{{ row.stock_out }}</td><td>{{ row.credit }}</td><td>{{ row.adjustment }}</td><td>{{ row.snapshot }}</td><td><strong>{{ row.closing }}</strong></td></tr>{% endfor %}</tbody>
+    <tbody>{% for row in daily %}<tr><td>{{ row.date|date:"d-m-Y" }}</td><td>{{ row.product.display_name }} <span class="muted">{{ row.product.sku }}</span></td><td>{{ row.opening }}</td><td class="ds-ledger-positive">{{ row.stock_in }}</td><td class="ds-ledger-negative">{{ row.stock_out }}</td><td>{{ row.credit }}</td><td>{{ row.adjustment }}</td><td>{{ row.snapshot }}</td><td><strong>{{ row.closing }}</strong></td></tr>{% endfor %}</tbody>
   </table></div>
 </div>
 <div class="inv-card">
@@ -54,7 +54,7 @@
   <div class="inv-table-wrap ds-ledger-scroll"><table class="inv-table ds-ledger-table" id="ledgerDetail">
     <thead><tr><th>Date / time</th><th>{% ds_text "Product" %}</th><th>Movement</th><th>Tracking</th><th>Before</th><th>Change</th><th>After</th><th>Staff</th><th>Note</th></tr></thead>
     <tbody>{% for row in details %}<tr>
-      <td>{{ row.stamp|date:"d-m-Y H:i:s" }}</td><td>{{ row.product.name }}<div class="muted">{{ row.product.sku }}</div></td><td>{{ row.kind }}<div class="muted">{{ row.ref }}</div></td>
+      <td>{{ row.stamp|date:"d-m-Y H:i:s" }}</td><td>{{ row.product.display_name }}<div class="muted">{{ row.product.sku }}</div></td><td>{{ row.kind }}<div class="muted">{{ row.ref }}</div></td>
       <td>{% if row.order_id %}<a href="{% url 'order_created' pk=row.order_id %}">{{ row.tracking }}</a>{% else %}—{% endif %}</td>
       <td>{{ row.before }}</td><td class="{% if row.delta < 0 %}ds-ledger-negative{% elif row.delta > 0 %}ds-ledger-positive{% endif %}">{{ row.delta }}</td><td>{{ row.after }}</td><td>{{ row.actor }}</td><td class="ds-ledger-note">{{ row.note }}</td>
     </tr>{% empty %}<tr><td colspan="9">No stock movements in this period.</td></tr>{% endfor %}</tbody>

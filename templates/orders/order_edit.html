@@ -997,7 +997,7 @@ document.addEventListener("DOMContentLoaded", function () {
     return `
       <div class="goods-item">
         ${photo}
-        <div class="goods-name">${escapeHtml(item.name)}</div>
+        <div class="goods-name">${escapeHtml(item.display_name || item.name)}</div>
         <div class="goods-meta">${escapeHtml(item.sku || "-")}</div>
         <div class="goods-meta">${escapeHtml(item.product_type || "-")}</div>
         <div class="goods-stock">Available: ${item.available_qty}</div>

@@ -936,12 +936,22 @@ def stock(request):
     else:
         stock_rows = get_seller_current_stock(seller)
 
+    from inventory.product_groups import split_stock_rows
+    stock_groups, standalone_rows = split_stock_rows(stock_rows)
+
     return render(
         request,
         "customerportal/stock.html",
         {
             "seller": seller,
             "stock_rows": stock_rows,
+            "stock_groups": stock_groups,
+            "standalone_rows": standalone_rows,
+            "inventory_enabled": setting.stock_mode != InventorySellerSetting.NO_STOCK and setting.show_stock_in_portal,
+            "total_products": len(stock_rows),
+            "total_current": sum(row["current_qty"] for row in stock_rows),
+            "total_reserved": sum(row["reserved_qty"] for row in stock_rows),
+            "total_available": sum(row["available_qty"] for row in stock_rows),
         },
     )
 

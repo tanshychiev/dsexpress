@@ -496,7 +496,7 @@ def order_sheet_products(request):
         return _error("Choose a valid seller first.", 400)
     from inventory.models import StockProduct, InventorySellerSetting
     from inventory.services import current_available_qty
-    products = list(StockProduct.objects.filter(seller=seller, is_active=True).order_by("name", "pk"))
+    products = list(StockProduct.objects.filter(seller=seller, is_active=True).select_related("parent_group").order_by("name", "pk"))
     names = {}
     for product in products:
         key = product.name.strip().casefold()
@@ -512,7 +512,7 @@ def order_sheet_products(request):
             photo_url = product.photo.url if product.photo else ""
         except (ValueError, NotImplementedError):
             photo_url = ""
-        result.append({"id": product.pk, "name": name, "sku": product.sku,
+        result.append({"id": product.pk, "name": name, "display_name": product.display_name, "sku": product.sku,
                        "available": current_available_qty(product), "value": value,
                        "photo_url": photo_url})
     setting = InventorySellerSetting.objects.filter(seller=seller).first()

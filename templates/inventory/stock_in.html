@@ -194,7 +194,7 @@
     const card=row.querySelector('.choice-card'),img=row.querySelector('.choice-img'),ph=row.querySelector('.choice-placeholder');
     row.querySelector('.product-id').value=isNew?'':item.id;
     row.querySelector('.new-product-name').value=isNew?(item.name||''):'';
-    row.querySelector('.product-search').value=(item.name||'')+(item.sku&&!isNew?' - '+item.sku:'');
+    row.querySelector('.product-search').value=(item.display_name||item.name||'')+(item.sku&&!isNew?' - '+item.sku:'');
     const newFields=row.querySelector('.new-product-fields');
     newFields.hidden=!isNew;
     setRowMode(row,isNew);
@@ -206,7 +206,7 @@
       row.querySelector('.new-type-input').value='';
       row.querySelector('.new-location-input').value='';
     }
-    row.querySelector('.choice-name').textContent=item.name||'New Product';
+    row.querySelector('.choice-name').textContent=item.display_name||item.name||'New Product';
     row.querySelector('.choice-meta').textContent=isNew?'New product · SKU auto-generated':`${item.sku||'-'} · Available: ${item.available_qty??0}`;
     if(item.photo_url&&!isNew){img.src=item.photo_url;img.hidden=false;ph.hidden=true}else{img.removeAttribute('src');img.hidden=true;ph.hidden=false;ph.textContent=isNew?'NEW':'NO IMG'}
     card.hidden=false; row.querySelector('.new-hint').hidden=!isNew; hide(row.querySelector('.product-dropdown')); scheduleDraftSave();
@@ -228,7 +228,7 @@
       const sid=sellerId.value;if(!sid){box.innerHTML='<div class="dd-item"><div class="dd-copy"><strong>Choose Seller / Shop first</strong></div></div>';box.style.display='block';return}
       fetch(`/inventory/api/products/?seller_id=${encodeURIComponent(sid)}&q=${encodeURIComponent(q.trim())}`).then(r=>r.json()).then(d=>{
         const a=norm(d);box.innerHTML='';
-        a.forEach(x=>{const el=document.createElement('div');el.className='dd-item';el.innerHTML=`${x.photo_url?`<img class="dd-thumb" src="${esc(x.photo_url)}">`:'<div class="dd-thumb"></div>'}<div class="dd-copy"><strong>${esc(x.name)}</strong><small>${esc(x.sku||'-')} · Stock ${x.available_qty??0}</small></div>`;el.onclick=()=>setChoice(row,x,false);box.appendChild(el)});
+        a.forEach(x=>{const el=document.createElement('div');el.className='dd-item';el.innerHTML=`${x.photo_url?`<img class="dd-thumb" src="${esc(x.photo_url)}">`:'<div class="dd-thumb"></div>'}<div class="dd-copy"><strong>${esc(x.display_name||x.name)}</strong><small>${esc(x.sku||'-')} · Stock ${x.available_qty??0}</small></div>`;el.onclick=()=>setChoice(row,x,false);box.appendChild(el)});
         const name=q.trim();if(name){const add=document.createElement('div');add.className='dd-item';add.innerHTML=`<div class="dd-copy"><strong class="dd-new">+ Create new product: ${esc(name)}</strong><small>Only product name is required. SKU is automatic.</small></div>`;add.onclick=()=>setChoice(row,{name},true);box.appendChild(add)}
         box.style.display=box.children.length?'block':'none';
       }).catch(()=>hide(box));

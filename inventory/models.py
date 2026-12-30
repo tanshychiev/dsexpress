@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.db import models
+from django.db.models.functions import Lower
 from django.utils import timezone
 
 from masterdata.models import Seller
@@ -43,6 +45,30 @@ class InventorySellerSetting(models.Model):
         return f"{self.seller} - {self.stock_mode}"
 
 
+class StockProductGroup(models.Model):
+    """A seller-scoped display parent. Never a stock-bearing SKU."""
+    seller = models.ForeignKey(Seller, on_delete=models.CASCADE, related_name="stock_product_groups")
+    name = models.CharField(max_length=255)
+    created_at = models.DateTimeField(default=timezone.now)
+
+    class Meta:
+        ordering = ["seller__name", "name", "pk"]
+        constraints = [
+            models.UniqueConstraint(Lower("name"), "seller", name="stock_parent_name_per_seller_ci"),
+        ]
+
+    def save(self, *args, **kwargs):
+        self.name = " ".join(self.name.split())
+        if not self.name:
+            raise ValidationError({"name": "Parent product name is required."})
+        if self.pk and StockProductGroup.objects.filter(pk=self.pk).exclude(seller_id=self.seller_id).exists():
+            raise ValidationError({"seller": "A parent cannot be moved to another shop."})
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.name
+
+
 class StockProduct(models.Model):
     seller = models.ForeignKey(
         Seller,
@@ -51,6 +77,10 @@ class StockProduct(models.Model):
     )
 
     name = models.CharField(max_length=255)
+    parent_group = models.ForeignKey(
+        StockProductGroup, on_delete=models.SET_NULL, null=True, blank=True, related_name="variants",
+    )
+    variant_name = models.CharField(max_length=120, blank=True, default="")
 
     product_type = models.CharField(
         max_length=80,
@@ -93,7 +123,27 @@ class StockProduct(models.Model):
     class Meta:
         ordering = ["seller__name", "name"]
 
+    @property
+    def variant_label(self):
+        return self.variant_name or self.product_type or self.name
+
+    @property
+    def display_name(self):
+        if self.parent_group_id:
+            return f"{self.parent_group.name} / {self.variant_label}"
+        return self.name
+
+    def clean(self):
+        super().clean()
+        if self.parent_group_id and not StockProductGroup.objects.filter(
+            pk=self.parent_group_id, seller_id=self.seller_id,
+        ).exists():
+            raise ValidationError({"parent_group": "Choose a parent from the same shop."})
+
     def save(self, *args, **kwargs):
+        fields = kwargs.get("update_fields")
+        if self.parent_group_id and (fields is None or {"parent_group", "parent_group_id", "seller", "seller_id"}.intersection(fields)):
+            self.clean()
         super().save(*args, **kwargs)
 
         if not self.sku:

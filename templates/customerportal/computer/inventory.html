@@ -1,10 +1,11 @@
 {% extends "customerportal/computer/base.html" %}
-{% load ds_language %}
+{% load ds_language static %}
 
 {% block title %}{% ds_text "Inventory | DS EXPRESS Computer Portal" %}{% endblock %}
 {% block nav_inventory %}active{% endblock %}
 
 {% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/portal_stock_v108.css' %}?v=10.8.1">
 <style>
   .inventory-stock-total{
     color:#2563eb;
@@ -126,7 +127,6 @@
           type="search"
           name="q"
           value="{{ q }}"
-          data-table-search="inventoryTable"
           placeholder="{% ds_text "Search SKU or product name" %}"
           aria-label="{% ds_text "Search inventory" %}"
         >
@@ -145,28 +145,21 @@
         </button>
       </form>
 
-      <button
-        type="button"
-        data-csv-button="inventoryTable"
-        data-filename="ds-inventory"
-      >
-        {% ds_text "Download Excel" %}
-      </button>
-
-      <button
-        type="button"
-        data-print-button
-      >
-        {% ds_text "Print / PDF" %}
-      </button>
+      <a class="inventory-search-button portal-stock-download" href="?q={{ q|urlencode }}&amp;format=xlsx">{% ds_text "Download Excel" %}</a>
+      <button type="button" id="portal-stock-print">{% ds_text "Print / PDF" %}</button>
     </div>
   </header>
 
+  <div class="portal-stock-desktop">
+    {% if stock_groups %}<div class="portal-stock-list-head"><span></span><button type="button" id="portal-stock-expand" data-expand-label="{% ds_text 'Expand all' %}" data-collapse-label="{% ds_text 'Collapse all' %}">{% ds_text "Expand all" %}</button></div>{% endif %}
+    {% include "customerportal/includes/stock_list_v108.html" %}
+  </div>
+  <details class="portal-stock-table-toggle" id="portal-stock-table">
+    <summary>{% ds_text "Full stock table" %}</summary>
   <div class="computer-table-scroll large">
     <table
       class="computer-report-table inventory-table"
       id="inventoryTable"
-      data-page-size="20"
     >
       <thead>
         <tr>
@@ -208,7 +201,7 @@
             <strong>{{ row.sku|default:"-" }}</strong>
           </td>
 
-          <td>{{ row.name|default:"-" }}</td>
+          <td>{{ row.display_name|default:row.name }}</td>
 
           <td
             class="inventory-stock-total"
@@ -254,6 +247,8 @@
     class="computer-pagination"
     data-pagination-for="inventoryTable"
   ></div>
+  </details>
 </section>
 
 {% endblock %}
+{% block extra_js %}<script defer src="{% static 'js/portal_stock_v108.js' %}?v=10.8.1"></script>{% endblock %}

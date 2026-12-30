@@ -140,7 +140,7 @@
         const div = document.createElement("div");
         div.className = "search-dd-item";
         div.innerHTML = `
-          <div class="search-dd-name">${escapeHtml(item.name)}</div>
+          <div class="search-dd-name">${escapeHtml(item.display_name || item.name)}</div>
           <div class="search-dd-code">
             ${escapeHtml(item.sku || "-")} · Available: ${item.available_qty}
             ${item.seller_name ? " · " + escapeHtml(item.seller_name) : ""}
@@ -148,7 +148,7 @@
         `;
 
         div.addEventListener("click", function(){
-          input.value = `${item.name}${item.sku ? " - " + item.sku : ""}`;
+          input.value = `${item.display_name || item.name}${item.sku ? " - " + item.sku : ""}`;
           hidden.value = item.id;
           hide();
         });

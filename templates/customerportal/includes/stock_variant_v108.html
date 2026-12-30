@@ -1,0 +1,10 @@
+{% load ds_language %}
+<article class="portal-stock-row stock-card" data-stock-item data-search="{{ row.name }} {{ row.display_name|default:'' }} {{ row.sku|default:'' }} {{ row.product_type|default:'' }} {{ row.location|default:'' }}">
+  <div class="portal-stock-identity">
+    {% if row.photo_url %}<img src="{{ row.photo_url }}" alt="" loading="lazy">{% else %}<span class="portal-stock-placeholder" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8"/></svg></span>{% endif %}
+    <div><strong>{% if row.product.parent_group_id %}{{ row.product.variant_label }}{% else %}{{ row.name }}{% endif %}</strong><small>{{ row.sku|default:"-" }}</small>{% if not row.product.parent_group_id and row.product_type %}<small>{{ row.product_type }}</small>{% endif %}</div>
+  </div>
+  <div class="portal-stock-value" aria-label="{% ds_text 'Current stock' %} {{ row.current_qty }}">{{ row.current_qty }}</div>
+  <div class="portal-stock-value portal-stock-reserved" aria-label="{% ds_text 'Reserved' %} {{ row.reserved_qty }}">{{ row.reserved_qty }}</div>
+  <div class="portal-stock-value {% if row.available_qty <= 0 %}portal-stock-low{% else %}portal-stock-available{% endif %}" aria-label="{% ds_text 'Available' %} {{ row.available_qty }}">{{ row.available_qty }}</div>
+</article>

@@ -1,0 +1,18 @@
+{% load ds_language %}
+<div class="portal-stock-list" id="portal-stock-list">
+  {% if stock_rows %}
+  <div class="portal-stock-columns"><span>{% ds_text "Product" %}</span><span>{% ds_text "Current" %}</span><span>{% ds_text "Reserved" %}</span><span>{% ds_text "Available" %}</span></div>
+  {% endif %}
+  {% for group in stock_groups %}
+    <details class="portal-stock-group" data-stock-family {% if group.rows|length <= 3 or q %}open{% endif %}>
+      <summary class="portal-stock-row portal-stock-parent"><div class="portal-stock-identity"><span class="portal-stock-arrow" aria-hidden="true"></span><div><strong>{{ group.name }}</strong><small>{{ group.rows|length }} {% ds_text "Variants" %}</small></div></div><div class="portal-stock-value" aria-label="{% ds_text 'Current stock' %} {{ group.current_qty }}">{{ group.current_qty }}</div><div class="portal-stock-value portal-stock-reserved" aria-label="{% ds_text 'Reserved' %} {{ group.reserved_qty }}">{{ group.reserved_qty }}</div><div class="portal-stock-value {% if group.available_qty <= 0 %}portal-stock-low{% else %}portal-stock-available{% endif %}" aria-label="{% ds_text 'Available' %} {{ group.available_qty }}">{{ group.available_qty }}</div></summary>
+      {% if group.negative_count %}<div class="portal-stock-warning">{% ds_text "Some variants have negative available stock." %}</div>{% endif %}
+      <div class="portal-stock-variants">{% for row in group.rows %}{% include "customerportal/includes/stock_variant_v108.html" %}{% endfor %}</div>
+    </details>
+  {% endfor %}
+  {% for row in standalone_rows %}{% include "customerportal/includes/stock_variant_v108.html" %}{% endfor %}
+  {% if not stock_rows %}
+  <div class="portal-stock-empty">{% if inventory_enabled %}{% ds_text "No inventory found." %}{% else %}{% ds_text "Inventory is hidden or disabled for this seller account." %}{% endif %}</div>
+  {% endif %}
+  <div class="portal-stock-empty" id="portal-stock-no-match" hidden>{% ds_text "No matching results" %}</div>
+</div>

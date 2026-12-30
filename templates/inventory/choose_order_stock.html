@@ -198,7 +198,7 @@
               <div class="stock-photo">{% ds_text "NO PHOTO" %}</div>
             {% endif %}
 
-            <div class="stock-name">{{ p.name }}</div>
+            <div class="stock-name">{{ p.display_name }}</div>
             <div class="stock-meta">{{ p.sku }}</div>
             <div class="stock-meta">{{ p.product_type|default:"-" }}</div>
             <div class="stock-qty">{% ds_text "Available:" %} {{ item.available_qty }}</div>

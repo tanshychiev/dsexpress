@@ -1,0 +1,33 @@
+{% load ds_language %}
+<details class="sg-family" {% if group.rows|length <= 3 or q %}open{% endif %}>
+  <summary class="sg-summary">
+    <div class="sg-title"><span class="sg-chevron" aria-hidden="true"></span><div><strong>{{ group.name }}</strong><small>{{ group.seller.name }} · {{ group.rows|length }} variants</small></div></div>
+    <div class="sg-numbers">
+      <div><small>{% ds_text "Current" %}</small><strong>{{ group.current_qty }}</strong></div>
+      <div><small>{% ds_text "Reserved" %}</small><strong>{{ group.reserved_qty }}</strong></div>
+      <div class="{% if group.available_qty <= 0 %}sg-low{% else %}sg-available{% endif %}"><small>{% ds_text "Available" %}</small><strong>{{ group.available_qty }}</strong></div>
+    </div>
+  </summary>
+  {% if group.negative_count %}<div class="sg-warning">{{ group.negative_count }} variant(s) have negative available stock. Check their individual balances.</div>{% endif %}
+  <div class="sg-children">
+    {% for row in group.rows %}
+      <div class="sg-child">
+        <div class="sg-child-id">
+          {% if row.photo_url %}<img src="{{ row.photo_url }}" alt="" loading="lazy">{% endif %}
+          <div><strong>{{ row.product.variant_label }}</strong><small>{{ row.name }} · {{ row.sku }}</small>{% if row.location %}<small>{{ row.location }}</small>{% endif %}</div>
+        </div>
+        <div class="sg-numbers">
+          <div><small>{% ds_text "Current" %}</small><strong>{{ row.current_qty }}</strong></div>
+          <div><small>{% ds_text "Reserved" %}</small><strong>{{ row.reserved_qty }}</strong></div>
+          <div class="{% if row.available_qty <= 0 %}sg-low{% else %}sg-available{% endif %}"><small>{% ds_text "Available" %}</small><strong>{{ row.available_qty }}</strong></div>
+        </div>
+        <div class="sg-actions">
+          <a href="{% url 'inventory:product_edit' row.product_id %}">{% ds_text "Edit" %}</a>
+          <a href="{% url 'inventory:stock_ledger' %}?seller_id={{ row.product.seller_id }}&amp;product_id={{ row.product_id }}">{% ds_text "History" %}</a>
+          <a href="{% url 'inventory:adjust' %}?seller_id={{ row.product.seller_id }}&amp;product_id={{ row.product_id }}">{% ds_text "Adjust" %}</a>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="sg-footer"><span>Combined total · stock belongs to each variant</span><a class="btn-soft" href="{% url 'inventory:product_groups' %}?seller_id={{ group.seller.pk }}&amp;group_id={{ group.id }}">Manage variants</a></div>
+</details>

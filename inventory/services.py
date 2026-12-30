@@ -141,6 +141,7 @@ def get_seller_current_stock(seller: Seller):
     products = (
         StockProduct.objects
         .filter(seller=seller, is_active=True)
+        .select_related("parent_group", "seller")
         .order_by("name")
     )
 
@@ -155,6 +156,7 @@ def get_seller_current_stock(seller: Seller):
                 "product_id": product.id,
                 "photo_url": product.photo.url if product.photo else "",
                 "name": product.name,
+                "display_name": product.display_name,
                 "sku": product.sku,
                 "product_type": product.product_type,
                 "location": product.location,

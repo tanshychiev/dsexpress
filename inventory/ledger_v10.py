@@ -299,7 +299,7 @@ def stock_ledger(request):
     sellers=Seller.objects.order_by("name","code")
     sid=request.GET.get("seller_id",""); pid=request.GET.get("product_id","")
     seller=sellers.filter(pk=int(sid)).first() if sid.isdigit() else None
-    products=StockProduct.objects.filter(seller=seller).select_related("seller").order_by("name","pk") if seller else StockProduct.objects.none()
+    products=StockProduct.objects.filter(seller=seller).select_related("seller","parent_group").order_by("name","pk") if seller else StockProduct.objects.none()
     product_id=int(pid) if pid.isdigit() else None
     if product_id and not products.filter(pk=product_id).exists():
         return HttpResponseBadRequest("Product does not belong to selected shop.")

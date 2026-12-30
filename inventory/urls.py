@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views, history_views, ledger_v10
+from . import views, history_views, ledger_v10, product_groups
 
 app_name = "inventory"
 
@@ -9,6 +9,7 @@ urlpatterns = [
     path("ledger/repair/<int:order_id>/", ledger_v10.repair_order, name="repair_stock_order"),
     # Inventory main pages
     path("", views.inventory_list, name="list"),
+    path("groups/", product_groups.product_groups, name="product_groups"),
     path("daily-summary/", views.daily_shop_summary, name="daily_summary"),
     path("daily-detail/", views.daily_shop_detail, name="daily_detail"),
     path("daily-summary/download/", views.daily_shop_summary_download, name="daily_summary_download"),

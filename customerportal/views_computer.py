@@ -1861,15 +1861,17 @@ def computer_inventory(request):
     q = (request.GET.get("q") or "").strip().lower()
 
     if q:
-        stock_rows = [
-            row
-            for row in stock_rows
-            if q in str(row.get("sku", "") or "").lower()
-            or q in str(row.get("name", "") or "").lower()
-            or q in str(row.get("product_type", "") or "").lower()
-            or q in str(row.get("location", "") or "").lower()
-        ]
+        matches = [row for row in stock_rows if all(
+            token in " ".join(str(row.get(key, "") or "").lower()
+                              for key in ("sku", "name", "display_name", "product_type", "location"))
+            for token in q.split()
+        )]
+        group_ids = {row["product"].parent_group_id for row in matches if row["product"].parent_group_id}
+        matched_ids = {row["product_id"] for row in matches}
+        stock_rows = [row for row in stock_rows if row["product_id"] in matched_ids or row["product"].parent_group_id in group_ids]
 
+    from inventory.product_groups import split_stock_rows
+    stock_groups, standalone_rows = split_stock_rows(stock_rows)
     total_products = len(stock_rows)
     total_current = sum(
         int(row.get("current_qty", 0) or 0)
@@ -1884,11 +1886,57 @@ def computer_inventory(request):
         for row in stock_rows
     )
 
+    if request.GET.get("format") == "xlsx":
+        # The same seller-scoped inventory and visibility rules apply to export.
+        if not inventory_enabled:
+            return HttpResponse("Inventory is disabled.", status=403)
+        from openpyxl.styles import Font, PatternFill
+        from openpyxl.utils import get_column_letter
+
+        workbook = Workbook()
+        variants = workbook.active
+        variants.title = "Stock by SKU"
+        variants.append(["Parent", "Variant", "Product", "SKU", "Current", "Reserved", "Available"])
+        for row in stock_rows:
+            product = row["product"]
+            variants.append([
+                product.parent_group.name if product.parent_group_id else "",
+                product.variant_label if product.parent_group_id else "",
+                row["name"], row["sku"], row["current_qty"], row["reserved_qty"], row["available_qty"],
+            ])
+            # Treat seller-provided names and codes as text, never formulas.
+            for cell in variants[variants.max_row][:4]:
+                cell.data_type = "s"
+        variants.append(["Total", "", "", "", total_current, total_reserved, total_available])
+
+        groups_sheet = workbook.create_sheet("Parent summaries")
+        groups_sheet.append(["Parent", "Variants", "Current", "Reserved", "Available"])
+        for group in stock_groups:
+            groups_sheet.append([group["name"], len(group["rows"]), group["current_qty"],
+                                 group["reserved_qty"], group["available_qty"]])
+            groups_sheet.cell(groups_sheet.max_row, 1).data_type = "s"
+        for sheet, widths in ((variants, (24, 18, 30, 22, 13, 13, 13)), (groups_sheet, (30, 14, 14, 14, 14))):
+            sheet.freeze_panes = "A2"
+            for cell in sheet[1]:
+                cell.fill = PatternFill("solid", fgColor="08613F")
+                cell.font = Font(color="FFFFFF", bold=True)
+            for index, width in enumerate(widths, 1):
+                sheet.column_dimensions[get_column_letter(index)].width = width
+        variants.auto_filter.ref = f"A1:G{max(1, variants.max_row-1)}"
+        groups_sheet.auto_filter.ref = f"A1:E{groups_sheet.max_row}"
+        output = io.BytesIO()
+        workbook.save(output)
+        response = HttpResponse(output.getvalue(), content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+        response["Content-Disposition"] = 'attachment; filename="ds-inventory.xlsx"'
+        return response
+
     context = {
         "seller": seller,
         "setting": setting,
         "inventory_enabled": inventory_enabled,
         "stock_rows": stock_rows,
+        "stock_groups": stock_groups,
+        "standalone_rows": standalone_rows,
         "q": q,
         "total_products": total_products,
         "total_current": total_current,

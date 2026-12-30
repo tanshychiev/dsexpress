@@ -853,7 +853,7 @@
     const image=document.createElement(product.photo_url?"button":"div");image.className="dss-product-thumb";
     if(product.photo_url){
       image.type="button";image.classList.add("dss-photo-button");image.title="Zoom product photo";image.setAttribute("aria-label","Zoom photo of "+product.name);
-      const img=document.createElement("img");img.src=product.photo_url;img.alt=product.name;
+      const img=document.createElement("img");img.src=product.photo_url;img.alt=product.name;img.loading="lazy";
       img.addEventListener("error",()=>{image.textContent=window.dsUI("No photo");image.disabled=true;},{once:true});
       image.append(img);image.addEventListener("click",()=>showPhoto(product));
     }else image.textContent=window.dsUI("No photo");
@@ -898,10 +898,12 @@
     const q=el("product-search").value.trim().toLowerCase(),list=el("inventory-products");list.replaceChildren();
     const filtered=inventoryState.products.filter(p=>(p.name+" "+(p.display_name||"")+" "+p.sku).toLowerCase().includes(q));
     if(!filtered.length){list.textContent="No matching inventory products.";return;}
-    filtered.slice(0,150).forEach(product=>{
+    window.DSStockGroups.sections(filtered).forEach(section=>{
+      list.append(window.DSStockGroups.heading(section));
+      section.products.forEach(product=>{
       const card=document.createElement("div");card.className="dss-inventory-product";
       const info=document.createElement("div");info.className="dss-product-copy";
-      const name=document.createElement("strong");name.textContent=product.display_name||product.name;
+      const name=document.createElement("strong");name.textContent=product.variant_name||product.display_name||product.name;
       const detail=document.createElement("small");detail.textContent=(product.sku?product.sku+" · ":"")+"Available: "+product.available;
       info.append(name,detail);
       const button=document.createElement("button");button.type="button";button.className="dss-button";button.dataset.productId=product.id;button.textContent=inventoryState.picked.has(product.id)?"+ Add ("+inventoryState.picked.get(product.id).qty+")":"+ Add";
@@ -913,7 +915,8 @@
         if(inventoryState.strict&&next>Number(product.available)){inventoryError("Not enough available stock for this product.");return;}
         inventoryError();inventoryState.picked.set(product.id,{product,qty:next});renderSelectedProducts();
       });
-      card.append(productImage(product),info,button);list.append(card);
+      card.append(productImage({...product,photo_url:product.photo_url||product.parent_photo_url}),info,button);list.append(card);
+      });
     });
   }
   function updateInventoryTotal(){

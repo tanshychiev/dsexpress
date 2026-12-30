@@ -15,3 +15,14 @@
 @media print{.portal-stock-desktop{display:none!important}.portal-stock-table-toggle>summary{display:none!important}.portal-stock-table-toggle{border:0;padding:0;margin:0}}
 
 .portal-stock-export{font-size:12px;font-weight:700;color:#08613f;text-decoration:none}.portal-stock-download{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.portal-stock-header h1,.portal-stock-header small{overflow-wrap:anywhere}
+
+/* V11 compact parent and standalone summaries. */
+.portal-stock-summary-simple{display:grid;grid-template-columns:minmax(0,1fr) minmax(50px,auto) auto;align-items:center;gap:10px;padding:11px 12px;background:#e6f4ec;min-height:64px;list-style:none;cursor:pointer}
+.portal-stock-summary-simple::-webkit-details-marker{display:none}.portal-stock-summary-simple::marker{content:""}
+.portal-stock-single .portal-stock-summary-simple{background:#fff}
+.portal-stock-summary-simple .portal-stock-identity img,.portal-stock-summary-simple .portal-stock-placeholder{width:52px;height:52px;border-radius:9px}
+.portal-stock-summary-simple .portal-stock-identity strong{font-size:15px;line-height:1.5}.portal-stock-quantity{text-align:center;font-variant-numeric:tabular-nums}.portal-stock-quantity small{display:block;font-size:10px;color:#556c60;font-weight:650}.portal-stock-quantity strong{display:block;font-size:21px;line-height:1.25;overflow-wrap:anywhere}
+.portal-stock-more{display:flex;align-items:center;gap:5px;justify-content:center;color:#08613f;font-size:11px;font-weight:750;border:1px solid #b9d9c7;border-radius:8px;padding:9px 8px;background:#f5fbf7;white-space:nowrap}
+.portal-stock-more i{width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg);margin-top:-3px}.portal-stock-more span:nth-child(2),.portal-stock-group[open]>.portal-stock-summary-simple .portal-stock-more span:first-child{display:none}.portal-stock-group[open]>.portal-stock-summary-simple .portal-stock-more span:nth-child(2){display:inline}.portal-stock-group[open]>.portal-stock-summary-simple .portal-stock-more i{transform:rotate(225deg);margin-top:3px}
+.portal-stock-breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px;background:#f8fbf9;border-top:1px solid #dae8df;text-align:center}.portal-stock-breakdown small{display:block;font-size:12px;color:#536a5e}.portal-stock-breakdown strong{font-size:19px;font-variant-numeric:tabular-nums}.portal-stock-extra{padding:10px 12px;font-size:12px;color:#52695c}
+@media(max-width:400px){.portal-stock-summary-simple{gap:7px;padding:9px 8px}.portal-stock-summary-simple .portal-stock-identity img,.portal-stock-summary-simple .portal-stock-placeholder{width:40px;height:40px}.portal-stock-summary-simple .portal-stock-identity strong{font-size:13px}.portal-stock-more{font-size:10px;padding:9px 6px}.portal-stock-quantity strong{font-size:18px}}

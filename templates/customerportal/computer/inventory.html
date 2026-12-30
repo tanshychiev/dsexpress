@@ -5,7 +5,7 @@
 {% block nav_inventory %}active{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/portal_stock_v108.css' %}?v=10.8.1">
+<link rel="stylesheet" href="{% static 'css/portal_stock_v108.css' %}?v=11.0">
 <style>
   .inventory-stock-total{
     color:#2563eb;
@@ -151,7 +151,7 @@
   </header>
 
   <div class="portal-stock-desktop">
-    {% if stock_groups %}<div class="portal-stock-list-head"><span></span><button type="button" id="portal-stock-expand" data-expand-label="{% ds_text 'Expand all' %}" data-collapse-label="{% ds_text 'Collapse all' %}">{% ds_text "Expand all" %}</button></div>{% endif %}
+    {% if stock_rows %}<div class="portal-stock-list-head"><span></span><button type="button" id="portal-stock-expand" data-expand-label="{% ds_text 'Expand all' %}" data-collapse-label="{% ds_text 'Collapse all' %}">{% ds_text "Expand all" %}</button></div>{% endif %}
     {% include "customerportal/includes/stock_list_v108.html" %}
   </div>
   <details class="portal-stock-table-toggle" id="portal-stock-table">
@@ -251,4 +251,4 @@
 </section>
 
 {% endblock %}
-{% block extra_js %}<script defer src="{% static 'js/portal_stock_v108.js' %}?v=10.8.1"></script>{% endblock %}
+{% block extra_js %}<script defer src="{% static 'js/portal_stock_v108.js' %}?v=11.0"></script>{% endblock %}

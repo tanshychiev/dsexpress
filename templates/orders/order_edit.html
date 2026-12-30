@@ -1,6 +1,9 @@
 {% extends "base.html" %}
 {% load ds_language %}
+{% load static %}
 {% block content %}
+<link rel="stylesheet" href="{% static 'css/stock_picker_groups_v110.css' %}?v=11.0">
+<script src="{% static 'js/stock_picker_groups_v110.js' %}?v=11.0"></script>
 <style>
   /* Searchable shop selection; original select remains the submitted field. */
   .edit-shop-section{ overflow:visible; }
@@ -886,6 +889,7 @@ document.addEventListener("DOMContentLoaded", function () {
 (function(){
   let selectedGoods = [];
   let lastGoodsResults = [];
+  let goodsRequest = 0;
 
   {% for item in order.stock_items.all %}
     selectedGoods.push({
@@ -990,14 +994,15 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   function goodsCardHtml(item){
-    const photo = item.photo_url
-      ? `<img class="goods-photo" src="${item.photo_url}" alt="${escapeHtml(item.name)}">`
+    const photoUrl = item.photo_url || item.parent_photo_url;
+    const photo = photoUrl
+      ? `<img class="goods-photo" loading="lazy" src="${escapeHtml(photoUrl)}" alt="${escapeHtml(item.name)}">`
       : `<div class="goods-photo">NO PHOTO</div>`;
 
     return `
       <div class="goods-item">
         ${photo}
-        <div class="goods-name">${escapeHtml(item.display_name || item.name)}</div>
+        <div class="goods-name">${escapeHtml(item.variant_name || item.display_name || item.name)}</div>
         <div class="goods-meta">${escapeHtml(item.sku || "-")}</div>
         <div class="goods-meta">${escapeHtml(item.product_type || "-")}</div>
         <div class="goods-stock">Available: ${item.available_qty}</div>
@@ -1032,40 +1037,45 @@ document.addEventListener("DOMContentLoaded", function () {
   function loadGoods(){
     const sellerId = getSellerId();
     const q = search ? (search.value || "") : "";
-
+    const token = ++goodsRequest;
+    lastGoodsResults = [];
     loading.style.display = "block";
-    grid.innerHTML = "";
-
-    const url = `{% url 'inventory:stock_products_api' %}?seller_id=${encodeURIComponent(sellerId)}&q=${encodeURIComponent(q)}`;
-
-    fetch(url)
-      .then(resp => resp.json())
-      .then(data => {
-        loading.style.display = "none";
-        lastGoodsResults = data.results || [];
-
-        if (!lastGoodsResults.length){
-          grid.innerHTML = `<div class="goods-loading">No goods found for this seller.</div>`;
-          return;
-        }
-
-        grid.innerHTML = lastGoodsResults.map(goodsCardHtml).join("");
-
-        grid.querySelectorAll(".add-goods-btn").forEach(btn => {
-          btn.addEventListener("click", function(){
-            const id = parseInt(btn.getAttribute("data-id"), 10);
-            const item = lastGoodsResults.find(x => parseInt(x.id) === id);
-
-            if (item) {
-              addGoods(item);
-            }
+    grid.replaceChildren();
+    const url = `/inventory/api/products/?seller_id=${encodeURIComponent(sellerId)}&q=${encodeURIComponent(q)}`;
+    async function getPage(page){
+      try{
+        const response=await fetch(url+"&page="+page);
+        if(!response.ok)throw new Error("Could not load goods");
+        const data=await response.json();
+        if(token!==goodsRequest || String(getSellerId())!==String(sellerId))return;
+        loading.style.display="none";
+        const seen=new Set(lastGoodsResults.map(row=>row.id));
+        lastGoodsResults.push(...(data.results||[]).filter(row=>!seen.has(row.id)));
+        if(!lastGoodsResults.length){grid.textContent="No goods found for this seller.";return;}
+        window.DSStockGroups.renderGoodsGrid(grid,lastGoodsResults,goodsCardHtml);
+        grid.querySelectorAll(".add-goods-btn").forEach(btn=>{
+          btn.addEventListener("click",()=>{
+            const item=lastGoodsResults.find(row=>Number(row.id)===Number(btn.dataset.id));
+            if(item)addGoods(item);
           });
         });
-      })
-      .catch(() => {
-        loading.style.display = "none";
-        grid.innerHTML = `<div class="goods-loading">Cannot load goods.</div>`;
-      });
+        if(data.has_more){
+          const more=document.createElement("button");more.type="button";more.className="ds-stock-picker-more";
+          more.textContent="Load more ("+lastGoodsResults.length+" / "+data.count+")";
+          more.addEventListener("click",()=>{more.disabled=true;more.textContent="Loading…";getPage(page+1);});
+          grid.append(more);
+        }
+      }catch(error){
+        if(token!==goodsRequest)return;
+        loading.style.display="none";
+        if(page===1)grid.textContent="Cannot load goods.";
+        else{
+          const more=grid.querySelector(".ds-stock-picker-more");
+          if(more){more.disabled=false;more.textContent="Could not load more · Retry";}
+        }
+      }
+    }
+    getPage(1);
   }
 
   openBtn.addEventListener("click", openModal);

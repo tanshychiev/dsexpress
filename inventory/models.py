@@ -49,6 +49,7 @@ class StockProductGroup(models.Model):
     """A seller-scoped display parent. Never a stock-bearing SKU."""
     seller = models.ForeignKey(Seller, on_delete=models.CASCADE, related_name="stock_product_groups")
     name = models.CharField(max_length=255)
+    cover_photo = models.ImageField(upload_to="stock_group_covers/", blank=True, null=True)
     created_at = models.DateTimeField(default=timezone.now)
 
     class Meta:

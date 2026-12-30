@@ -9,8 +9,8 @@
 <link rel="stylesheet" href="{% static 'css/mobile_refresh.css' %}?v=20261223">
 <script defer src="{% static 'js/mobile_refresh.js' %}?v=20261223"></script>
 {% include "includes/ds_ui_v10.html" %}
-<link rel="stylesheet" href="{% static 'css/portal_stock_v108.css' %}?v=10.8.1">
-<script defer src="{% static 'js/portal_stock_v108.js' %}?v=10.8.1"></script>
+<link rel="stylesheet" href="{% static 'css/portal_stock_v108.css' %}?v=11.0">
+<script defer src="{% static 'js/portal_stock_v108.js' %}?v=11.0"></script>
 </head>
 <body class="portal-stock-page">
   <main class="portal-stock-wrap">
@@ -39,7 +39,7 @@
         </label>
         <button class="portal-stock-clear" id="portal-stock-clear" type="button" aria-label="{% ds_text 'Clear' %}" hidden>×</button>
       </div>
-      <div class="portal-stock-list-head"><span id="portal-stock-result-count" aria-live="polite" data-default="{{ total_products }} {% ds_text 'Products' %}">{{ total_products }} {% ds_text "Products" %}</span><button type="button" id="portal-stock-expand" data-expand-label="{% ds_text 'Expand all' %}" data-collapse-label="{% ds_text 'Collapse all' %}" {% if not stock_groups %}hidden{% endif %}>{% ds_text "Expand all" %}</button></div>
+      <div class="portal-stock-list-head"><span id="portal-stock-result-count" aria-live="polite" data-default="{{ total_products }} {% ds_text 'Products' %}">{{ total_products }} {% ds_text "Products" %}</span><button type="button" id="portal-stock-expand" data-expand-label="{% ds_text 'Expand all' %}" data-collapse-label="{% ds_text 'Collapse all' %}" {% if not stock_rows %}hidden{% endif %}>{% ds_text "Expand all" %}</button></div>
       {% endif %}
       {% include "customerportal/includes/stock_list_v108.html" %}
     </div>

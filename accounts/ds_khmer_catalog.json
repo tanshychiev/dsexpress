@@ -3037,5 +3037,11 @@
   "Please wait for the previous scan.": "សូមរង់ចាំការស្កេនមុន។",
   "Order not found": "រកមិនឃើញឥវ៉ាន់",
   "Saved in review list. Remove or correct before confirming.": "បានរក្សាទុកក្នុងបញ្ជីពិនិត្យ។ សូមលុប ឬកែតម្រូវមុនពេលបញ្ជាក់។",
-  "Total assigned": "ចំនួនប្រគល់សរុប"
+  "Total assigned": "ចំនួនប្រគល់សរុប",
+  "Variants": "ប្រភេទរង",
+  "Check stock": "ពិនិត្យស្តុក",
+  "No parent": "គ្មានក្រុម",
+  "Has parent": "មានក្រុម",
+  "Parents": "ក្រុមទំនិញ",
+  "Product groups": "ក្រុមទំនិញ"
 }

@@ -496,7 +496,7 @@ def order_sheet_products(request):
         return _error("Choose a valid seller first.", 400)
     from inventory.models import StockProduct, InventorySellerSetting
     from inventory.services import current_available_qty
-    products = list(StockProduct.objects.filter(seller=seller, is_active=True).select_related("parent_group").order_by("name", "pk"))
+    products = list(StockProduct.objects.filter(seller=seller, is_active=True).select_related("parent_group").order_by(F("parent_group__name").asc(nulls_last=True), "parent_group_id", "variant_name", "name", "pk"))
     names = {}
     for product in products:
         key = product.name.strip().casefold()
@@ -514,7 +514,10 @@ def order_sheet_products(request):
             photo_url = ""
         result.append({"id": product.pk, "name": name, "display_name": product.display_name, "sku": product.sku,
                        "available": current_available_qty(product), "value": value,
-                       "photo_url": photo_url})
+                       "photo_url": photo_url, "parent_group_id": product.parent_group_id,
+                       "parent_group": product.parent_group.name if product.parent_group_id else "",
+                       "variant_name": product.variant_label if product.parent_group_id else "",
+                       "parent_photo_url": product.parent_group.cover_photo.url if product.parent_group_id and product.parent_group.cover_photo else ""})
     setting = InventorySellerSetting.objects.filter(seller=seller).first()
     mode = setting.stock_mode if setting else InventorySellerSetting.OPTIONAL
     return JsonResponse({"ok": True, "seller": seller.name, "stock_mode": mode,

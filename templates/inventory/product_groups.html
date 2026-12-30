@@ -2,58 +2,116 @@
 {% load static ds_language %}
 {% block title %}Product groups - DS Express{% endblock %}
 {% block inventory_content %}
-<link rel="stylesheet" href="{% static 'css/stock_groups_v108.css' %}">
-<div class="inv-head"><div><h1 class="inv-title">Product groups</h1><div class="inv-sub">Group existing items or split an existing product into new variants.</div></div><a class="btn-soft" href="{% url 'inventory:list' %}{% if seller %}?seller_id={{ seller.pk }}{% endif %}">Back to inventory</a></div>
-<div class="inv-card">
-  <form method="get" class="sg-seller-form">
-    <label for="sg-seller">Shop</label>
-    <select id="sg-seller" name="seller_id" class="ds-input" required>
-      <option value="">Choose shop</option>
-      {% for shop in sellers %}<option value="{{ shop.pk }}" {% if shop.pk == seller.pk %}selected{% endif %}>{{ shop.name }} · {{ shop.code }}</option>{% endfor %}
-    </select>
-    <button class="btn-green">Load products</button>
-  </form>
-</div>
+<link rel="stylesheet" href="{% static 'css/product_organizer_v110.css' %}?v=11.0">
+<div class="org-page">
+  <div class="inv-head"><div><h1 class="inv-title">Product groups</h1><div class="inv-sub">See which products belong together and which have no parent.</div></div><a class="btn-soft" href="{% url 'inventory:list' %}{% if seller %}?seller_id={{ seller.pk }}{% endif %}">Back to inventory</a></div>
+  <div class="inv-card org-shop">
+    <form method="get" class="org-shop-form"><label for="org-shop">Shop</label><select id="org-shop" name="seller_id" class="ds-input" required><option value="">Choose shop</option>{% for shop in sellers %}<option value="{{ shop.pk }}" {% if shop.pk == seller.pk %}selected{% endif %}>{{ shop.name }} · {{ shop.code }}</option>{% endfor %}</select><button class="btn-green">Load products</button></form>
+  </div>
 {% if seller %}
-  {% if groups %}
-    <div class="inv-card"><h2 class="sg-heading">Existing parents</h2><div class="sg-group-links">{% for group in groups %}<a class="btn-soft {% if group.pk == selected_group.pk %}sg-selected{% endif %}" href="?seller_id={{ seller.pk }}&amp;group_id={{ group.pk }}">{{ group.name }}</a>{% endfor %}</div>
-    {% if selected_group %}<form method="post" class="sg-rename">{% csrf_token %}<input type="hidden" name="seller_id" value="{{ seller.pk }}"><input type="hidden" name="group_id" value="{{ selected_group.pk }}"><label for="sg-rename">Rename {{ selected_group.name }}</label><input class="ds-input" id="sg-rename" name="rename_to" maxlength="255" value="{{ selected_group.name }}" required><button class="btn-soft" name="action" value="rename">Save name</button></form>{% endif %}
+  {% if mode == "overview" %}
+  <div class="org-overview-bar">
+    <div class="org-tabs" role="group" aria-label="Filter product groups">
+      <button class="org-tab active" type="button" data-org-filter="all" aria-pressed="true">All {{ products|length }}</button>
+      <button class="org-tab" type="button" data-org-filter="parent" aria-pressed="false">Has parent <b>{{ grouped_count }}</b></button>
+      <button class="org-tab org-tab-unassigned" type="button" data-org-filter="unassigned" aria-pressed="false">No parent <b>{{ ungrouped|length }}</b></button>
     </div>
-  {% endif %}
-  <form id="sg-form" method="post" class="inv-card">
-    {% csrf_token %}
-    <input type="hidden" name="seller_id" value="{{ seller.pk }}">
-    <h2 class="sg-heading">1. Choose parent product</h2>
-    <div class="form-grid">
-      <div class="form-row"><label for="sg-target">Parent</label><select class="ds-input" id="sg-target" name="parent_group_id"><option value="new">+ Create new parent</option>{% for group in groups %}<option value="{{ group.pk }}" {% if group.pk == selected_group.pk %}selected{% endif %}>{{ group.name }}</option>{% endfor %}</select></div>
-      <div class="form-row" id="sg-new-wrap"><label for="sg-new">New parent name</label><input class="ds-input" id="sg-new" name="new_parent_name" placeholder="e.g. Prom" maxlength="255"></div>
+    <a class="btn-green" href="?seller_id={{ seller.pk }}&amp;mode=new">+ New parent</a>
+  </div>
+  <label class="org-search"><span aria-hidden="true">⌕</span><input class="ds-input" id="org-overview-search" type="search" placeholder="Search parent, item, size or SKU" autocomplete="off"></label>
+  <div class="org-board" id="org-board">
+    <section class="org-section org-parent-section" data-org-section="parent">
+      <div class="org-section-head"><h2>Parents <span>{{ groups|length }}</span></h2><small>{{ grouped_count }} products in groups</small></div>
+      <div class="org-parent-grid">
+        {% for card in group_cards %}
+        <article class="org-parent-card" data-org-entry data-search="{{ card.search }}">
+          <a class="org-parent-title" href="?seller_id={{ seller.pk }}&amp;group_id={{ card.group.pk }}">
+            {% if card.photo_url %}<img src="{{ card.photo_url }}" alt="" loading="lazy">{% else %}<span class="org-photo-placeholder" aria-hidden="true">▧</span>{% endif %}
+            <div><strong>{{ card.group.name }}</strong><small>{{ card.children|length }} children</small></div><span class="org-chevron" aria-hidden="true">›</span>
+          </a>
+          <div class="org-child-list">
+            {% for child in card.children|slice:":5" %}<div class="org-child-preview"><span>{{ child.variant_label }}</span><small>{{ child.sku }}</small></div>{% empty %}<span class="muted">No children yet</span>{% endfor %}
+            {% if card.children|length > 5 %}<details class="org-extra-children"><summary>See all {{ card.children|length }} children</summary>{% for child in card.children|slice:"5:" %}<div class="org-child-preview"><span>{{ child.variant_label }}</span><small>{{ child.sku }}</small></div>{% endfor %}</details>{% endif %}
+          </div>
+          <a class="org-card-action" href="?seller_id={{ seller.pk }}&amp;group_id={{ card.group.pk }}">Manage children →</a>
+        </article>
+        {% empty %}<div class="org-empty">No parent groups yet. Choose “New parent” to organize products.</div>{% endfor %}
+      </div>
+      <p class="org-empty" data-org-empty hidden>No matching parents.</p>
+    </section>
+    <section class="org-section org-unassigned-section" data-org-section="unassigned">
+      <div class="org-section-head"><h2>No parent <span>{{ ungrouped|length }}</span></h2><small>Ready to organize</small></div>
+      <div class="org-unassigned-list">
+      {% for product in ungrouped %}
+        <article class="org-unassigned-row" data-org-entry data-search="{{ product.name }} {{ product.sku }} {{ product.product_type }}">
+          <div class="org-product-identity">{% if product.photo %}<img src="{{ product.photo.url }}" alt="" loading="lazy">{% else %}<span class="org-photo-placeholder" aria-hidden="true">▧</span>{% endif %}<div><strong>{{ product.name }}</strong><small>{{ product.sku }}</small>{% if product.product_type %}<small>{{ product.product_type }}</small>{% endif %}</div></div>
+          <div class="org-row-actions"><a class="org-primary-link" href="?seller_id={{ seller.pk }}&amp;mode=assign&amp;product_id={{ product.pk }}">Assign parent</a><a href="{% url 'inventory:split_variants' product.pk %}">Split into variants</a></div>
+        </article>
+      {% empty %}<div class="org-empty">All active products have a parent.</div>{% endfor %}
+      </div>
+      <p class="org-empty" data-org-empty hidden>No matching ungrouped products.</p>
+    </section>
+  </div>
+  {% elif mode == "manage" %}
+    <a class="org-back" href="?seller_id={{ seller.pk }}">‹ All parents and ungrouped products</a>
+    <div class="inv-card org-manage-head">
+      {% if selected_card.photo_url %}<img src="{{ selected_card.photo_url }}" alt="">{% else %}<span class="org-photo-placeholder" aria-hidden="true">▧</span>{% endif %}
+      <div class="org-manage-title"><h2>{{ selected_group.name }}</h2><p>{{ selected_card.children|length }} children</p></div>
+      <div class="org-manage-actions"><a class="btn-green" href="?seller_id={{ seller.pk }}&amp;group_id={{ selected_group.pk }}&amp;mode=add">+ Add existing products</a><button type="button" class="btn-soft" id="org-edit-cover">Edit name / photo</button></div>
     </div>
-    <h2 class="sg-heading sg-step">2. Select existing items and set variant names</h2>
-    <p class="muted">Existing product types are suggested automatically. Only checked items will be moved. Select detach to make them standalone again. To create sizes from one item, use its Split into variants button.</p>
-    <div class="sg-toolbar"><input class="ds-input" id="sg-search" type="search" placeholder="Search item, type, SKU or parent" aria-label="Search existing products"><button class="btn-soft" type="button" id="sg-select">Select visible</button><button class="btn-soft" type="button" id="sg-clear">Clear selection</button></div>
-    <div class="sg-pick-list">
-      {% for product in products %}
-        <div class="sg-pick-row" data-search="{{ product.name }} {{ product.product_type }} {{ product.sku }} {{ product.parent_group.name }} {{ product.variant_label }}">
-          <label class="sg-pick-label"><input type="checkbox" name="product_ids" value="{{ product.pk }}" {% if product.selected_for_group %}checked{% endif %}><span>{% if product.photo %}<img src="{{ product.photo.url }}" alt="" loading="lazy">{% endif %}</span><span><strong>{{ product.name }}</strong><small>{{ product.sku }}{% if product.product_type %} · {{ product.product_type }}{% endif %}</small><small>{% if product.parent_group %}Parent: {{ product.parent_group.name }}{% else %}Standalone{% endif %}</small></span></label>
-          <div><label class="sg-variant"><span>Variant / type</span><input class="ds-input" name="variant_{{ product.pk }}" value="{{ product.suggested_variant }}" maxlength="120" placeholder="S, M, XL, color…"></label><a class="btn-soft" style="margin-top:6px;min-height:30px;padding:5px 10px;font-size:12px" href="{% url 'inventory:split_variants' product.pk %}">Split into variants</a></div>
+    <details class="inv-card org-edit-parent" id="org-parent-edit">
+      <summary>Edit parent name and cover photo</summary>
+      <form method="post" enctype="multipart/form-data" class="org-edit-form">{% csrf_token %}<input type="hidden" name="action" value="edit_parent"><input type="hidden" name="seller_id" value="{{ seller.pk }}"><input type="hidden" name="group_id" value="{{ selected_group.pk }}">
+        <label>Parent name<input class="ds-input" name="rename_to" value="{{ selected_group.name }}" maxlength="255" required></label>
+        <label>Cover photo<input id="org-cover-file" class="ds-input" type="file" name="cover_photo" accept="image/jpeg,image/png,image/webp,image/gif"><small>Optional. Automatically uses a child photo if no cover is uploaded.</small></label>
+        {% if selected_group.cover_photo %}<label class="org-checkbox"><input type="checkbox" name="remove_cover"> Use automatic child photo instead</label>{% endif %}
+        <button class="btn-green">Save parent</button>
+      </form>
+    </details>
+    <section class="inv-card org-manage-body">
+      <div class="org-section-head"><h2>Children of {{ selected_group.name }}</h2><small>Only this parent's products</small></div>
+      {% if selected_card.children %}
+      <form method="post" id="org-rename-variants">{% csrf_token %}<input type="hidden" name="action" value="rename_variants"><input type="hidden" name="seller_id" value="{{ seller.pk }}"><input type="hidden" name="parent_group_id" value="{{ selected_group.pk }}"></form>
+      <div class="org-manage-list">
+        {% for child in selected_card.children %}
+        <div class="org-manage-row">
+          <div class="org-product-identity">{% if child.photo %}<img src="{{ child.photo.url }}" alt="" loading="lazy">{% else %}<span class="org-photo-placeholder" aria-hidden="true">▧</span>{% endif %}<div><strong>{{ child.name }}</strong><small>{{ child.sku }}</small></div></div>
+          <label class="org-size-label">Variant name<input class="ds-input" form="org-rename-variants" name="variant_{{ child.pk }}" value="{{ child.suggested_variant }}" maxlength="120" required></label>
+          <input type="hidden" form="org-rename-variants" name="product_ids" value="{{ child.pk }}">
+          <div class="org-row-actions"><a href="?seller_id={{ seller.pk }}&amp;mode=assign&amp;product_id={{ child.pk }}">Move</a><a href="{% url 'inventory:split_variants' child.pk %}">Split</a><form method="post" data-org-confirm="Remove this item from its parent? Its stock will not change.">{% csrf_token %}<input type="hidden" name="action" value="detach"><input type="hidden" name="seller_id" value="{{ seller.pk }}"><input type="hidden" name="expected_group_id" value="{{ selected_group.pk }}"><input type="hidden" name="product_ids" value="{{ child.pk }}"><button class="org-danger" type="submit">Remove</button></form></div>
         </div>
-      {% empty %}<p class="muted">No active stock products yet. Add them in Stock In first.</p>{% endfor %}
-    </div>
-    <p id="sg-no-results" class="muted" hidden>No matching products.</p>
-    <div class="sg-submit"><strong id="sg-count" aria-live="polite">Select products</strong><div><button class="btn-soft" name="action" value="detach" type="submit" id="sg-detach">Detach selected</button><button class="btn-green" name="action" value="assign" type="submit" id="sg-assign">Save selected variants</button></div></div>
-  </form>
-{% else %}<div class="inv-card">Choose a shop to create or manage its product groups.</div>{% endif %}
-<script>
-(function(){
- const form=document.getElementById('sg-form');if(!form)return;
- const rows=Array.from(form.querySelectorAll('.sg-pick-row')),search=document.getElementById('sg-search'),target=document.getElementById('sg-target'),newWrap=document.getElementById('sg-new-wrap'),newName=document.getElementById('sg-new');
- const checked=r=>r.querySelector('input[type=checkbox]');
- function sync(){let n=0;rows.forEach(r=>{const on=checked(r).checked;r.querySelector('.sg-variant input').disabled=!on;if(on)n++;r.classList.toggle('sg-picked',on);});document.getElementById('sg-count').textContent=n+' selected';document.getElementById('sg-assign').disabled=!n;document.getElementById('sg-detach').disabled=!n;newWrap.hidden=target.value!=='new';newName.disabled=target.value!=='new';}
- search.addEventListener('input',()=>{let n=0;const q=search.value.trim().toLowerCase();rows.forEach(r=>{r.hidden=!r.dataset.search.toLowerCase().includes(q);if(!r.hidden)n++;});document.getElementById('sg-no-results').hidden=!!n;});
- form.addEventListener('change',sync);target.addEventListener('change',sync);
- document.getElementById('sg-select').onclick=()=>{rows.forEach(r=>{if(!r.hidden)checked(r).checked=true;});sync();};
- document.getElementById('sg-clear').onclick=()=>{rows.forEach(r=>checked(r).checked=false);sync();};
- form.addEventListener('submit',e=>{if(e.submitter?.value==='assign'&&target.value==='new'&&!newName.value.trim()){e.preventDefault();newName.focus();return;}if(e.submitter?.value==='detach'&&!confirm('Make selected items standalone? Stock quantities will not change.'))e.preventDefault();});sync();
-})();
-</script>
+        {% endfor %}
+      </div>
+      <div class="org-footer"><button class="btn-green" type="submit" form="org-rename-variants" aria-label="Save selected variants">Save variant names</button></div>
+      {% else %}<div class="org-empty">No children. Add existing products to this parent.</div>{% endif %}
+    </section>
+  {% else %}
+    <a class="org-back" href="?seller_id={{ seller.pk }}{% if selected_group and mode == 'add' %}&amp;group_id={{ selected_group.pk }}{% endif %}">‹ Back</a>
+    <form id="org-assign-form" method="post" class="inv-card" data-mode="{{ mode }}">
+      {% csrf_token %}<input type="hidden" name="action" value="assign"><input type="hidden" name="seller_id" value="{{ seller.pk }}">
+      <div class="org-section-head"><h2>{% if mode == "add" %}Add children to {{ selected_group.name }}{% elif mode == "new" %}Create a parent{% else %}Assign or move products{% endif %}</h2></div>
+      {% if mode == "add" %}<input type="hidden" name="parent_group_id" value="{{ selected_group.pk }}">
+      {% elif mode == "new" %}<input type="hidden" name="parent_group_id" value="new"><label class="org-parent-input">Parent name<input class="ds-input" name="new_parent_name" placeholder="e.g. Black dress" required maxlength="255"></label>
+      {% else %}<div class="org-assign-target"><label>Choose parent<select id="org-target" name="parent_group_id" class="ds-input"><option value="new">+ Create new parent</option>{% for group in groups %}<option value="{{ group.pk }}">{{ group.name }}</option>{% endfor %}</select></label><label id="org-new-wrap">New parent name<input class="ds-input" id="org-new-name" name="new_parent_name" placeholder="e.g. Black dress" maxlength="255"></label></div>{% endif %}
+      <div class="org-section-head org-pick-head"><h2>Choose children</h2><small>Products can be moved between parents without changing inventory.</small></div>
+      <div class="org-pick-tools">
+        <div class="org-tabs" role="group" aria-label="Filter products"><button type="button" class="org-tab" data-org-pick="all">All</button><button type="button" class="org-tab" data-org-pick="unassigned">No parent</button><button type="button" class="org-tab" data-org-pick="parent">Has parent</button></div>
+        <input class="ds-input" id="org-pick-search" type="search" placeholder="Search name, current parent or SKU" aria-label="Search products">
+        <button type="button" class="btn-soft" id="org-select-visible">Select visible</button><button type="button" class="btn-soft" id="org-clear">Clear</button>
+      </div>
+      <div class="org-pick-list">
+      {% for product in candidates %}
+        <div class="org-pick-row" data-org-pick-row data-kind="{% if product.parent_group_id %}parent{% else %}unassigned{% endif %}" data-search="{{ product.name }} {{ product.sku }} {{ product.variant_label }} {{ product.parent_group.name }}">
+          <label class="org-pick-label"><input type="checkbox" name="product_ids" value="{{ product.pk }}" {% if product.selected_for_group %}checked{% endif %}><span class="org-product-identity">{% if product.photo %}<img src="{{ product.photo.url }}" alt="" loading="lazy">{% else %}<span class="org-photo-placeholder" aria-hidden="true">▧</span>{% endif %}<span><strong>{{ product.name }}</strong><small>{{ product.sku }}</small><small class="{% if not product.parent_group_id %}org-warning{% endif %}">{% if product.parent_group_id %}Parent: {{ product.parent_group.name }}{% else %}No parent{% endif %}</small></span></span></label>
+          <label class="org-size-label">Variant name<input class="ds-input org-variant-input" name="variant_{{ product.pk }}" value="{{ product.suggested_variant }}" maxlength="120" placeholder="S, M, XL"></label>
+        </div>
+      {% empty %}<div class="org-empty">No other active products to add.</div>{% endfor %}
+      </div>
+      <p id="org-pick-empty" class="org-empty" hidden>No matching products.</p>
+      <div class="org-footer"><strong id="org-count" aria-live="polite">0 selected</strong><button class="btn-green" id="org-save" type="submit">Save selected variants</button></div>
+    </form>
+  {% endif %}
+{% else %}<div class="inv-card">Choose a shop to see its parents and ungrouped products.</div>{% endif %}
+</div>
+<script defer src="{% static 'js/product_organizer_v110.js' %}?v=11.0"></script>
 {% endblock %}

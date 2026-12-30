@@ -7,7 +7,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import F, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -815,7 +815,7 @@ def stock_products_api(request):
         StockProduct.objects
         .filter(is_active=True)
         .select_related("seller", "parent_group")
-        .order_by("seller__name", "parent_group__name", "name", "pk")
+        .order_by("seller__name", F("parent_group__name").asc(nulls_last=True), "parent_group_id", "variant_name", "name", "pk")
     )
 
     if seller_id.isdigit():
@@ -840,6 +840,8 @@ def stock_products_api(request):
             "name": product.name,
             "display_name": product.display_name,
             "parent_group": product.parent_group.name if product.parent_group_id else "",
+            "parent_group_id": product.parent_group_id,
+            "parent_photo_url": product.parent_group.cover_photo.url if product.parent_group_id and product.parent_group.cover_photo else "",
             "variant_name": product.variant_label if product.parent_group_id else "",
             "sku": product.sku or "",
             "product_type": product.product_type or "",

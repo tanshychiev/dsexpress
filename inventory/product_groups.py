@@ -1,5 +1,10 @@
 """Display-only product families and seller-scoped, atomic grouping operations."""
 from collections import OrderedDict
+from io import BytesIO
+from uuid import uuid4
+
+from PIL import Image, ImageOps, UnidentifiedImageError
+from django.core.files.base import ContentFile
 from urllib.parse import urlencode
 
 from django.contrib import messages
@@ -55,6 +60,48 @@ def full_family_products(representatives):
     return result
 
 
+def cover_url(parent, children=()):
+    """Parent cover, then the oldest active child photo (including the original SKU)."""
+    if parent.cover_photo:
+        try:
+            return parent.cover_photo.url
+        except (ValueError, NotImplementedError):
+            pass
+    for child in sorted(children, key=lambda p: p.pk):
+        if child.seller_id == parent.seller_id and child.parent_group_id == parent.pk and child.is_active and child.photo:
+            try:
+                return child.photo.url
+            except (ValueError, NotImplementedError):
+                continue
+    return ""
+
+
+def clean_cover(upload):
+    # Store a bounded, decoded image, not arbitrary supplied bytes or filenames.
+    if upload.size > 8 * 1024 * 1024:
+        raise ValidationError("Choose a photo smaller than 8 MB.")
+    try:
+        with Image.open(upload) as image:
+            if image.width * image.height > 20_000_000:
+                raise ValidationError("Choose a photo under 20 megapixels.")
+            if image.format not in {"JPEG", "PNG", "WEBP", "GIF"}:
+                raise ValidationError("Choose a JPG, PNG, WEBP or GIF photo.")
+            image = ImageOps.exif_transpose(image)
+            image.thumbnail((1200, 1200))
+            if "A" in image.getbands() or "transparency" in image.info:
+                rgba = image.convert("RGBA")
+                canvas = Image.new("RGB", rgba.size, "white")
+                canvas.paste(rgba, mask=rgba.getchannel("A"))
+                image = canvas
+            else:
+                image = image.convert("RGB")
+            output = BytesIO()
+            image.save(output, "JPEG", quality=86, optimize=True)
+    except (UnidentifiedImageError, OSError, ValueError, Image.DecompressionBombError):
+        raise ValidationError("The selected file is not a valid photo.")
+    return ContentFile(output.getvalue(), name=f"{uuid4().hex}.jpg")
+
+
 def split_stock_rows(rows):
     """Group already-computed stock rows without introducing extra stock records."""
     groups = OrderedDict()
@@ -66,7 +113,7 @@ def split_stock_rows(rows):
             continue
         parent = product.parent_group
         group = groups.setdefault(parent.pk, {
-            "id": parent.pk, "name": parent.name, "seller": product.seller,
+            "id": parent.pk, "name": parent.name, "seller": product.seller, "parent": parent,
             "rows": [], "current_qty": 0, "reserved_qty": 0, "available_qty": 0,
             "negative_count": 0,
         })
@@ -85,6 +132,7 @@ def split_stock_rows(rows):
             and all(row[key] == 0 for key in ("current_qty", "reserved_qty", "available_qty"))
         ]
         group["display_rows"] = [row for row in group["rows"] if row not in group["zero_original_rows"]] or group["rows"]
+        group["photo_url"] = cover_url(group["parent"], [row["product"] for row in group["rows"]])
     return list(groups.values()), standalone
 
 
@@ -124,20 +172,32 @@ def _selected_group(seller, value):
 
 
 @transaction.atomic
-def change_membership(seller, post):
+def change_membership(seller, post, files=None):
     """Only metadata changes; the same product ids, stock and aliases are preserved."""
     action = post.get("action", "assign")
     # Serialize changes per seller; also lock selected SKUs against concurrent stock editing.
     Seller.objects.select_for_update().get(pk=seller.pk)
-    if action == "rename":
+    if action in ("rename", "edit_parent"):
         group = _selected_group(seller, post.get("group_id", ""))
         group.name = _group_name(post.get("rename_to", ""))
-        group.save(update_fields=["name"])
+        if StockProductGroup.objects.filter(seller=seller, name__iexact=group.name).exclude(pk=group.pk).exists():
+            raise ValidationError("A parent with that name already exists.")
+        fields = ["name"]
+        upload = files.get("cover_photo") if files else None
+        if upload:
+            group.cover_photo = clean_cover(upload)
+            fields.append("cover_photo")
+        elif post.get("remove_cover") == "on":
+            group.cover_photo = None
+            fields.append("cover_photo")
+        group.save(update_fields=fields)
         return group
 
-    if action == "assign":
+    if action in ("assign", "rename_variants"):
         group_id = post.get("parent_group_id", "")
         if group_id == "new":
+            if action == "rename_variants":
+                raise ValidationError("Choose the existing parent.")
             name = _group_name(post.get("new_parent_name", ""))
             if StockProductGroup.objects.filter(seller=seller, name__iexact=name).exists():
                 raise ValidationError("A parent with that name already exists. Choose it from the list.")
@@ -155,6 +215,12 @@ def change_membership(seller, post):
     ).order_by("pk"))
     if len(products) != len(ids):
         raise ValidationError("One or more products are unavailable or belong to another shop. Nothing was changed.")
+
+    expected = post.get("expected_group_id")
+    if action == "rename_variants":
+        expected = str(group.pk)
+    if expected and any(str(p.parent_group_id or 0) != expected for p in products):
+        raise ValidationError("One or more products changed parent. Reload this page and try again.")
 
     for product in products:
         if group is None:
@@ -191,31 +257,61 @@ def product_groups(request):
             messages.error(request, "Choose an active shop first.")
             return redirect("inventory:product_groups")
         try:
-            group = change_membership(seller, request.POST)
+            group = change_membership(seller, request.POST, request.FILES)
         except (ValidationError, IntegrityError) as exc:
             messages.error(request, exc.messages[0] if isinstance(exc, ValidationError) else
                            "This parent name already exists or the selection changed. Nothing was saved.")
             return redirect(_url(seller.pk, group_id=selected_group.pk if selected_group else None))
         messages.success(request, "Product groups updated. Stock quantities and history are unchanged.")
-        query = {"seller_id": seller.pk}
-        if group:
-            query["q"] = group.name
-        return redirect(reverse("inventory:list") + "?" + urlencode(query))
+        target_group_id = group.pk if group else None
+        if not target_group_id and request.POST.get("expected_group_id", "").isdigit():
+            target_group_id = int(request.POST["expected_group_id"])
+        return redirect(_url(seller.pk, group_id=target_group_id))
 
     products = []
     groups = []
+    group_cards = []
+    ungrouped = []
+    selected_card = None
+    selected_product = None
+    mode = request.GET.get("mode", "")
     if seller:
         groups = list(StockProductGroup.objects.filter(seller=seller).order_by("name", "pk"))
         products = list(StockProduct.objects.filter(
             seller=seller, is_active=True,
         ).select_related("parent_group").order_by("name", "pk"))
+        by_group = {g.pk: [] for g in groups}
         for product in products:
             product.selected_for_group = str(product.pk) == product_id
             product.suggested_variant = product.variant_label[:120]
-            if product.selected_for_group and not selected_group and product.parent_group_id:
-                selected_group = product.parent_group
-
+            if product.selected_for_group:
+                selected_product = product
+            if product.parent_group_id in by_group:
+                by_group[product.parent_group_id].append(product)
+            else:
+                ungrouped.append(product)
+        if selected_product and not mode:
+            mode = "assign"
+        for group in groups:
+            children = by_group[group.pk]
+            for child in children:
+                child.suggested_variant = child.variant_label[:120]
+            search = " ".join([group.name] + [f"{p.name} {p.sku} {p.variant_label}" for p in children])
+            card = {"group": group, "children": children, "photo_url": cover_url(group, children), "search": search}
+            group_cards.append(card)
+            if selected_group and selected_group.pk == group.pk:
+                selected_card = card
+    if mode not in ("new", "add", "assign"):
+        mode = "manage" if selected_card else "overview"
+    if mode == "add" and not selected_card:
+        mode = "overview"
+    candidates = [p for p in products if not (mode == "add" and p.parent_group_id == selected_group.pk)] if mode in ("new", "add", "assign") else []
+    candidate_count = len(candidates)
     return render(request, "inventory/product_groups.html", {
         "sellers": Seller.objects.filter(is_active=True).order_by("name", "pk"),
         "seller": seller, "groups": groups, "products": products, "selected_group": selected_group,
+        "group_cards": group_cards, "ungrouped": ungrouped, "grouped_count": len(products)-len(ungrouped),
+        "selected_card": selected_card, "selected_product": selected_product, "mode": mode,
+        "candidates": candidates, "candidate_count": candidate_count,
+        "selected_seller_id": seller.pk if seller else "",
     })

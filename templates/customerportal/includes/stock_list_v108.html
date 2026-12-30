@@ -1,16 +1,31 @@
 {% load ds_language %}
 <div class="portal-stock-list" id="portal-stock-list">
-  {% if stock_rows %}
-  <div class="portal-stock-columns"><span>{% ds_text "Product" %}</span><span>{% ds_text "Current" %}</span><span>{% ds_text "Reserved" %}</span><span>{% ds_text "Available" %}</span></div>
-  {% endif %}
   {% for group in stock_groups %}
-    <details class="portal-stock-group" data-stock-family {% if group.display_rows|length <= 3 or q %}open{% endif %}>
-      <summary class="portal-stock-row portal-stock-parent"><div class="portal-stock-identity"><span class="portal-stock-arrow" aria-hidden="true"></span><div><strong>{{ group.name }}</strong><small>{{ group.display_rows|length }} {% ds_text "Variants" %}</small></div></div><div class="portal-stock-value" aria-label="{% ds_text 'Current stock' %} {{ group.current_qty }}">{{ group.current_qty }}</div><div class="portal-stock-value portal-stock-reserved" aria-label="{% ds_text 'Reserved' %} {{ group.reserved_qty }}">{{ group.reserved_qty }}</div><div class="portal-stock-value {% if group.available_qty <= 0 %}portal-stock-low{% else %}portal-stock-available{% endif %}" aria-label="{% ds_text 'Available' %} {{ group.available_qty }}">{{ group.available_qty }}</div></summary>
+    <details class="portal-stock-group" data-stock-family {% if q %}open{% endif %}>
+      <summary class="portal-stock-summary-simple">
+        <div class="portal-stock-identity">
+          {% if group.photo_url %}<img src="{{ group.photo_url }}" alt="" loading="lazy">{% else %}<span class="portal-stock-placeholder" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8"/></svg></span>{% endif %}
+          <div><strong>{{ group.name }}</strong><small>{{ group.display_rows|length }} {% ds_text "Variants" %}</small>{% if group.negative_count %}<small class="portal-stock-low">{% ds_text "Check stock" %}</small>{% endif %}</div>
+        </div>
+        <div class="portal-stock-quantity {% if group.available_qty <= 0 %}portal-stock-low{% else %}portal-stock-available{% endif %}"><small>{% ds_text "Available" %}</small><strong>{{ group.available_qty }}</strong></div>
+        <span class="portal-stock-more"><span>{% ds_text "See more" %}</span><span>{% ds_text "See less" %}</span> <i aria-hidden="true"></i></span>
+      </summary>
+      <div class="portal-stock-breakdown"><div><small>{% ds_text "Current" %}</small><strong>{{ group.current_qty }}</strong></div><div><small>{% ds_text "Reserved" %}</small><strong class="portal-stock-reserved">{{ group.reserved_qty }}</strong></div></div>
       {% if group.negative_count %}<div class="portal-stock-warning">{% ds_text "Some variants have negative available stock." %}</div>{% endif %}
-      <div class="portal-stock-variants">{% for row in group.display_rows %}{% include "customerportal/includes/stock_variant_v108.html" %}{% endfor %}</div>
+      <div class="portal-stock-variants"><div class="portal-stock-columns"><span>{% ds_text "Product" %}</span><span>{% ds_text "Current" %}</span><span>{% ds_text "Reserved" %}</span><span>{% ds_text "Available" %}</span></div>{% for row in group.display_rows %}{% include "customerportal/includes/stock_variant_v108.html" %}{% endfor %}</div>
     </details>
   {% endfor %}
-  {% for row in standalone_rows %}{% include "customerportal/includes/stock_variant_v108.html" %}{% endfor %}
+  {% for row in standalone_rows %}
+    <details class="portal-stock-group portal-stock-single" data-stock-family {% if q %}open{% endif %}>
+      <summary class="portal-stock-summary-simple" data-stock-item data-search="{{ row.name }} {{ row.display_name|default:'' }} {{ row.sku|default:'' }} {{ row.product_type|default:'' }} {{ row.location|default:'' }}">
+        <div class="portal-stock-identity">{% if row.photo_url %}<img src="{{ row.photo_url }}" alt="" loading="lazy">{% else %}<span class="portal-stock-placeholder" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8"/></svg></span>{% endif %}<div><strong>{{ row.name }}</strong><small>{{ row.sku }}</small></div></div>
+        <div class="portal-stock-quantity {% if row.available_qty <= 0 %}portal-stock-low{% else %}portal-stock-available{% endif %}"><small>{% ds_text "Available" %}</small><strong>{{ row.available_qty }}</strong></div>
+        <span class="portal-stock-more"><span>{% ds_text "See more" %}</span><span>{% ds_text "See less" %}</span> <i aria-hidden="true"></i></span>
+      </summary>
+      <div class="portal-stock-breakdown"><div><small>{% ds_text "Current" %}</small><strong>{{ row.current_qty }}</strong></div><div><small>{% ds_text "Reserved" %}</small><strong class="portal-stock-reserved">{{ row.reserved_qty }}</strong></div></div>
+      {% if row.product_type or row.location %}<div class="portal-stock-extra">{{ row.product_type }} {{ row.location }}</div>{% endif %}
+    </details>
+  {% endfor %}
   {% if not stock_rows %}
   <div class="portal-stock-empty">{% if inventory_enabled %}{% ds_text "No inventory found." %}{% else %}{% ds_text "Inventory is hidden or disabled for this seller account." %}{% endif %}</div>
   {% endif %}

@@ -1,0 +1,4 @@
+.ds-stock-picker-heading{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin:5px 0 1px;padding:9px 10px;border-radius:8px;background:#e5f3ea;color:#145a3e;border:1px solid #c9e2d2;min-width:0;text-align:left}
+.ds-stock-picker-heading img{width:32px;height:32px;object-fit:cover;border-radius:6px;flex:none}
+.ds-stock-picker-heading strong{font-size:13px;overflow-wrap:anywhere;min-width:0}.ds-stock-picker-heading small{font-size:11px;color:#567161;margin-left:auto;flex-shrink:0}
+.ds-stock-picker-more{grid-column:1/-1;justify-self:stretch;padding:10px 14px;color:#08613f;background:#e9f6ed;border:1px solid #b9d9c7;border-radius:8px;cursor:pointer;font-weight:700}

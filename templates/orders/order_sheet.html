@@ -4,6 +4,8 @@
 {% block page_title %}DS Sheets V11{% endblock %}
 {% block page_subtitle %}{% ds_text "Create orders in a spreadsheet" %}{% endblock %}
 {% block content %}
+<link rel="stylesheet" href="{% static 'css/stock_picker_groups_v110.css' %}?v=11.0">
+<script src="{% static 'js/stock_picker_groups_v110.js' %}?v=11.0"></script>
 {% include "orders/sheet_style_v9.html" %}
 <div id="ds-sheet" data-products-url="{% url 'order_sheet_products' %}" data-preview-url="{% url 'order_sheet_preview' %}" data-confirm-url="{% url 'order_sheet_confirm' %}" data-limit="{{ max_rows }}" data-state-url="{% url 'order_sheet_state' worksheet.pk %}" data-presence-url="{% url 'order_sheet_presence' worksheet.pk %}" data-customer-url="{% url 'order_sheet_customer' %}">
   <div class="dss-card dss-setup">
